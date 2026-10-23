@@ -107,3 +107,11 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Additional local editor and Python caches
+/.vs/
+/.idea/
+/MemoryCaptures/
+/Recordings/
+__pycache__/
+*.py[cod]

@@ -1,0 +1,38 @@
+{
+  "date": "2026-10-23",
+  "generator": "built-in image_gen",
+  "purpose": "Match approved workshop candidate 4 materials and layout more closely",
+  "reference": "04-Railway-Workshop.png",
+  "assets": [
+    {
+      "name": "Workshop-Panel-v2",
+      "prompt": "Use the reference image ONLY as the visual material/style guide for production UI assets for this exact cozy Korean woodland railway game. Match the thick antique brass rims, warm highlights, wooden station craftsmanship and deep teal enamel in the approved mockup closely. Transparent background, no letters, numbers, symbols, icons or words, no mockup scene, no drop shadow extending far outside object. Generate ONE square UI panel asset. Rounded rectangular dark teal enamel panel, substantial carved aged brass rim with subtle warm rim highlights and small rivets only in the corners. Interior is uniformly near-black deep teal with extremely subtle texture, large unadorned blank center occupying 80% of width and height. Border decoration contained in outermost 10% on each side. Flat orthographic front view, even edges. The panel should fill canvas with only 2% transparent outer padding. Designed for nine-slice scaling into large landscape panels, tall animal cards, and small equipment slots. No ivy, no characters, no internal divisions. Fine painterly hand-crafted game UI, not flat vector or generic rounded app rectangle.",
+      "path": "Assets/RailwayAnimals/Resources/Art/Workshop-Panel-v2.png",
+      "transparent_background": true
+    },
+    {
+      "name": "Workshop-Plaque-v2",
+      "prompt": "Use the reference image ONLY as the visual material/style guide for production UI assets for this exact cozy Korean woodland railway game. Match the thick antique brass rims, warm highlights, wooden station craftsmanship and deep teal enamel in the approved mockup closely. Transparent background, no letters, numbers, symbols, icons or words, no mockup scene, no drop shadow extending far outside object. Generate ONE horizontally elongated wooden station sign / section header asset, aspect ratio exactly 3:1. Rich dark warm walnut horizontal planks, thick brass beveled rim with ornamental clipped / softly rounded corners, small round brass bolts at far ends. The central 75% is quiet blank wood for overlay Korean labels. Object nearly fills image, 2% transparent padding. Front view. Match wooden section title plaques and title sign from the reference. No hanging chains, no icon. Keep full silhouette visible.",
+      "path": "Assets/RailwayAnimals/Resources/Art/Workshop-Plaque-v2.png",
+      "transparent_background": true
+    },
+    {
+      "name": "Workshop-Button-v2",
+      "prompt": "Use the reference image ONLY as the visual material/style guide for production UI assets for this exact cozy Korean woodland railway game. Match the thick antique brass rims, warm highlights, wooden station craftsmanship and deep teal enamel in the approved mockup closely. Transparent background, no letters, numbers, symbols, icons or words, no mockup scene, no drop shadow extending far outside object. Generate ONE large horizontally elongated GOLD main action button asset, aspect ratio exactly 4:1. Match the bottom difficulty selection CTA in the reference: glowing honey amber center, thick layered embossed antique brass bevel, cream gold highlight along upper edge, dark bronze undershadow contained close to frame, elegantly clipped softly rounded corners and small bolt detail at ends. Large smooth blank central area reserved for Korean text. Near edge-to-edge object with 2% transparent padding. Flat front view, lavish handpainted mobile game button. No arrows or pictograms.",
+      "path": "Assets/RailwayAnimals/Resources/Art/Workshop-Button-v2.png",
+      "transparent_background": true
+    },
+    {
+      "name": "Workshop-Gifts-v2",
+      "prompt": "Generate a production transparent-background sprite sheet of exactly three cozy railway animal DAILY GIFT illustrations, side by side in one horizontal row, overall aspect ratio exactly 3:1. Use the attached approved UI mockup as character/style reference, specifically the lower daily reward section. Left: smiling round beaver with teal scarf behind an open wooden crate full of cut logs. Center: friendly honey brown bear with orange scarf behind an open crate of gray ore with cyan crystals. Right: friendly gray raccoon with yellow scarf and striped tail behind an open crate full of gold coins. Each animal and crate is a distinct complete isolated sprite centered in its own equal square third, consistent scale, visible face and hands, warm lantern illumination, polished storybook 2D handpainted style. No scene, panels, frames, buttons, text, numbers, words, labels, shadows outside figures. True alpha background. Leave at least 8% transparent padding inside each equal square cell so sprites never touch their neighboring cells.",
+      "path": "Assets/RailwayAnimals/Resources/Art/Workshop-Gifts-v2.png",
+      "transparent_background": true
+    },
+    {
+      "name": "Workshop-Collect-v2",
+      "prompt": "Production transparent UI sprite for approved cozy woodland railway game. One wide green reward collect button, exact 3:1 aspect ratio. Match the reference image's daily reward receive buttons: vivid rich emerald green enamel, soft pill-like clipped rounded rectangle, warm thick antique brass border with gold highlight, green inner bevel and glossy upper glint, tiny far end rivets. Large empty center for Korean type. Frontal orthographic view, handpainted polished mobile game aesthetic. Object almost fills canvas but keep transparent padding. No text, letters, numbers, symbol, icon, scene or other object. Use same ornate crafted material as reference, not a flat web button.",
+      "path": "Assets/RailwayAnimals/Resources/Art/Workshop-Collect-v2.png",
+      "transparent_background": true
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+기찻길 동물들 — UI 후보 10종
+생성일: 2026-10-21
+생성 방식: 내장 ImageGen, 후보별 개별 프롬프트.
+용도: 스타일 비교용 시안. 게임 적용 없음.
+게임 코드, Assets, 씬, 설정 수정 없음. 테스트, Play, 빌드 및 컴파일 검증 실행 없음.
+
+후보:
+01 숲속 목공소 — UI-01.png
+02 수채화 그림책 — UI-02.png
+03 기차표 여행 — UI-03.png
+04 말랑 파스텔 — UI-04.png
+05 모던 포레스트 — UI-05.png
+06 탐험가 수첩 — UI-06.png
+07 펠트 공방 — UI-07.png
+08 클레이 장난감 — UI-08.png
+09 도트 철도 — UI-09.png
+10 밤숲 황동 — UI-10.png
+
+검토 메모:
+- 각 시트는 세로 게임 화면과 개별 UI 구성요소를 함께 보여줍니다.
+- 생성된 장면은 실제 게임 스크린샷이 아닙니다.
+- 일부 시안의 역할/소지품 그림, 작업 버튼 표현은 실제 게임과 다릅니다.
+- 게임 적용을 결정한다면 소지품 단일 종류 규칙, 누락된 상태 표시, 정확한 9:16 화면비, 안전 영역, 한글과 터치 영역을 실제 UI 설계에서 정리해야 합니다.
+- 검토용 통합 이미지이며, 잘라 쓴 투명 UI 에셋이나 확정된 구현 사양이 아닙니다.
+
+최종 프롬프트 구성:
+각 후보에는 아래 공통 프롬프트 + 해당 후보의 Concept title 및 Style/medium을 연결해 사용했습니다.
+
+=== 공통 프롬프트 ===
+Use case: ui-mockup.
+Generate ONE highly polished UI concept/design system sheet for a Korean portrait mobile 2D woodland railway strategy game named "기찻길 동물들". This is a review-only image, not an implementation or marketing poster.
+Composition: landscape high-resolution design sheet, one large unobstructed straight-on 9:16 portrait gameplay UI mockup on left (roughly 45% sheet width) and orderly isolated UI component examples on right. No physical phone casing, no perspective. Balanced whitespace, neat grid. Sheet background coordinated neutral. Top of sheet includes concept number and Korean style name, readable. Main phone screen: reserve top/bottom safe margins, compact resource HUD at top, generous playable woodland map center at least half screen height, compact three animal cards and thumb-friendly controls below. Touch buttons separated, text fits, no overlap.
+Game: command cute beaver wearing teal scarf, golden brown bear orange scarf, grey raccoon yellow scarf; gather logs and blue ore, deliver to teal/brass steam locomotive, construct orthogonal rails to a small red-roof station. Central gameplay scene must be a clear top-down/three-quarter 2D forest map with square-grid rail route, a few trees/ore/rocks, teal train and tiny animal workers. UI is focus, not character art poster.
+On-screen exact Korean labels: "기찻길 동물들", "목재 4", "광석 4", "레일 4", "레일 제작", "비버", "곰", "너구리", "벌목", "채광", "시공", "전체 선택", "레일 계획", "기차로 이동", "일시정지". Show progress bar for crafting, animal cargo indicators, one selected animal card with distinctive border. No unsupported mechanics such as premium currencies, hearts, stamina, shop, equipment, quests, rewards or levels.
+Right component showcase: resource chips with log/blue ore/rail icons; three animal cards with selected versus default state; large buttons "출발", "레일 계획", "계획 완료", disabled secondary example; planning strip "한 칸 취소", "계획 취소"; amber warning "레일이 부족해요"; compact pause dialog "일시정지" with "재개"; six color swatches and matching small icon set. Avoid lengthy descriptive copy or tiny unreadable labels.
+All UI labels Korean; numbers simple. Strong contrast, premium consistent icon weights, consistent corner treatment. Large clean Hangul lettering. No watermark. Every candidate retains comparable information architecture while its material, border shapes and visual character are genuinely distinct.
+
+=== 후보별 프롬프트 ===
+Concept title verbatim: "01 숲속 목공소".
+Style/medium: Warm hand-carved wooden panels, restrained woodgrain, rounded cream insets, pine-green primary buttons, small brass screws. Hand-painted cozy storybook craftsmanship, premium clear readable interfaces, not excessive ornamental logs.
+
+Concept title verbatim: "02 수채화 그림책".
+Style/medium: Airy watercolor storybook interface, warm ivory paper, sage green and apricot watercolor edges, delicate ink outlines, broad quiet blank surfaces. Gentle painterly woodland world, buttons have clear boundaries and excellent text contrast.
+
+Concept title verbatim: "03 기차표 여행".
+Style/medium: Vintage railway ticket interface: cream ticket-shaped panels with clipped corners and restrained perforations, dark teal station signage, burnt-orange actions, fine brass lines. Animal portrait cards resemble travel tickets. Charming railway heritage, not distressed unreadable typography.
+
+Concept title verbatim: "04 말랑 파스텔".
+Style/medium: Soft rounded pastel toy-like UI: vanilla cream, mint, peach, sky blue. Smooth pill controls and softly raised rounded rectangles, clear dark chocolate Korean type, friendly polished casual game. Subtle tactile highlights, no excessive glossy gradients.
+
+Concept title verbatim: "05 모던 포레스트".
+Style/medium: Modern restrained forest UI: deep evergreen and warm ivory, crisp rounded flat panels, small gold selection accents, elegant very legible Korean sans serif, slim resource HUD and generous world space. Premium polished clean mobile strategy design.
+
+Concept title verbatim: "06 탐험가 수첩".
+Style/medium: Woodland explorer journal UI: off-white notebook paper, kraft tabs, moss-green labels, fine pencil-like borders, restrained map markings and small stamped icons. Animal cards like tidy field notes; utilitarian readable controls. Charming expedition notebook without clutter.
+
+Concept title verbatim: "07 펠트 공방".
+Style/medium: Tactile felt and stitched fabric interface, warm cream fabric panels, teal felt buttons, subtle visible stitch borders, small orange accents, soft fabric animal portrait badges. Refined handcrafted cozy style; flat readable text areas and large touch controls.
+
+Concept title verbatim: "08 클레이 장난감".
+Style/medium: Soft clay toy interface: matte sculpted rounded panels in cream, forest teal and tangerine, chunky low-relief icons, gentle ambient shadows, subtly sculpted animal portraits. Premium miniature toy aesthetic with restrained depth and flat front-facing UI labels.
+
+Concept title verbatim: "09 도트 철도".
+Style/medium: High-quality cozy pixel-art railway UI. Deliberate crisp pixel borders and icons, cream panels, forest green and copper, selected card gold outline. Pixel woodland game scene and animal portraits; Korean labels use clear readable modern Hangul glyphs rather than illegible faux pixel text.
+
+Concept title verbatim: "10 밤숲 황동".
+Style/medium: Evening forest railway interface: midnight blue-green panels, luminous warm ivory text, restrained antique brass outlines, amber signal lamps, soft mint progress. Cozy nighttime atmosphere, friendly woodland animals and steam train, calm premium dark UI with strong readable contrast.
+

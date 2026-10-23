@@ -1,0 +1,559 @@
+fileFormatVersion: 2
+guid: 95546ca3cf6d62a4fb7d354526ec0c2d
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 4940554406690387666
+    second: BearRaccoonWalk-v2_0
+  - first:
+      213: 4177576313143849168
+    second: BearRaccoonWalk-v2_1
+  - first:
+      213: -7637268784539441506
+    second: BearRaccoonWalk-v2_2
+  - first:
+      213: -4084173554282547225
+    second: BearRaccoonWalk-v2_3
+  - first:
+      213: 2380161333899563611
+    second: BearRaccoonWalk-v2_4
+  - first:
+      213: -8045705078905177601
+    second: BearRaccoonWalk-v2_5
+  - first:
+      213: -643593615205162345
+    second: BearRaccoonWalk-v2_6
+  - first:
+      213: 1434718449492937624
+    second: BearRaccoonWalk-v2_7
+  - first:
+      213: 2513653955711959530
+    second: BearRaccoonWalk-v2_8
+  - first:
+      213: 82306363563393638
+    second: BearRaccoonWalk-v2_9
+  - first:
+      213: 4913810577863634666
+    second: BearRaccoonWalk-v2_10
+  - first:
+      213: 6302568299016724851
+    second: BearRaccoonWalk-v2_11
+  - first:
+      213: 2109029774653270825
+    second: BearRaccoonWalk-v2_12
+  - first:
+      213: 7407586672587320821
+    second: BearRaccoonWalk-v2_13
+  - first:
+      213: -7411848137751045244
+    second: BearRaccoonWalk-v2_14
+  - first:
+      213: -6929284212913654598
+    second: BearRaccoonWalk-v2_15
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: BearRaccoonWalk-v2_0
+      rect:
+        serializedVersion: 2
+        x: 1064
+        y: 880
+        width: 10
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2d675448e00609440800000000000000
+      internalID: 4940554406690387666
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearRaccoonWalk-v2_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 13
+        width: 501
+        height: 860
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0d07607e58bb9f930800000000000000
+      internalID: 4177576313143849168
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearRaccoonWalk-v2_2
+      rect:
+        serializedVersion: 2
+        x: 514
+        y: 448
+        width: 322
+        height: 426
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e96e8532188f20690800000000000000
+      internalID: -7637268784539441506
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearRaccoonWalk-v2_3
+      rect:
+        serializedVersion: 2
+        x: 837
+        y: 426
+        width: 470
+        height: 447
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7e7b1ff8ac91257c0800000000000000
+      internalID: -4084173554282547225
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearRaccoonWalk-v2_4
+      rect:
+        serializedVersion: 2
+        x: 1314
+        y: 765
+        width: 26
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b52143f5f18080120800000000000000
+      internalID: 2380161333899563611
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearRaccoonWalk-v2_5
+      rect:
+        serializedVersion: 2
+        x: 1320
+        y: 769
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ff9fc44dbd9e75090800000000000000
+      internalID: -8045705078905177601
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearRaccoonWalk-v2_6
+      rect:
+        serializedVersion: 2
+        x: 1322
+        y: 442
+        width: 439
+        height: 433
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 792acf1540f7117f0800000000000000
+      internalID: -643593615205162345
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearRaccoonWalk-v2_7
+      rect:
+        serializedVersion: 2
+        x: 1288
+        y: 471
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 89bc9be04d429e310800000000000000
+      internalID: 1434718449492937624
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearRaccoonWalk-v2_8
+      rect:
+        serializedVersion: 2
+        x: 826
+        y: 440
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ae1877e64fa42e220800000000000000
+      internalID: 2513653955711959530
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearRaccoonWalk-v2_9
+      rect:
+        serializedVersion: 2
+        x: 1304
+        y: 450
+        width: 20
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 66243fa9339642100800000000000000
+      internalID: 82306363563393638
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearRaccoonWalk-v2_10
+      rect:
+        serializedVersion: 2
+        x: 1352
+        y: 23
+        width: 404
+        height: 427
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aee6e13afac513440800000000000000
+      internalID: 4913810577863634666
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearRaccoonWalk-v2_11
+      rect:
+        serializedVersion: 2
+        x: 1661
+        y: 428
+        width: 35
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 371a78bb978377750800000000000000
+      internalID: 6302568299016724851
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearRaccoonWalk-v2_12
+      rect:
+        serializedVersion: 2
+        x: 818
+        y: 440
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 92b2eeae767c44d10800000000000000
+      internalID: 2109029774653270825
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearRaccoonWalk-v2_13
+      rect:
+        serializedVersion: 2
+        x: 935
+        y: 15
+        width: 391
+        height: 427
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5fd2c76e4d80dc660800000000000000
+      internalID: 7407586672587320821
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearRaccoonWalk-v2_14
+      rect:
+        serializedVersion: 2
+        x: 1322
+        y: 442
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 48b553c6363d32990800000000000000
+      internalID: -7411848137751045244
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearRaccoonWalk-v2_15
+      rect:
+        serializedVersion: 2
+        x: 506
+        y: 0
+        width: 408
+        height: 441
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ab43f85a8bc36df90800000000000000
+      internalID: -6929284212913654598
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      BearRaccoonWalk-v2_0: 4940554406690387666
+      BearRaccoonWalk-v2_1: 4177576313143849168
+      BearRaccoonWalk-v2_10: 4913810577863634666
+      BearRaccoonWalk-v2_11: 6302568299016724851
+      BearRaccoonWalk-v2_12: 2109029774653270825
+      BearRaccoonWalk-v2_13: 7407586672587320821
+      BearRaccoonWalk-v2_14: -7411848137751045244
+      BearRaccoonWalk-v2_15: -6929284212913654598
+      BearRaccoonWalk-v2_2: -7637268784539441506
+      BearRaccoonWalk-v2_3: -4084173554282547225
+      BearRaccoonWalk-v2_4: 2380161333899563611
+      BearRaccoonWalk-v2_5: -8045705078905177601
+      BearRaccoonWalk-v2_6: -643593615205162345
+      BearRaccoonWalk-v2_7: 1434718449492937624
+      BearRaccoonWalk-v2_8: 2513653955711959530
+      BearRaccoonWalk-v2_9: 82306363563393638
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

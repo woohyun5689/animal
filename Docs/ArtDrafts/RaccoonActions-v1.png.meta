@@ -1,0 +1,871 @@
+fileFormatVersion: 2
+guid: 9d2d9ef0b312b5b4484f8c13f3103a77
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -5456504509217109787
+    second: RaccoonActions-v1_0
+  - first:
+      213: 5231902342945269512
+    second: RaccoonActions-v1_1
+  - first:
+      213: -1620355714564079063
+    second: RaccoonActions-v1_2
+  - first:
+      213: -4687552783999428542
+    second: RaccoonActions-v1_3
+  - first:
+      213: 6642399871208583736
+    second: RaccoonActions-v1_4
+  - first:
+      213: -6558024898657658586
+    second: RaccoonActions-v1_5
+  - first:
+      213: 2900047983914915740
+    second: RaccoonActions-v1_6
+  - first:
+      213: -9087571906725024808
+    second: RaccoonActions-v1_7
+  - first:
+      213: 5846271778976434117
+    second: RaccoonActions-v1_8
+  - first:
+      213: 9073762722037511723
+    second: RaccoonActions-v1_9
+  - first:
+      213: -3962893961733121997
+    second: RaccoonActions-v1_10
+  - first:
+      213: 3059718653396137179
+    second: RaccoonActions-v1_11
+  - first:
+      213: -2163028597268577585
+    second: RaccoonActions-v1_12
+  - first:
+      213: 2273186761179165145
+    second: RaccoonActions-v1_13
+  - first:
+      213: 2490214256364330704
+    second: RaccoonActions-v1_14
+  - first:
+      213: 7206026746617868310
+    second: RaccoonActions-v1_15
+  - first:
+      213: -1820682481176175187
+    second: RaccoonActions-v1_16
+  - first:
+      213: 1172048236018785655
+    second: RaccoonActions-v1_17
+  - first:
+      213: 1577136792517302156
+    second: RaccoonActions-v1_18
+  - first:
+      213: 5548272688878959260
+    second: RaccoonActions-v1_19
+  - first:
+      213: -6294232945577719757
+    second: RaccoonActions-v1_20
+  - first:
+      213: 2151467022259805908
+    second: RaccoonActions-v1_21
+  - first:
+      213: 2831958735356348773
+    second: RaccoonActions-v1_22
+  - first:
+      213: 7617407725545058891
+    second: RaccoonActions-v1_23
+  - first:
+      213: -7909069395440047523
+    second: RaccoonActions-v1_24
+  - first:
+      213: 6824919897433388996
+    second: RaccoonActions-v1_25
+  - first:
+      213: 2246334472579162264
+    second: RaccoonActions-v1_26
+  - first:
+      213: -8498414088624374155
+    second: RaccoonActions-v1_27
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: RaccoonActions-v1_0
+      rect:
+        serializedVersion: 2
+        x: 23
+        y: 937
+        width: 312
+        height: 286
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5e80cc40f0a9644b0800000000000000
+      internalID: -5456504509217109787
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RaccoonActions-v1_1
+      rect:
+        serializedVersion: 2
+        x: 346
+        y: 951
+        width: 270
+        height: 285
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 80769ca06737b9840800000000000000
+      internalID: 5231902342945269512
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RaccoonActions-v1_2
+      rect:
+        serializedVersion: 2
+        x: 615
+        y: 1110
+        width: 11
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 92242a700175389e0800000000000000
+      internalID: -1620355714564079063
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RaccoonActions-v1_3
+      rect:
+        serializedVersion: 2
+        x: 637
+        y: 891
+        width: 293
+        height: 331
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 24812d3249772feb0800000000000000
+      internalID: -4687552783999428542
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RaccoonActions-v1_4
+      rect:
+        serializedVersion: 2
+        x: 954
+        y: 964
+        width: 283
+        height: 260
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 832fc7b6d7b8e2c50800000000000000
+      internalID: 6642399871208583736
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RaccoonActions-v1_5
+      rect:
+        serializedVersion: 2
+        x: 303
+        y: 632
+        width: 335
+        height: 324
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 629d75fb9173df4a0800000000000000
+      internalID: -6558024898657658586
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RaccoonActions-v1_6
+      rect:
+        serializedVersion: 2
+        x: 914
+        y: 935
+        width: 32
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c9716d8b64a0f3820800000000000000
+      internalID: 2900047983914915740
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RaccoonActions-v1_7
+      rect:
+        serializedVersion: 2
+        x: 1045
+        y: 947
+        width: 17
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8dbe5d4bf7572e180800000000000000
+      internalID: -9087571906725024808
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RaccoonActions-v1_8
+      rect:
+        serializedVersion: 2
+        x: 962
+        y: 644
+        width: 267
+        height: 290
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5c708464531222150800000000000000
+      internalID: 5846271778976434117
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RaccoonActions-v1_9
+      rect:
+        serializedVersion: 2
+        x: 981
+        y: 916
+        width: 13
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b263a3fee1b7ced70800000000000000
+      internalID: 9073762722037511723
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RaccoonActions-v1_10
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 612
+        width: 265
+        height: 300
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3385b5820f8f009c0800000000000000
+      internalID: -3962893961733121997
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RaccoonActions-v1_11
+      rect:
+        serializedVersion: 2
+        x: 786
+        y: 883
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bd4305877ed467a20800000000000000
+      internalID: 3059718653396137179
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RaccoonActions-v1_12
+      rect:
+        serializedVersion: 2
+        x: 327
+        y: 873
+        width: 12
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fc28bc473f06bf1e0800000000000000
+      internalID: -2163028597268577585
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RaccoonActions-v1_13
+      rect:
+        serializedVersion: 2
+        x: 643
+        y: 624
+        width: 309
+        height: 251
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9d17430c05bfb8f10800000000000000
+      internalID: 2273186761179165145
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RaccoonActions-v1_14
+      rect:
+        serializedVersion: 2
+        x: 363
+        y: 335
+        width: 265
+        height: 302
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0de95352ca40f8220800000000000000
+      internalID: 2490214256364330704
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RaccoonActions-v1_15
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 626
+        width: 6
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6103f1a9523f00460800000000000000
+      internalID: 7206026746617868310
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RaccoonActions-v1_16
+      rect:
+        serializedVersion: 2
+        x: 29
+        y: 335
+        width: 265
+        height: 264
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dad97b40ee2abb6e0800000000000000
+      internalID: -1820682481176175187
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RaccoonActions-v1_17
+      rect:
+        serializedVersion: 2
+        x: 293
+        y: 570
+        width: 16
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 77dd58f29a3f34010800000000000000
+      internalID: 1172048236018785655
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RaccoonActions-v1_18
+      rect:
+        serializedVersion: 2
+        x: 625
+        y: 236
+        width: 339
+        height: 345
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c8751388e8d13e510800000000000000
+      internalID: 1577136792517302156
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RaccoonActions-v1_19
+      rect:
+        serializedVersion: 2
+        x: 802
+        y: 578
+        width: 48
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c9ab1a15d9c6ffc40800000000000000
+      internalID: 5548272688878959260
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RaccoonActions-v1_20
+      rect:
+        serializedVersion: 2
+        x: 965
+        y: 322
+        width: 263
+        height: 297
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3388749fb7466a8a0800000000000000
+      internalID: -6294232945577719757
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RaccoonActions-v1_21
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 27
+        width: 260
+        height: 261
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4de53c79bdb8bdd10800000000000000
+      internalID: 2151467022259805908
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RaccoonActions-v1_22
+      rect:
+        serializedVersion: 2
+        x: 289
+        y: 284
+        width: 32
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 569ca7727732d4720800000000000000
+      internalID: 2831958735356348773
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RaccoonActions-v1_23
+      rect:
+        serializedVersion: 2
+        x: 327
+        y: 0
+        width: 299
+        height: 332
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b42fd66b7f776b960800000000000000
+      internalID: 7617407725545058891
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RaccoonActions-v1_24
+      rect:
+        serializedVersion: 2
+        x: 756
+        y: 280
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d5ae1e4f9475d3290800000000000000
+      internalID: -7909069395440047523
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RaccoonActions-v1_25
+      rect:
+        serializedVersion: 2
+        x: 975
+        y: 24
+        width: 253
+        height: 274
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4c7330b9c7cf6be50800000000000000
+      internalID: 6824919897433388996
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RaccoonActions-v1_26
+      rect:
+        serializedVersion: 2
+        x: 788
+        y: 264
+        width: 15
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 890abcc1d459c2f10800000000000000
+      internalID: 2246334472579162264
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RaccoonActions-v1_27
+      rect:
+        serializedVersion: 2
+        x: 645
+        y: 15
+        width: 294
+        height: 232
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 57e7e55b9619f0a80800000000000000
+      internalID: -8498414088624374155
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      RaccoonActions-v1_0: -5456504509217109787
+      RaccoonActions-v1_1: 5231902342945269512
+      RaccoonActions-v1_10: -3962893961733121997
+      RaccoonActions-v1_11: 3059718653396137179
+      RaccoonActions-v1_12: -2163028597268577585
+      RaccoonActions-v1_13: 2273186761179165145
+      RaccoonActions-v1_14: 2490214256364330704
+      RaccoonActions-v1_15: 7206026746617868310
+      RaccoonActions-v1_16: -1820682481176175187
+      RaccoonActions-v1_17: 1172048236018785655
+      RaccoonActions-v1_18: 1577136792517302156
+      RaccoonActions-v1_19: 5548272688878959260
+      RaccoonActions-v1_2: -1620355714564079063
+      RaccoonActions-v1_20: -6294232945577719757
+      RaccoonActions-v1_21: 2151467022259805908
+      RaccoonActions-v1_22: 2831958735356348773
+      RaccoonActions-v1_23: 7617407725545058891
+      RaccoonActions-v1_24: -7909069395440047523
+      RaccoonActions-v1_25: 6824919897433388996
+      RaccoonActions-v1_26: 2246334472579162264
+      RaccoonActions-v1_27: -8498414088624374155
+      RaccoonActions-v1_3: -4687552783999428542
+      RaccoonActions-v1_4: 6642399871208583736
+      RaccoonActions-v1_5: -6558024898657658586
+      RaccoonActions-v1_6: 2900047983914915740
+      RaccoonActions-v1_7: -9087571906725024808
+      RaccoonActions-v1_8: 5846271778976434117
+      RaccoonActions-v1_9: 9073762722037511723
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

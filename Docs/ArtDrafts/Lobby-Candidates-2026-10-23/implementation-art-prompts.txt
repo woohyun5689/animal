@@ -1,0 +1,17 @@
+2026-10-23 · 숲속 정비소 게임 적용 아트
+Generator: built-in image_gen (not CLI)
+Approved reference: 04-Railway-Workshop.png
+
+Saved background: Assets/RailwayAnimals/Resources/Art/Workshop-Night-v1.png
+Prompt:
+Create a production background art asset for this approved Korean railway game lobby reference. Preserve the same painterly storybook night forest train workshop, teal brass steam locomotive and cute beaver with teal scarf, bear with orange scarf, gray raccoon with yellow scarf, lanterns, wood beams and distant moonlit mountains. OUTPUT portrait 9:16. REMOVE EVERY UI element, number, text, letters, logo, wooden title sign, menu panel, frame, card, button, currency bar, gift reward cards. No text anywhere. Recompose as a single continuous natural scene: detailed workshop and three animals with the locomotive in the upper 43 percent of canvas (leave top 12 percent mostly dark roof beams for overlay header). The beaver stands left with hammer, bear at wood bench, raccoon right with small clipboard, engine center. LOWER 57 percent is very dark quiet low-detail teal shaded workshop floor and bottom railway track, suitable for overlaying real interface controls. Do NOT draw placeholder panels or menus. Some subtle plants and warm lamps at far side edges only. Soft seamless falloff from lively upper illustration into quiet dark lower background. Match approved palette, lighting, character design and rendering closely. No phone mockup, no grid, no collage.
+transparent_background: false
+
+Saved icons: Assets/RailwayAnimals/Resources/Art/Workshop-Equipment-v1.png
+Prompt:
+Production game UI icon atlas. A square transparent canvas, exactly four separate icons in a precise 2 by 2 grid, each occupying the central 70 percent of its own square quadrant with transparent padding. No words, no letters, no numerals, no panels, no frames, no scene, no drop shadow outside icons. Cute polished storybook painterly 2D assets for cozy woodland railway workshop, warm tan leather, antique brass, dark teal fabric, realistic legible silhouettes, soft warm light. Top left: pair of sturdy tan work gloves (basic equipment). Top right: crossed small wood-handled hammer and pickaxe with teal metal accents (work tool set). Bottom left: large rounded tan leather backpack with brass buckles (resource carrying bag). Bottom right: dark teal canvas railway satchel with two short silver railroad rail pieces strapped across it and brass buckle (rail carrying bag). All four icons same visual size and style, isolated on true alpha, no animals.
+transparent_background: true
+
+Both generated PNGs were copied unchanged into the project with TextureImporter metadata.
+Existing WoodlandSprites-v1 supplies animal portraits. UI labels, values, panels and input controls are runtime uGUI objects in WorkshopView.cs.
+These images are source artwork, not screenshots of the running game.

@@ -1,0 +1,23 @@
+Generated 2026-10-21 with built-in image_gen (not CLI).
+Output: Assets/RailwayAnimals/Resources/Art/WoodlandSprites-v1.png
+Original PNG retained unchanged, 1254 x 1254, RGBA.
+Usage: GameArt.cs defines individual sprite rectangles; WorldView.cs and GameHud.cs consume them.
+Static sprites only. Unity import, compilation and runtime display were not executed or verified.
+
+Final prompt:
+Use case: stylized-concept
+Asset type: production-ready transparent PNG sprite atlas for an actual Unity 2D overhead grid strategy game, NOT a concept illustration or screenshot.
+Create ONE SQUARE TEXTURE with an EXACT 3 by 3 equal-cell grid, nine isolated sprites, one centered sprite per cell. Transparent background with real alpha, no drawn checkerboard, no visible grid. Each sprite must stay entirely inside the central 80 percent of its cell, with at least 10 percent fully transparent margin on EVERY side of each cell. No overlap between cells. Equal cell widths and heights. No text.
+Cell order, left to right, top to bottom:
+TOP LEFT: cute full-body brown beaver worker, large flat paddle tail visible to its left, cream muzzle and two front teeth, small teal scarf, idle stance facing viewer.
+TOP CENTER: cute full-body golden brown bear worker, round ears, cream muzzle, muted orange scarf, idle stance facing viewer.
+TOP RIGHT: cute full-body gray raccoon worker, dark eye mask, clearly striped fluffy tail visible to its right, ochre scarf, idle stance facing viewer.
+MIDDLE LEFT: single compact leafy green deciduous tree, visible short brown trunk, rounded clustered canopy.
+MIDDLE CENTER: single mineable ore deposit, dark blue-gray rock with three pale turquoise mineral crystals, distinct from ordinary rock.
+MIDDLE RIGHT: single chunky ordinary gray boulder, subdued gray-green, no crystals.
+BOTTOM LEFT: small teal and brass steam locomotive, STRICT DIRECTLY OVERHEAD TOP-DOWN VIEW, long axis precisely HORIZONTAL, engine FRONT and headlamp pointing RIGHT, cab at LEFT, no rails, no smoke, no carriage. This sprite will rotate in the game plane.
+BOTTOM CENTER: small friendly woodland railway station building, warm cream walls, terracotta roof, teal door, two windows, no signage, no platform extending outside sprite.
+BOTTOM RIGHT: tidy stack of three cut brown wooden logs, pale cut ends, inventory icon.
+Style: consistent polished hand-painted 2D mobile game sprites, soft rounded silhouettes, bold readable shapes and dark soft outlines, restrained detail suitable for display at 48 pixels tall, warm woodland colors, gentle light from upper left. Characters and scenery use a slightly elevated orthographic front view appropriate to a top-down 2D game; locomotive alone is exactly overhead to support rotation. Center every complete sprite in its own cell, including tails and roof. No scenery, ground tiles, drop shadow blobs, background, typography, labels, border, interface, or watermark. Make the nine objects visibly separate with ample fully transparent gutters.
+
+Generation option: transparent_background=true

@@ -1,0 +1,41 @@
+Generated with built-in image_gen, transparent_background=true.
+Final files: Assets/RailwayAnimals/Resources/Art/
+Bear and raccoon use BeaverActions-v1.png as their direct animation template.
+Each sheet: 4 columns x 4 rows; walk, chop, mine, build.
+Game integration: AnimalAnimationArt.cs / AnimalSpriteAnimator.cs / WorldView.cs.
+No Unity execution, Play mode, testing, compilation validation or builds were performed.
+
+BeaverActions-v1.png
+Use case: stylized-concept
+Asset type: a production transparent animation sprite sheet for a Unity 2D woodland strategy game. This is NOT a scene, poster, or mockup.
+The reference is an existing game atlas. Use ONLY the specified animal as an identity/style reference; do not reproduce the other objects.
+Create one SQUARE PNG, an EXACT uniform 4 COLUMN x 4 ROW grid of 16 animation frames. Real transparent alpha background, no visible grid, no labels, no text, no scenery, no ground or shadows.
+Every cell must use the identical scale, camera, character proportions and foot baseline. Center torso at cell horizontal 50%; grounded feet at 80% cell height. Character head stays near 30% cell height so a raised tool fits above it. All visible pixels (including tools and tails) must remain between 10% and 90% of each cell on both axes; generous transparent gutters. Full body and entire tool visible. NO object may cross a cell boundary.
+View: slightly elevated orthographic three-quarter FRONT-RIGHT view, eyes visible; face and work toward screen RIGHT. Keep the same view for every frame. Rounded hand-painted 2D cozy mobile game style, soft dark outlines, legible at small size; match the reference character's face, fur, scarf and tail.
+ROW 1, four-frame WALK loop, no tools: frame 1 left foot forward/right foot back; frame 2 passing pose feet together/body raised; frame 3 right foot forward/left foot back; frame 4 opposite passing pose. Clear alternating leg poses and opposite arm swing, subtle tail follow-through. Do not translate the character across cells.
+ROW 2, four-frame CHOPPING loop with small woodcutter AXE held in both paws: frame 1 axe raised at right shoulder, frame 2 axe overhead wind-up, frame 3 axe swung down to low RIGHT at impact with body leaning, frame 4 recovery to shoulder.
+ROW 3, four-frame MINING loop with a clearly recognizable two-ended metal PICKAXE: same preparation / high wind-up / low-right impact / recovery timing.
+ROW 4, four-frame BUILDING loop with a short wooden-handled steel HAMMER: same preparation / raised hammer / downward low-right impact / recovery timing.
+Tools must change by row, but face, fur, body and scarf remain identical. No tree, ore, rail or target object drawn into frames. No motion trails, particles, logos, borders or watermark. Keep all frames separate and easily sliceable as an exact 4x4 grid.
+SPECIFIED ANIMAL: the brown BEAVER at TOP LEFT of reference, teal scarf, two front teeth, broad brown paddle tail. ONLY this beaver in all 16 frames.
+
+BearActions-v2.png
+Use case: identity-preserve
+The attached image is an APPROVED ANIMATION TEMPLATE, not merely a style inspiration.
+Transform this exact 4x4 transparent beaver animation sheet by replacing ONLY the animal species and its scarf color. Keep ALL SIXTEEN existing poses as the animation template, precisely preserve the head viewing angle, torso angle, paw/foot placements, arm gestures, tool positions, movement sequence, per-frame positioning, scale and framing.
+The original's right-facing three-quarter view is mandatory. Do not turn any frame to front view or pure side view. Do not redesign the walk cycle. Trace the approved beaver's pose geometry for each corresponding frame and dress that geometry as the requested new animal.
+Especially TOP ROW: preserve the beaver's distinct poses from columns 1, 2, 3, 4 individually. Column 3 must retain the beaver column 3 leg pose, not a duplicate of column 1. Match each foot position and its overlap from its corresponding reference frame, not from a generic walking pose.
+Keep rows 2, 3, 4 actions: row 2 axe chopping, row 3 pickaxe mining, row 4 hammer building. Preserve tool orientation, raised poses, lowered impact poses and recovery poses exactly.
+Exactly 4 columns and 4 rows, one full body in each cell, square transparent PNG, real alpha, no background, no grid, no labels. Preserve warm hand-painted 2D style, soft dark outlines, compact friendly body proportions. Retain transparent spaces between sprites.
+Species replacement: a golden-brown BEAR with small round ears, cream muzzle, rounded bear nose, orange scarf. Remove the beaver's buck teeth and broad paddle tail; replace with normal bear muzzle and tiny bear tail. Keep the approved beaver's exact limbs and all poses, simply change their fur/animal anatomy to bear.
+
+RaccoonActions-v2.png
+Use case: identity-preserve
+The attached image is an APPROVED ANIMATION TEMPLATE, not merely a style inspiration.
+Transform this exact 4x4 transparent beaver animation sheet by replacing ONLY the animal species and its scarf color. Keep ALL SIXTEEN existing poses as the animation template, precisely preserve the head viewing angle, torso angle, paw/foot placements, arm gestures, tool positions, movement sequence, per-frame positioning, scale and framing.
+The original's right-facing three-quarter view is mandatory. Do not turn any frame to front view or pure side view. Do not redesign the walk cycle. Trace the approved beaver's pose geometry for each corresponding frame and dress that geometry as the requested new animal.
+Especially TOP ROW: preserve the beaver's distinct poses from columns 1, 2, 3, 4 individually. Column 3 must retain the beaver column 3 leg pose, not a duplicate of column 1. Match each foot position and its overlap from its corresponding reference frame, not from a generic walking pose.
+Keep rows 2, 3, 4 actions: row 2 axe chopping, row 3 pickaxe mining, row 4 hammer building. Preserve tool orientation, raised poses, lowered impact poses and recovery poses exactly.
+Exactly 4 columns and 4 rows, one full body in each cell, square transparent PNG, real alpha, no background, no grid, no labels. Preserve warm hand-painted 2D style, soft dark outlines, compact friendly body proportions. Retain transparent spaces between sprites.
+Species replacement: a gray RACCOON with a dark eye mask, cream muzzle, small pointed rounded ears, ochre/golden scarf, and fluffy gray-and-dark striped tail. Replace the beaver paddle tail with a striped raccoon tail in the SAME backward-left position and similar envelope. Remove buck teeth. Keep the approved beaver's exact limbs and all poses, simply change their fur/animal anatomy to raccoon.
+

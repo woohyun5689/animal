@@ -1,0 +1,1443 @@
+fileFormatVersion: 2
+guid: 46c6c786094f8aa4195c64695247b03f
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -4728130120883777963
+    second: BearActions-v1_0
+  - first:
+      213: -5410355020477572419
+    second: BearActions-v1_1
+  - first:
+      213: -2956216192172253864
+    second: BearActions-v1_2
+  - first:
+      213: 530984372351615206
+    second: BearActions-v1_3
+  - first:
+      213: 7669392695228868771
+    second: BearActions-v1_4
+  - first:
+      213: -1764394849489300818
+    second: BearActions-v1_5
+  - first:
+      213: -4818145376701943978
+    second: BearActions-v1_6
+  - first:
+      213: -656099429584014230
+    second: BearActions-v1_7
+  - first:
+      213: 7522506867930858743
+    second: BearActions-v1_8
+  - first:
+      213: 4426028956345639995
+    second: BearActions-v1_9
+  - first:
+      213: -1005749250535540777
+    second: BearActions-v1_10
+  - first:
+      213: -623613091255325653
+    second: BearActions-v1_11
+  - first:
+      213: -5946370929239994768
+    second: BearActions-v1_12
+  - first:
+      213: 7354130164535749657
+    second: BearActions-v1_13
+  - first:
+      213: 4606770527915781448
+    second: BearActions-v1_14
+  - first:
+      213: -5003393758944703513
+    second: BearActions-v1_15
+  - first:
+      213: 8150288346746135365
+    second: BearActions-v1_16
+  - first:
+      213: -7851375677161976326
+    second: BearActions-v1_17
+  - first:
+      213: 5140468679860135307
+    second: BearActions-v1_18
+  - first:
+      213: -4194875731899674779
+    second: BearActions-v1_19
+  - first:
+      213: 83595055395308563
+    second: BearActions-v1_20
+  - first:
+      213: -5088227671040586705
+    second: BearActions-v1_21
+  - first:
+      213: -3381540732258242423
+    second: BearActions-v1_22
+  - first:
+      213: 2415950126794187789
+    second: BearActions-v1_23
+  - first:
+      213: -8171462413470140655
+    second: BearActions-v1_24
+  - first:
+      213: 99658071250156821
+    second: BearActions-v1_25
+  - first:
+      213: -3294990041671781539
+    second: BearActions-v1_26
+  - first:
+      213: -4152225000535910965
+    second: BearActions-v1_27
+  - first:
+      213: -6751337179530849808
+    second: BearActions-v1_28
+  - first:
+      213: -6324857601604045725
+    second: BearActions-v1_29
+  - first:
+      213: -4006660714186320562
+    second: BearActions-v1_30
+  - first:
+      213: 8075694315389365722
+    second: BearActions-v1_31
+  - first:
+      213: 5093419866519991641
+    second: BearActions-v1_32
+  - first:
+      213: 3598691722841717919
+    second: BearActions-v1_33
+  - first:
+      213: -2526400538176510841
+    second: BearActions-v1_34
+  - first:
+      213: -3618432499376389910
+    second: BearActions-v1_35
+  - first:
+      213: -6560584490424292139
+    second: BearActions-v1_36
+  - first:
+      213: 7424819051120305337
+    second: BearActions-v1_37
+  - first:
+      213: -4393451956690421152
+    second: BearActions-v1_38
+  - first:
+      213: -8533282708084692405
+    second: BearActions-v1_39
+  - first:
+      213: -7123769812843426126
+    second: BearActions-v1_40
+  - first:
+      213: -917095625553647262
+    second: BearActions-v1_41
+  - first:
+      213: 6964754162706767208
+    second: BearActions-v1_42
+  - first:
+      213: 5154185628014716986
+    second: BearActions-v1_43
+  - first:
+      213: -417118517290612964
+    second: BearActions-v1_44
+  - first:
+      213: 7056106329244210161
+    second: BearActions-v1_45
+  - first:
+      213: -6997980340841477563
+    second: BearActions-v1_46
+  - first:
+      213: 6689619954351514341
+    second: BearActions-v1_47
+  - first:
+      213: 17686381595784556
+    second: BearActions-v1_48
+  - first:
+      213: -613779481798340051
+    second: BearActions-v1_49
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: BearActions-v1_0
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 947
+        width: 228
+        height: 277
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 55ec5eca4be426eb0800000000000000
+      internalID: -4728130120883777963
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearActions-v1_1
+      rect:
+        serializedVersion: 2
+        x: 283
+        y: 911
+        width: 299
+        height: 315
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dbadeaf26ce8ae4b0800000000000000
+      internalID: -5410355020477572419
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearActions-v1_2
+      rect:
+        serializedVersion: 2
+        x: 327
+        y: 1148
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 85d9052390969f6d0800000000000000
+      internalID: -2956216192172253864
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearActions-v1_3
+      rect:
+        serializedVersion: 2
+        x: 603
+        y: 889
+        width: 391
+        height: 344
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6e04d4f297f6e5700800000000000000
+      internalID: 530984372351615206
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearActions-v1_4
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 933
+        width: 185
+        height: 293
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3a8a71aa5082f6a60800000000000000
+      internalID: 7669392695228868771
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearActions-v1_5
+      rect:
+        serializedVersion: 2
+        x: 319
+        y: 1080
+        width: 12
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ea259a88b3c9387e0800000000000000
+      internalID: -1764394849489300818
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearActions-v1_6
+      rect:
+        serializedVersion: 2
+        x: 954
+        y: 1068
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 65f6d79be42822db0800000000000000
+      internalID: -4818145376701943978
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearActions-v1_7
+      rect:
+        serializedVersion: 2
+        x: 934
+        y: 1011
+        width: 16
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a64fe428b0115e6f0800000000000000
+      internalID: -656099429584014230
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearActions-v1_8
+      rect:
+        serializedVersion: 2
+        x: 344
+        y: 927
+        width: 21
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7f48473f320556860800000000000000
+      internalID: 7522506867930858743
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearActions-v1_9
+      rect:
+        serializedVersion: 2
+        x: 362
+        y: 656
+        width: 236
+        height: 305
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b34239cb2e96c6d30800000000000000
+      internalID: 4426028956345639995
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearActions-v1_10
+      rect:
+        serializedVersion: 2
+        x: 545
+        y: 948
+        width: 9
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7d7b6b4a26cda02f0800000000000000
+      internalID: -1005749250535540777
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearActions-v1_11
+      rect:
+        serializedVersion: 2
+        x: 900
+        y: 947
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b2c6172923b7857f0800000000000000
+      internalID: -623613091255325653
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearActions-v1_12
+      rect:
+        serializedVersion: 2
+        x: 943
+        y: 951
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 07ec0f3252f3a7da0800000000000000
+      internalID: -5946370929239994768
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearActions-v1_13
+      rect:
+        serializedVersion: 2
+        x: 946
+        y: 935
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 91c6329bb6e1f0660800000000000000
+      internalID: 7354130164535749657
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearActions-v1_14
+      rect:
+        serializedVersion: 2
+        x: 949
+        y: 933
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 84da82e23698eef30800000000000000
+      internalID: 4606770527915781448
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearActions-v1_15
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 628
+        width: 353
+        height: 301
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7ebc1b6a2ef509ab0800000000000000
+      internalID: -5003393758944703513
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearActions-v1_16
+      rect:
+        serializedVersion: 2
+        x: 325
+        y: 921
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5432fccb114ab1170800000000000000
+      internalID: 8150288346746135365
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearActions-v1_17
+      rect:
+        serializedVersion: 2
+        x: 328
+        y: 917
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: afd4e948b6f4a0390800000000000000
+      internalID: -7851375677161976326
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearActions-v1_18
+      rect:
+        serializedVersion: 2
+        x: 904
+        y: 913
+        width: 13
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b85a51a670d965740800000000000000
+      internalID: 5140468679860135307
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearActions-v1_19
+      rect:
+        serializedVersion: 2
+        x: 956
+        y: 907
+        width: 16
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 56f863b4fbec8c5c0800000000000000
+      internalID: -4194875731899674779
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearActions-v1_20
+      rect:
+        serializedVersion: 2
+        x: 971
+        y: 905
+        width: 9
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 31401dd824df82100800000000000000
+      internalID: 83595055395308563
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearActions-v1_21
+      rect:
+        serializedVersion: 2
+        x: 977
+        y: 614
+        width: 246
+        height: 311
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f2c005b44ebf269b0800000000000000
+      internalID: -5088227671040586705
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearActions-v1_22
+      rect:
+        serializedVersion: 2
+        x: 627
+        y: 529
+        width: 341
+        height: 371
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 980bb34ce9a5211d0800000000000000
+      internalID: -3381540732258242423
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearActions-v1_23
+      rect:
+        serializedVersion: 2
+        x: 643
+        y: 738
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d04a0ae07dd278120800000000000000
+      internalID: 2415950126794187789
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearActions-v1_24
+      rect:
+        serializedVersion: 2
+        x: 319
+        y: 680
+        width: 12
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 117f7adaa32299e80800000000000000
+      internalID: -8171462413470140655
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearActions-v1_25
+      rect:
+        serializedVersion: 2
+        x: 309
+        y: 262
+        width: 321
+        height: 390
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 51dbddfdc7e026100800000000000000
+      internalID: 99658071250156821
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearActions-v1_26
+      rect:
+        serializedVersion: 2
+        x: 605
+        y: 646
+        width: 25
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d5334b3c308d542d0800000000000000
+      internalID: -3294990041671781539
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearActions-v1_27
+      rect:
+        serializedVersion: 2
+        x: 627
+        y: 651
+        width: 7
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bc59f878c555066c0800000000000000
+      internalID: -4152225000535910965
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearActions-v1_28
+      rect:
+        serializedVersion: 2
+        x: 633
+        y: 646
+        width: 9
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0f11d27fa9e6e42a0800000000000000
+      internalID: -6751337179530849808
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearActions-v1_29
+      rect:
+        serializedVersion: 2
+        x: 24
+        y: 278
+        width: 270
+        height: 341
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 364367995879938a0800000000000000
+      internalID: -6324857601604045725
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearActions-v1_30
+      rect:
+        serializedVersion: 2
+        x: 820
+        y: 618
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e4559630f4b7568c0800000000000000
+      internalID: -4006660714186320562
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearActions-v1_31
+      rect:
+        serializedVersion: 2
+        x: 609
+        y: 425
+        width: 23
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: addac676131a21070800000000000000
+      internalID: 8075694315389365722
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearActions-v1_32
+      rect:
+        serializedVersion: 2
+        x: 635
+        y: 278
+        width: 329
+        height: 295
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 95577dbe1667fa640800000000000000
+      internalID: 5093419866519991641
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearActions-v1_33
+      rect:
+        serializedVersion: 2
+        x: 665
+        y: 439
+        width: 12
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f9c7e142e0f11f130800000000000000
+      internalID: 3598691722841717919
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearActions-v1_34
+      rect:
+        serializedVersion: 2
+        x: 961
+        y: 441
+        width: 13
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 78422a1981c60fcd0800000000000000
+      internalID: -2526400538176510841
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearActions-v1_35
+      rect:
+        serializedVersion: 2
+        x: 975
+        y: 294
+        width: 264
+        height: 321
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ae001f620deb8cdc0800000000000000
+      internalID: -3618432499376389910
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearActions-v1_36
+      rect:
+        serializedVersion: 2
+        x: 643
+        y: 424
+        width: 11
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5dca2595a2f14f4a0800000000000000
+      internalID: -6560584490424292139
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearActions-v1_37
+      rect:
+        serializedVersion: 2
+        x: 370
+        y: 0
+        width: 244
+        height: 330
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9b4249fa6914a0760800000000000000
+      internalID: 7424819051120305337
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearActions-v1_38
+      rect:
+        serializedVersion: 2
+        x: 948
+        y: 306
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 06af8bf09b25703c0800000000000000
+      internalID: -4393451956690421152
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearActions-v1_39
+      rect:
+        serializedVersion: 2
+        x: 1019
+        y: 320
+        width: 11
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b4ae0a89690b39980800000000000000
+      internalID: -8533282708084692405
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearActions-v1_40
+      rect:
+        serializedVersion: 2
+        x: 1039
+        y: 318
+        width: 9
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2be01db3919432d90800000000000000
+      internalID: -7123769812843426126
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearActions-v1_41
+      rect:
+        serializedVersion: 2
+        x: 987
+        y: 306
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2696fc53362d543f0800000000000000
+      internalID: -917095625553647262
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearActions-v1_42
+      rect:
+        serializedVersion: 2
+        x: 1045
+        y: 298
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 86d5f089207c7a060800000000000000
+      internalID: 6964754162706767208
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearActions-v1_43
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 23
+        width: 275
+        height: 271
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a38ad384588578740800000000000000
+      internalID: 5154185628014716986
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearActions-v1_44
+      rect:
+        serializedVersion: 2
+        x: 922
+        y: 284
+        width: 14
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c17c7a32be8163af0800000000000000
+      internalID: -417118517290612964
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearActions-v1_45
+      rect:
+        serializedVersion: 2
+        x: 969
+        y: 276
+        width: 17
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f39cf352535ce160800000000000000
+      internalID: 7056106329244210161
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearActions-v1_46
+      rect:
+        serializedVersion: 2
+        x: 985
+        y: 278
+        width: 11
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 54a0af6f4fd22ee90800000000000000
+      internalID: -6997980340841477563
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearActions-v1_47
+      rect:
+        serializedVersion: 2
+        x: 991
+        y: 0
+        width: 248
+        height: 296
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5e2ac75c7ed46dc50800000000000000
+      internalID: 6689619954351514341
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearActions-v1_48
+      rect:
+        serializedVersion: 2
+        x: 625
+        y: 0
+        width: 367
+        height: 273
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c65f06c9ba5de3000800000000000000
+      internalID: 17686381595784556
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BearActions-v1_49
+      rect:
+        serializedVersion: 2
+        x: 641
+        y: 200
+        width: 33
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d229cf030da6b77f0800000000000000
+      internalID: -613779481798340051
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      BearActions-v1_0: -4728130120883777963
+      BearActions-v1_1: -5410355020477572419
+      BearActions-v1_10: -1005749250535540777
+      BearActions-v1_11: -623613091255325653
+      BearActions-v1_12: -5946370929239994768
+      BearActions-v1_13: 7354130164535749657
+      BearActions-v1_14: 4606770527915781448
+      BearActions-v1_15: -5003393758944703513
+      BearActions-v1_16: 8150288346746135365
+      BearActions-v1_17: -7851375677161976326
+      BearActions-v1_18: 5140468679860135307
+      BearActions-v1_19: -4194875731899674779
+      BearActions-v1_2: -2956216192172253864
+      BearActions-v1_20: 83595055395308563
+      BearActions-v1_21: -5088227671040586705
+      BearActions-v1_22: -3381540732258242423
+      BearActions-v1_23: 2415950126794187789
+      BearActions-v1_24: -8171462413470140655
+      BearActions-v1_25: 99658071250156821
+      BearActions-v1_26: -3294990041671781539
+      BearActions-v1_27: -4152225000535910965
+      BearActions-v1_28: -6751337179530849808
+      BearActions-v1_29: -6324857601604045725
+      BearActions-v1_3: 530984372351615206
+      BearActions-v1_30: -4006660714186320562
+      BearActions-v1_31: 8075694315389365722
+      BearActions-v1_32: 5093419866519991641
+      BearActions-v1_33: 3598691722841717919
+      BearActions-v1_34: -2526400538176510841
+      BearActions-v1_35: -3618432499376389910
+      BearActions-v1_36: -6560584490424292139
+      BearActions-v1_37: 7424819051120305337
+      BearActions-v1_38: -4393451956690421152
+      BearActions-v1_39: -8533282708084692405
+      BearActions-v1_4: 7669392695228868771
+      BearActions-v1_40: -7123769812843426126
+      BearActions-v1_41: -917095625553647262
+      BearActions-v1_42: 6964754162706767208
+      BearActions-v1_43: 5154185628014716986
+      BearActions-v1_44: -417118517290612964
+      BearActions-v1_45: 7056106329244210161
+      BearActions-v1_46: -6997980340841477563
+      BearActions-v1_47: 6689619954351514341
+      BearActions-v1_48: 17686381595784556
+      BearActions-v1_49: -613779481798340051
+      BearActions-v1_5: -1764394849489300818
+      BearActions-v1_6: -4818145376701943978
+      BearActions-v1_7: -656099429584014230
+      BearActions-v1_8: 7522506867930858743
+      BearActions-v1_9: 4426028956345639995
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

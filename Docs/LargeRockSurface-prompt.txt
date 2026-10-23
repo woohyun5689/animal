@@ -1,0 +1,7 @@
+Built-in image_gen; generated 2026-10-22.
+Project asset: Assets/RailwayAnimals/Resources/Art/LargeRockSurface-v1.png
+Purpose: continuous surface mapped across each connected rock obstacle.
+This is a texture asset, not a captured game screenshot.
+
+Final prompt:
+Use case: stylized-concept. Asset type: opaque square rock surface texture for a top-down 2D woodland mobile game. Create a full-bleed close view of the continuous upper surface of ONE huge weathered stone massif. The entire square must contain stone, including all four corners. Warm gray, taupe and muted olive palette; hand-painted soft brushwork, broad irregular planar facets, a few long thin branching dark cracks with subtle pale rims, small sparse patches of subdued moss. Large coherent surface shapes, 5 to 8 broad facets, not a pile of separate stones. Lighting from upper left, restrained contrast, readable when viewed at small mobile scale. Surface-only orthographic view, no visible object outline, no horizon, no ground or grass background, no detached stones, no pebbles, no tile grid, no borders, no text, no symbols, no watermark. This image will be mapped once continuously across an irregular giant boulder mesh with a separately shaded perimeter.
