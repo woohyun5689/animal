@@ -83,12 +83,12 @@ namespace RailwayAnimals
             "첫 숲길", "굽이진 산책길", "바위 언덕", "깊은 숲", "산맥 횡단", "마지막 철도 여행"
         };
         static readonly string[] Tips = {
-            "목재·광석 채집과 레일 시공을 한 마리씩 맡겨 보세요.",
-            "바위와 자원 위치를 보고 우회 방향을 정하세요.",
-            "고갈된 자원 대신 다음 지점을 미리 지정하세요.",
-            "기차 가까운 자원부터 채집해 운반 시간을 줄이세요.",
-            "레일 재고와 시공 담당의 이동 거리를 함께 살피세요.",
-            "일시정지를 활용해 보급과 다음 우회 구간을 준비하세요."
+            "가까운 목재·광석부터 모으고 획득한 장비를 장착해 보세요.",
+            "운반 가방은 채집 담당, 레일 가방은 시공 담당에게 맡겨 보세요.",
+            "여러 보급 지점을 잇는 우회로를 직접 골라 보세요.",
+            "가벼운 신발과 가까운 채집 지점으로 운반 시간을 줄이세요.",
+            "작업 도구로 다음 보급과 시공을 미리 준비하세요.",
+            "정차 여유가 짧아요. 장비와 보급 위치를 함께 살피세요."
         };
 
         public static string Chapter(int stage) => stage == 1 ? "첫 출발 · 튜토리얼" : Chapters[(Mathf.Clamp(stage, 1, Count) - 1) / 10];
@@ -114,12 +114,13 @@ namespace RailwayAnimals
         // launches, independently of presentation randomness or saved progress.
         public static int MapSeed(int stage) => 20261022 + Mathf.Clamp(stage, 1, Count) * 7919;
 
-        public static float ResourceReserve(int stage) => Mathf.Lerp(1.6f, 1.4f, Progress(stage));
+        public static float ResourceReserve(int stage) => Mathf.Lerp(2f, 1.7f, Progress(stage));
 
         static float Progress(int stage) => (Mathf.Clamp(stage, 2, Count) - 2f) / (Count - 2);
 
-        // Keep the opening chapter's stopping allowance and continue smoothly
-        // from stage ten. Geometry is authored independently for every stage.
+        // Early stages allow learning and earning equipment. Later stages ask
+        // for more efficient supply trips while retaining the benefit of upgrades.
+        // This curve never scales against the player's equipped items or level.
         static float Balance(int stage, float first, float tenth, float last)
         {
             stage = Mathf.Clamp(stage, 2, Count);
@@ -147,7 +148,14 @@ namespace RailwayAnimals
             config.minRockDensity = config.maxRockDensity = 0;
             // Keep the source train speed unchanged across all stages. Balance
             // difficulty through terrain, supplies and stopping allowance.
-            config.stopAllowance = Balance(config.campaignStage, 54f, 48f, 45f);
+            config.stopAllowance = Balance(config.campaignStage, 62f, 52f, 36f);
+            // A resource bag carries eight at base stats; each node supports a
+            // full trip. Eight stocked rails support two rail-bag loads of four.
+            if (!config.IsTutorial)
+            {
+                config.nodeAmount = Mathf.Max(config.nodeAmount, 8);
+                config.railStockTarget = Mathf.Max(config.railStockTarget, 8);
+            }
             if (config.IsTutorial)
             {
                 config.initialTrackCells = 8;

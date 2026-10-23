@@ -19,9 +19,8 @@ namespace RailwayAnimals
         readonly List<Transform> resourceBars = new List<Transform>();
         Sprite square, circle, diamond;
         readonly List<Texture2D> textures = new List<Texture2D>();
-        SpriteRenderer feedback, ghost;
+        SpriteRenderer ghost;
         Transform endpoint;
-        float feedbackTime;
         int previousRailCount = -1, previousComplete = -1;
         float zoomScale = 1f;
         bool fitWholeMap;
@@ -59,8 +58,6 @@ namespace RailwayAnimals
             foreach (var node in game.Map.Nodes) DrawResource(node);
             foreach (var animal in game.Animals) DrawAnimal(animal);
             DrawStation(); DrawTrain();
-            feedback = Shape(world, "Command feedback", circle, Vector2.zero, Vector2.one, Gold, 100);
-            feedback.gameObject.SetActive(false);
             ghost = Shape(world, "Plan cursor", square, Vector2.zero, Vector2.one * 0.88f, Blueprint, 2);
             ghost.gameObject.SetActive(false);
             endpoint = Shape(world, "Path tip", diamond, Vector2.zero, Vector2.one * 0.32f, Gold, 8).transform;
@@ -332,30 +329,24 @@ namespace RailwayAnimals
                 resourceRings[i].enabled = highlight;
                 resourceBars[i].localScale = new Vector3(0.7f * node.amount / Mathf.Max(1, node.initialAmount), 0.055f, 1);
             }
-            if (feedbackTime > 0)
-            {
-                feedbackTime -= Time.unscaledDeltaTime;
-                feedback.transform.localScale = Vector3.one * (0.35f + (1.2f - feedbackTime) * 0.65f);
-                Color c = feedback.color; c.a = Mathf.Clamp01(feedbackTime) * 0.65f; feedback.color = c;
-                if (feedbackTime <= 0) feedback.gameObject.SetActive(false);
-            }
-            if (!planning) ghost.gameObject.SetActive(false);
+            if (!planning || IsWholeMapVisible) ghost.gameObject.SetActive(false);
         }
 
         public void ShowPlanCursor(Vector2Int cell)
         {
+            if (IsWholeMapVisible) { HidePlanCursor(); return; }
             ghost.gameObject.SetActive(game.Map.Inside(cell)); ghost.transform.position = (Vector2)cell;
             bool valid = game.CanAppend(cell, out _);
             ghost.color = valid ? new Color(0.4f, 0.95f, 0.78f, 0.35f) : new Color(1, 0.35f, 0.29f, 0.35f);
         }
         public void HidePlanCursor() { if (ghost != null) ghost.gameObject.SetActive(false); }
-        public void Feedback(Vector2 point, bool accepted)
-        {
-            feedbackTime = 1.2f; feedback.gameObject.SetActive(true); feedback.transform.position = point;
-            feedback.color = accepted ? Gold : new Color(1, 0.33f, 0.25f);
-        }
         public Vector2 ScreenToWorld(Vector2 screen) => WorldCamera.ScreenToWorldPoint(new Vector3(screen.x, screen.y, 10));
         float CameraAspect => Mathf.Max(0.01f, WorldCamera.pixelWidth / (float)Mathf.Max(1, WorldCamera.pixelHeight));
+        // Include the small interval before maximum zoom-out where the entire
+        // map already fits, rather than relying only on the padded fit limit.
+        public bool IsWholeMapVisible => WorldCamera != null && game != null &&
+            WorldCamera.orthographicSize * 2 >= game.Map.Height - 0.001f &&
+            WorldCamera.orthographicSize * 2 * CameraAspect >= game.Map.Width - 0.001f;
         float DefaultZoomSize => Mathf.Max(8, game.Config.portraitVisibleColumns) * 0.5f / CameraAspect;
         float MinimumZoomSize => 3f / CameraAspect; // Six visible columns for close work.
         float MaximumZoomSize => Mathf.Max(MinimumZoomSize,

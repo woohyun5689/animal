@@ -69,7 +69,7 @@ namespace RailwayAnimals
                 case TutorialStep.Supply:
                     return heading + "가방이 차면 기차에 자동 반납해요.\n목재와 광석이 모두 반납될 때까지 기다려요.";
                 case TutorialStep.Craft:
-                    return heading + $"목재 {game.Config.woodPerRail} + 광석 {game.Config.orePerRail} → 레일 1개!\n위쪽 제작 막대를 확인해요.";
+                    return heading + $"목재 {game.Config.woodPerRail} + 광석 {game.Config.orePerRail} → 레일 1개!\n‘메뉴’에서 제작 상태를 볼 수 있어요.";
                 case TutorialStep.Build:
                     return heading + $"레일 시공 {game.NewRailsBuilt}/{game.Map.SuggestedNewRails}칸 · 수령과 시공은 자동이에요.\n재료가 부족하면 새 자원에 채집을 맡겨요.";
                 default:

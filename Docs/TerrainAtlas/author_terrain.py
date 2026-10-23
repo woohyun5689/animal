@@ -180,17 +180,77 @@ def author(stage, number):
         resource(x+rng.randint(-3,3), lower, 2 if (band+mode) % 2 == 0 else 1)
         resource(x+3, h*rng.uniform(.4,.65), 1)
         resource(x-2, h*rng.uniform(.3,.6), 2)
-    return dict(stage, terrainStyle=plan[0] if plan else STYLES[mode], obstacles=obstacles, resources=resources)
+    return enrich_resources(dict(stage, terrainStyle=plan[0] if plan else STYLES[mode],
+                                 obstacles=obstacles, resources=resources), number)
+
+
+def enrich_resources(stage, number):
+    """Add fixed supply choices to open land, preserving existing authored cells.
+
+    A clear ring around every new node and two free cells between nodes leave
+    room to walk/build around it. No route is traced or terrain changed.
+    The target depends on map size, so rerunning does not double nodes again.
+    """
+    if number == 1:
+        return stage
+    w, h = stage['width'], stage['height']
+    dest = stage['destination']
+    resources = [dict(r) for r in stage['resources']]
+    rocks = {cell for o in stage['obstacles'] for cell in rock_cells(o)}
+    target_per_kind = 2 + 4 * len(range(16, dest['x']-3, 10))
+    rng = random.Random(20261023 + number * 7919)
+    candidates = []
+    for x in range(1, w-1):
+        for y in range(1, h-1):
+            if 2 <= x < 13 and 8 <= y < 15:
+                continue
+            if dest['x']-3 <= x < dest['x']+5 and dest['y']-2 <= y < dest['y']+4:
+                continue
+            if any((x+dx, y+dy) in rocks for dx in range(-1, 2) for dy in range(-1, 2)):
+                continue
+            candidates.append((x, y))
+    rng.shuffle(candidates)
+
+    def add(kind, near=None):
+        choices = [p for p in candidates if all(
+            max(abs(p[0]-r['x']), abs(p[1]-r['y'])) >= 3 for r in resources)]
+        if not choices:
+            raise ValueError(f'{number}단계의 보급 지점을 놓을 공간이 부족합니다.')
+        if near is not None:
+            cell = min(choices, key=lambda p: abs(p[0]-near[0])+abs(p[1]-near[1]))
+        else:
+            # Fill the largest gap for this material across the whole terrain,
+            # including alternative detours, instead of lining a reference path.
+            same_kind = [r for r in resources if r['kind'] == kind]
+            cell = max(choices, key=lambda p: min(
+                abs(p[0]-r['x'])+abs(p[1]-r['y']) for r in same_kind))
+        resources.append(dict(x=cell[0], y=cell[1], kind=kind))
+
+    for kind in (1, 2):
+        count = sum(r['kind'] == kind for r in resources)
+        if count < target_per_kind:
+            # Supply near the final approach used to end well before the station.
+            add(kind, (dest['x']-5, dest['y'] + (4 if kind == 1 else -4)))
+    while any(sum(r['kind'] == k for r in resources) < target_per_kind for k in (1, 2)):
+        for kind in (1, 2):
+            if sum(r['kind'] == kind for r in resources) < target_per_kind:
+                add(kind)
+    return dict(stage, resources=resources)
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='Write stage content, without executing the game.')
     parser.add_argument('--from-stage', type=int, choices=range(1,61), default=11)
+    parser.add_argument('--resources-only', action='store_true',
+                        help='Add supply locations without changing existing terrain or resources.')
     args = parser.parse_args()
     stages = json.loads(DATA.read_text(encoding='utf-8'))['stages']
     # Preserve the accepted opening stages unless explicitly selected for authoring.
-    authored = [s if i+1 < args.from_stage else author(s,i+1) for i,s in enumerate(stages)]
+    edit = enrich_resources if args.resources_only else author
+    authored = [s if i+1 < args.from_stage else edit(s,i+1) for i,s in enumerate(stages)]
     DATA.write_text('{\n  "stages": [\n' + ',\n'.join(
         '    '+json.dumps(s,ensure_ascii=False,separators=(',',':')) for s in authored) +
         '\n  ]\n}\n',encoding='utf-8')
-    print(f'Authored fixed obstacles and resources for stages {args.from_stage}-60.')
+    before = sum(len(s['resources']) for s in stages)
+    after = sum(len(s['resources']) for s in authored)
+    print(f'Authored stages {args.from_stage}-60: resource locations {before} -> {after}.')

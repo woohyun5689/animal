@@ -154,6 +154,15 @@ namespace RailwayAnimals
                 if (Finished) return "게임 종료";
                 if (Phase == GamePhase.Ready) return "출발 대기 · 출발을 누르면 제작합니다";
                 if (Phase == GamePhase.Paused) return "일시정지 · 재개하면 제작합니다";
+                return ProductionStatus;
+            }
+        }
+
+        // The paused details menu still needs the actual stock/production state.
+        public string ProductionStatus
+        {
+            get
+            {
                 if (Crafting) return $"레일 제작 중 {Mathf.CeilToInt(CraftProgress * 100)}%";
                 if (RailStock >= Config.railStockTarget) return $"재고 {RailStock}/{Config.railStockTarget} · 동물이 수령하면 제작 재개";
                 int missingWood = Mathf.Max(0, Config.woodPerRail - Wood);
@@ -169,6 +178,20 @@ namespace RailwayAnimals
         {
             get { int total = 0; foreach (var a in Animals) if (a.CargoKind == Item.Rail) total += a.CargoCount; return total; }
         }
+
+        public int BuilderCarriedRails
+        {
+            get
+            {
+                int total = 0;
+                foreach (var animal in Animals)
+                    if (animal.Order == OrderKind.Build && animal.CargoKind == Item.Rail) total += animal.CargoCount;
+                return total;
+            }
+        }
+
+        // Cargo held by an idle/moving/gathering friend is not committed to building.
+        public int RailDemand => Mathf.Max(0, PendingCount - BuilderCarriedRails);
 
         public void StartOrTogglePause()
         {
@@ -373,7 +396,7 @@ namespace RailwayAnimals
         {
             if (Phase != GamePhase.Running || animal.IsStunned || !CanSupplyAt(animal.Position)) return 0;
             if (animal.CargoKind != Item.None && animal.CargoKind != Item.Rail) return 0;
-            int demand = Mathf.Max(0, PendingCount - CarriedRails);
+            int demand = RailDemand;
             int count = Mathf.Min(RailStock, Mathf.Min(Mathf.Max(0, animal.Definition.railCapacity - animal.CargoCount), demand));
             RailStock -= count;
             animal.AddRails(count);

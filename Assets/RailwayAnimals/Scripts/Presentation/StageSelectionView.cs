@@ -22,14 +22,12 @@ namespace RailwayAnimals
         Font font;
         NightHudTheme theme;
         RectTransform safe, page;
-        Text chapterTitle, chapterCount, progress, selectionTitle, selectionState, selectionTip, startCaption;
+        Text chapterTitle, chapterCount, selectionTitle, selectionState, selectionTip, startCaption;
         Button previous, next, start, freshStart;
         readonly Image[] rims = new Image[StopsPerChapter];
         readonly Image[] surfaces = new Image[StopsPerChapter];
         readonly Text[] numbers = new Text[StopsPerChapter];
         readonly Text[] states = new Text[StopsPerChapter];
-        Texture2D circleTexture;
-        Sprite circle;
         int chapter, selected;
         int ChapterCount => (StageCatalog.Count + StopsPerChapter - 1) / StopsPerChapter;
 
@@ -50,25 +48,22 @@ namespace RailwayAnimals
             art.texture = Resources.Load<Texture2D>("Art/StageSelection-NightRailway-v1");
             art.color = art.texture != null ? Color.white : NightHudTheme.Backdrop;
             art.raycastTarget = false;
-            circle = MakeCircle();
-            BuildHeader();
+            BuildNavigation();
             BuildStops();
             BuildSelection();
             Show();
         }
 
-        void BuildHeader()
+        void BuildNavigation()
         {
-            var title = Panel("Title sign", page, new Rect(112, 20, 584, 80));
-            Caption("Title", title.transform, "난이도 선택 · 철도 지도", new Rect(12, 6, 560, 68), 32);
-            Action("Return to game", page, "닫기", new Rect(24, 24, 76, 72), host.Hud.CloseStageSelection, out _);
-            var chapterSign = Panel("Chapter sign", page, new Rect(195, 108, 330, 62));
-            chapterTitle = Caption("Chapter name", chapterSign.transform, "", new Rect(10, 0, 310, 38), 26);
-            chapterCount = Caption("Chapter number", chapterSign.transform, "", new Rect(10, 36, 310, 24), 17);
-            previous = Action("Previous chapter", page, "◀", new Rect(111, 108, 72, 62), () => ChangeChapter(-1), out _);
-            next = Action("Next chapter", page, "▶", new Rect(537, 108, 72, 62), () => ChangeChapter(1), out _);
-            var progressSign = Panel("Campaign progress", page, new Rect(24, 208, 272, 42));
-            progress = Caption("Progress", progressSign.transform, "", new Rect(8, 0, 256, 42), 18);
+            // Compact chapter navigation replaces the former full-width title panel.
+            var chapterSign = Panel("Chapter navigator", page, new Rect(24, 24, 272, 168));
+            chapterTitle = Caption("Chapter name", chapterSign.transform, "", new Rect(16, 12, 240, 44), 26);
+            chapterTitle.fontStyle = FontStyle.Bold;
+            chapterCount = Caption("Chapter number", chapterSign.transform, "", new Rect(96, 86, 80, 40), 22);
+            previous = Action("Previous chapter", chapterSign.transform, "◀", new Rect(16, 68, 80, 80), () => ChangeChapter(-1), out _);
+            next = Action("Next chapter", chapterSign.transform, "▶", new Rect(176, 68, 80, 80), () => ChangeChapter(1), out _);
+            Action("Close stage map", page, "닫기", new Rect(608, 24, 88, 88), host.Hud.CloseStageSelection, out _);
         }
 
         void BuildStops()
@@ -77,24 +72,17 @@ namespace RailwayAnimals
             {
                 int index = i;
                 Vector2 point = Stops[i];
-                var rim = MakeRect("Station " + (i + 1), page).gameObject.AddComponent<Image>();
-                At(rim.rectTransform, new Rect(point.x - 38, point.y - 38, 76, 76));
-                rim.sprite = circle;
-                rim.color = NightHudTheme.Brass;
-                rims[i] = rim;
-                var shadow = rim.gameObject.AddComponent<Shadow>();
-                shadow.effectColor = new Color(0, 0, 0, 0.65f);
-                shadow.effectDistance = new Vector2(0, -4);
-                var face = MakeRect("Station face", rim.transform).gameObject.AddComponent<Image>();
-                At(face.rectTransform, new Rect(4, 4, 68, 68));
-                face.sprite = circle; face.raycastTarget = false;
+                var face = Panel("Station " + (i + 1), page,
+                    new Rect(point.x - 38, point.y - 38, 76, 76), HudSurface.Card);
+                face.raycastTarget = true;
+                rims[i] = theme.Border(face, Color.clear, 1);
                 surfaces[i] = face;
-                var button = rim.gameObject.AddComponent<Button>();
+                var button = face.gameObject.AddComponent<Button>();
                 button.targetGraphic = face;
-                Configure(button);
-                button.onClick.AddListener(() => SelectStop(index));
-                numbers[i] = Caption("Stage number", rim.transform, "", new Rect(6, 4, 64, 45), 31);
-                states[i] = Caption("Stage state", rim.transform, "", new Rect(4, 47, 68, 22), 14);
+                NightHudTheme.StyleButton(button);
+                button.onClick.AddListener(() => { SelectStop(index); host.PlayUiClick(); });
+                numbers[i] = Caption("Stage number", face.transform, "", new Rect(6, 4, 64, 45), 31);
+                states[i] = Caption("Stage state", face.transform, "", new Rect(4, 47, 68, 22), 14);
             }
         }
 
@@ -108,15 +96,14 @@ namespace RailwayAnimals
             selectionTitle = Caption("Selected stage", card.transform, "", new Rect(150, 12, 494, 50), 32, TextAnchor.MiddleLeft);
             selectionState = Caption("Selected status", card.transform, "", new Rect(150, 64, 494, 36), 22, TextAnchor.MiddleLeft);
             selectionState.color = NightHudTheme.Mint;
-            selectionTip = Caption("Stage description", card.transform, "", new Rect(28, 108, 616, 80), 20);
-            start = Action("Enter selected stage", card.transform, "", new Rect(28, 202, 616, 72),
+            selectionTip = Caption("Stage description", card.transform, "", new Rect(28, 104, 616, 72), 20);
+            selectionTip.color = NightHudTheme.Muted;
+            start = Action("Enter selected stage", card.transform, "", new Rect(20, 186, 632, 88),
                 () => host.EnterStage(selected), out startCaption);
-            start.GetComponent<Image>().color = NightHudTheme.Teal;
-            theme.Border(start.GetComponent<Image>(), NightHudTheme.Mint);
-            startCaption.fontSize = startCaption.resizeTextMaxSize = 29;
-            freshStart = Action("Apply workshop and restart", card.transform, "새로 시작", new Rect(448, 202, 196, 72),
+            theme.ButtonFace(start.GetComponent<Image>(), startCaption, HudSurface.Primary);
+            startCaption.fontSize = startCaption.resizeTextMaxSize = 30;
+            freshStart = Action("Restart selected stage", card.transform, "새로 시작", new Rect(448, 186, 204, 88),
                 () => host.StartFreshStage(selected), out _);
-            freshStart.GetComponent<Image>().color = NightHudTheme.Teal;
             freshStart.gameObject.SetActive(false);
         }
 
@@ -158,38 +145,38 @@ namespace RailwayAnimals
             // Stage one has a tutorial-specific title; stage two names its chapter.
             chapterTitle.text = StageCatalog.Chapter(Mathf.Min(first + 1, StageCatalog.Count));
             chapterCount.text = $"{chapter + 1} / {ChapterCount}";
-            progress.text = $"완료 {host.ClearedStages} / {StageCatalog.Count}  ·  " +
-                (StageCatalog.UnlockAllStagesForTesting ? "전체 개방" : "역을 눌러 선택");
             previous.interactable = chapter > 0;
             next.interactable = chapter < ChapterCount - 1;
             for (int i = 0; i < StopsPerChapter; i++)
             {
                 int stage = first + i;
-                rims[i].gameObject.SetActive(stage <= StageCatalog.Count);
+                surfaces[i].gameObject.SetActive(stage <= StageCatalog.Count);
                 bool locked = stage > host.HighestUnlockedStage;
-                bool cleared = stage <= host.ClearedStages;
+                bool cleared = host.IsStageCleared(stage);
                 bool chosen = stage == selected;
-                rims[i].color = chosen ? NightHudTheme.Mint : cleared ? NightHudTheme.Amber : NightHudTheme.Brass;
-                surfaces[i].color = chosen && !locked ? NightHudTheme.Teal : locked ? new Color32(44, 42, 35, 255) : NightHudTheme.Panel;
+                rims[i].color = chosen ? NightHudTheme.Mint : Color.clear;
+                theme.PaintSurface(surfaces[i], chosen && !locked ? HudSurface.Selected : HudSurface.Card);
                 numbers[i].text = stage.ToString();
                 numbers[i].color = locked ? NightHudTheme.Muted : NightHudTheme.Cream;
-                states[i].text = locked ? "잠김" : cleared ? "완료" : stage == 1 ? "배우기" : "출발";
-                states[i].color = cleared || (chosen && !locked) ? NightHudTheme.Mint : NightHudTheme.Cream;
+                states[i].text = locked ? "잠김" : cleared ? "완료 ✓" : chosen ? "선택됨" : stage == 1 ? "배우기" : "출발";
+                states[i].color = cleared || (chosen && !locked) ? NightHudTheme.Mint : NightHudTheme.Muted;
             }
             bool available = selected <= host.HighestUnlockedStage;
             bool currentGame = selected == host.StageNumber && !host.Game.Finished && host.HasEnteredStage;
-            bool offerRestart = currentGame && host.WorkshopChangesPending;
+            bool offerRestart = currentGame;
             freshStart.gameObject.SetActive(offerRestart);
-            At(start.GetComponent<RectTransform>(), new Rect(28, 202, offerRestart ? 404 : 616, 72));
-            At(startCaption.rectTransform, new Rect(8, 4, offerRestart ? 388 : 600, 64));
+            At(start.GetComponent<RectTransform>(), new Rect(20, 186, offerRestart ? 416 : 632, 88));
+            At(startCaption.rectTransform, new Rect(12, 8, offerRestart ? 392 : 608, 72));
             selectionTitle.text = selected == 1 ? "첫 출발" : $"{selected}단계 · {StageCatalog.Chapter(selected)}";
-            selectionState.text = !available ? "아직 열리지 않은 역" : selected == 1 ? "1단계 · 튜토리얼" :
-                selected <= host.ClearedStages ? "완료한 단계 · 다시 여행할 수 있어요" : "새로운 숲길이 기다려요";
+            selectionState.text = !available ? "아직 열리지 않은 역" : host.IsStageCleared(selected) ?
+                "완료한 단계 · 다시 여행할 수 있어요" : selected == 1 ? "1단계 · 튜토리얼" : "새로운 숲길이 기다려요";
             selectionTip.text = !available ? $"{selected - 1}단계를 완료하면 열립니다." :
-                currentGame ? (host.WorkshopChangesPending ? "계속하기는 기존 능력치를 유지합니다.\n‘새로 시작’은 현재 판을 초기화하고 변경을 적용해요." : "진행 중인 여행으로 돌아갑니다.\n출발·재개 버튼을 누르면 기차가 움직여요.") :
+                currentGame ? (host.WorkshopChangesPending ? "계속하기는 기존 능력치를 유지합니다.\n‘새로 시작’은 현재 판을 초기화하고 변경을 적용해요." : "돌아간 뒤 ‘출발·재개’를 누르면 이어서 진행해요.\n‘새로 시작’은 현재 판을 초기화합니다.") :
                 selected != host.StageNumber && host.HasEnteredStage && !host.Game.Finished ?
                 "다른 단계를 시작하면 현재 플레이는 초기화됩니다.\n완료한 단계 기록은 유지됩니다." : StageCatalog.Tip(selected);
             start.interactable = available;
+            theme.ButtonFace(start.GetComponent<Image>(), startCaption, available ? HudSurface.Primary : HudSurface.Card);
+            if (!available) startCaption.color = NightHudTheme.Muted;
             startCaption.text = !available ? "이전 단계를 먼저 완료해 주세요" : currentGame ? "플레이 화면으로" : selected == 1 ? "튜토리얼 시작  ▶" : "출발 준비  ▶";
         }
 
@@ -229,14 +216,12 @@ namespace RailwayAnimals
             rect.sizeDelta = bounds.size;
         }
 
-        Image Panel(string name, Transform parent, Rect bounds)
+        Image Panel(string name, Transform parent, Rect bounds, HudSurface role = HudSurface.Panel)
         {
             var image = MakeRect(name, parent).gameObject.AddComponent<Image>();
             At(image.rectTransform, bounds);
-            image.color = new Color32(12, 34, 39, 248);
             image.raycastTarget = false;
-            theme.Surface(image);
-            theme.Border(image, NightHudTheme.Brass);
+            theme.PaintSurface(image, role);
             return image;
         }
 
@@ -244,65 +229,22 @@ namespace RailwayAnimals
         {
             var label = MakeRect(name, parent).gameObject.AddComponent<Text>();
             At(label.rectTransform, bounds);
-            label.font = font; label.text = value; label.fontSize = size;
-            label.color = NightHudTheme.Cream; label.alignment = alignment;
-            label.raycastTarget = false;
-            label.resizeTextForBestFit = true;
-            label.resizeTextMinSize = Mathf.Max(12, size - 6);
-            label.resizeTextMaxSize = size;
-            label.horizontalOverflow = HorizontalWrapMode.Wrap;
-            label.verticalOverflow = VerticalWrapMode.Truncate;
+            label.text = value;
+            NightHudTheme.StyleText(label, font, size, alignment, size >= 28);
             return label;
         }
 
         Button Action(string name, Transform parent, string title, Rect bounds, UnityAction action, out Text caption)
         {
-            var surface = Panel(name, parent, bounds);
+            var surface = Panel(name, parent, bounds, HudSurface.Card);
             surface.raycastTarget = true;
             var button = surface.gameObject.AddComponent<Button>();
             button.targetGraphic = surface;
-            Configure(button);
-            button.onClick.AddListener(action);
-            caption = Caption("Caption", surface.transform, title, new Rect(8, 4, bounds.width - 16, bounds.height - 8), 23);
+            NightHudTheme.StyleButton(button);
+            button.onClick.AddListener(() => { action(); host.PlayUiClick(); });
+            caption = Caption("Caption", surface.transform, title, new Rect(12, 8, bounds.width - 24, bounds.height - 16), 25);
+            caption.fontStyle = FontStyle.Bold;
             return button;
-        }
-
-        static void Configure(Button button)
-        {
-            var colors = button.colors;
-            colors.highlightedColor = new Color(0.85f, 1, 0.94f);
-            colors.pressedColor = new Color(0.62f, 0.8f, 0.7f);
-            colors.selectedColor = Color.white;
-            colors.disabledColor = new Color(0.5f, 0.55f, 0.55f, 0.85f);
-            button.colors = colors;
-            // Spatial navigation on a winding route can jump to unrelated nodes.
-            button.navigation = new Navigation { mode = Navigation.Mode.None };
-        }
-
-        Sprite MakeCircle()
-        {
-            const int size = 128;
-            circleTexture = new Texture2D(size, size, TextureFormat.RGBA32, false);
-            circleTexture.name = "Campaign station disc";
-            circleTexture.wrapMode = TextureWrapMode.Clamp;
-            circleTexture.filterMode = FilterMode.Bilinear;
-            var pixels = new Color[size * size];
-            for (int y = 0; y < size; y++)
-                for (int x = 0; x < size; x++)
-                {
-                    float distance = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), Vector2.one * 64);
-                    float light = Mathf.Lerp(0.72f, 1, y / 127f);
-                    pixels[y * size + x] = new Color(light, light, light, Mathf.Clamp01(63.5f - distance));
-                }
-            circleTexture.SetPixels(pixels);
-            circleTexture.Apply(false, true);
-            return Sprite.Create(circleTexture, new Rect(0, 0, size, size), Vector2.one * 0.5f, 100);
-        }
-
-        void OnDestroy()
-        {
-            if (circle != null) Destroy(circle);
-            if (circleTexture != null) Destroy(circleTexture);
         }
     }
 }

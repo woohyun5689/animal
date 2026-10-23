@@ -1,0 +1,7 @@
+Generated with the built-in image_gen tool using the imagegen skill (2026-10-23).
+Output: Assets/RailwayAnimals/Resources/Art/DepartureCountdown-v1.png
+Transparent background: true. Original 1254 x 1254 RGBA PNG, copied without pixel edits.
+Atlas order: top-left 3, top-right 2, bottom-left 1, bottom-right 스타트!.
+
+Final prompt:
+Use case: stylized-concept. Asset type: one transparent 2-by-2 countdown sprite atlas for a Korean portrait woodland railway game. Create a square PNG with four equal square cells, no drawn grid. Top-left cell: exactly "3". Top-right: exactly "2". Bottom-left: exactly "1". Bottom-right: exactly "스타트!". Each graphic centered in its own cell with ample transparent padding (at least 12% of each cell), no artwork crossing cell boundaries. Bold friendly rounded chunky lettering, warm golden cream face, soft amber bevel, thick deep forest-green outline and small warm brown shadow, polished storybook game UI compatible with cute woodland animals and brass railway trim. Numerals must be equally large, same baseline and same style. Korean 스타트! must be perfectly legible, on a single horizontal line, fit entirely inside its cell. Transparent background with actual alpha, including gaps and padding. Only these four typographic graphics; no characters, panels, scenery, cell labels, watermark, or additional text. Front-facing crisp sprite art, no perspective tilt.

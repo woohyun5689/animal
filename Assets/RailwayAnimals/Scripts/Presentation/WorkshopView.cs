@@ -10,20 +10,39 @@ namespace RailwayAnimals
     public sealed class WorkshopView : MonoBehaviour
     {
         const float Width = 720, Height = 1280;
+        enum WorkshopMenu { Home, Crew, Equipment, Gifts }
         GameBootstrap host;
         Font font;
         NightHudTheme theme;
         WorkshopSkin skin;
         RectTransform safe, page;
-        GameObject modal;
-        Text coinWallet, woodWallet, oreWallet, message, resetLabel;
-        Button resume;
+        GameObject modal, noticePanel;
+        WorkshopMenu currentMenu;
+        UnityAction modalBack;
+        Text coinWallet, woodWallet, oreWallet, message, resetLabel, resumeCaption, resumeNote, claimAllCaption;
+        Text journeyLabel, crewWallet, giftNotice, growthBadge, giftBadge;
+        readonly Image[] menuSurfaces = new Image[5];
+        readonly Text[] menuLabels = new Text[5];
+        Button resume, claimAll;
         readonly Text[] crewLabels = new Text[3];
+        readonly Text[] crewLevels = new Text[3];
+        readonly Text[] crewStatus = new Text[3];
         readonly Image[] crewGrowth = new Image[3];
         readonly Text[] giftLabels = new Text[3];
         readonly Button[] gifts = new Button[3];
-        readonly Sprite[] equipmentSprites = new Sprite[4];
-        readonly Text[] equipmentOwners = new Text[4];
+        readonly Sprite[] equipmentSprites = new Sprite[WorkshopProgress.EquipmentCount];
+        Transform equipmentDialog;
+        int equipmentAnimal = -1, equipmentItem;
+        string equipmentFeedback = "";
+        readonly Image[] animalSurfaces = new Image[3], animalSelection = new Image[3];
+        readonly Text[] animalSelectionLabels = new Text[3];
+        readonly Text[,] animalSlots = new Text[3, WorkshopProgress.SlotCount];
+        readonly Image[] slotSurfaces = new Image[WorkshopProgress.SlotCount], slotSelection = new Image[WorkshopProgress.SlotCount];
+        readonly Text[] slotLabels = new Text[WorkshopProgress.SlotCount];
+        readonly Image[] itemSurfaces = new Image[2], itemSelection = new Image[2], itemIcons = new Image[2];
+        readonly Text[] itemNames = new Text[2], itemEffects = new Text[2], itemStates = new Text[2];
+        Text equipmentTitle, equipmentComparison, equipmentEffect, equipmentRetained, equipmentNotice, equipmentApplyCaption, equipmentRemoveCaption, equipmentTiming;
+        Button equipmentApply, equipmentRemove;
         float nextRefresh, messageUntil;
         WorkshopProgress Progress => host.Workshop;
 
@@ -41,110 +60,178 @@ namespace RailwayAnimals
             page.sizeDelta = new Vector2(Width, Height);
             var background = MakeRect("Workshop illustration", page).gameObject.AddComponent<RawImage>();
             Stretch(background.rectTransform);
-            background.texture = Resources.Load<Texture2D>("Art/Workshop-Night-v1");
+            background.texture = Resources.Load<Texture2D>("Art/Workshop-Home-v4");
             background.color = background.texture != null ? Color.white : NightHudTheme.Backdrop;
             background.raycastTarget = false;
             LoadEquipmentArt();
-            BuildHeader(); BuildCrew(); BuildEquipment(); BuildGifts(); BuildFooter();
+            BuildHeader(); BuildFooter(); BuildNavigation();
             Show();
         }
 
         void LoadEquipmentArt()
         {
             var atlas = Resources.Load<Texture2D>("Art/Workshop-Equipment-v1");
-            if (atlas == null) return;
-            for (int i = 0; i < equipmentSprites.Length; i++)
+            for (int i = 0; atlas != null && i < 4; i++)
             {
                 float w = atlas.width * 0.5f, h = atlas.height * 0.5f;
                 equipmentSprites[i] = Sprite.Create(atlas, new Rect((i % 2) * w, (1 - i / 2) * h, w, h),
                     Vector2.one * 0.5f, 100, 0, SpriteMeshType.FullRect);
             }
+            var shoes = Resources.Load<Texture2D>("Art/Workshop-Shoes-v1");
+            if (shoes != null)
+                equipmentSprites[4] = Sprite.Create(shoes, new Rect(0, 0, shoes.width * 0.5f, shoes.height),
+                    Vector2.one * 0.5f, 100, 0, SpriteMeshType.FullRect);
         }
 
         void BuildHeader()
         {
-            var sign = Plaque(page, "", new Rect(22, 24, 280, 156));
-            Label(sign.transform, "기찻길\n동물들", new Rect(28, 14, 224, 120), 42);
-            coinWallet = Wallet("코인", null, new Rect(320, 24, 182, 58));
-            woodWallet = Wallet("목재", GameArt.Get(GameSprite.Logs), new Rect(514, 24, 184, 58));
-            oreWallet = Wallet("광석", GameArt.Get(GameSprite.Ore), new Rect(320, 92, 182, 58));
-            resume = Action(page, "게임으로", new Rect(514, 92, 184, 58), () => host.EnterStage(host.StageNumber), out var resumeCaption);
-            skin.Surface(resume.GetComponent<Image>(), skin.Plaque);
-            resumeCaption.fontSize = resumeCaption.resizeTextMaxSize = 23;
+            // Only a slim resource row and a title sit over the home illustration.
+            coinWallet = Wallet(page, "코인", null, new Rect(24, 24, 216, 48));
+            woodWallet = Wallet(page, "목재", GameArt.Get(GameSprite.Logs), new Rect(252, 24, 216, 48));
+            oreWallet = Wallet(page, "광석", GameArt.Get(GameSprite.Ore), new Rect(480, 24, 216, 48));
+            Label(page, "숲속 정비소", new Rect(144, 94, 432, 56), 38).fontStyle = FontStyle.Bold;
+            Label(page, "친구들과 떠나는 다음 여행", new Rect(144, 154, 432, 32), 20).color = NightHudTheme.Cream;
         }
 
-        Text Wallet(string name, Sprite icon, Rect bounds)
+        Text Wallet(Transform parent, string name, Sprite icon, Rect bounds)
         {
-            var panel = Panel(name, page, bounds);
-            if (icon != null) Icon(panel.transform, icon, new Rect(12, 10, 38, 38));
-            else Label(panel.transform, "●", new Rect(10, 8, 42, 42), 34).color = NightHudTheme.Amber;
-            return Label(panel.transform, "", new Rect(54, 7, bounds.width - 66, 44), 22);
+            var panel = Panel(name, parent, bounds, HudSurface.Card);
+            if (icon != null) Icon(panel.transform, icon, new Rect(10, 8, 28, 28));
+            else Label(panel.transform, "●", new Rect(10, 8, 28, 28), 24).color = NightHudTheme.Amber;
+            Label(panel.transform, name, new Rect(44, 6, 46, 32), 18).color = NightHudTheme.Muted;
+            var amount = Label(panel.transform, "", new Rect(92, 6, bounds.width - 104, 32), 22);
+            amount.alignment = TextAnchor.MiddleRight;
+            amount.fontStyle = FontStyle.Bold;
+            return amount;
         }
 
-        void BuildCrew()
+        void OpenCrewMenu()
         {
-            var panel = Panel("Crew upgrades", page, new Rect(16, 520, 346, 278));
-            Plaque(panel.transform, "동물 업그레이드", new Rect(14, -26, 318, 64));
+            var card = Dialog("동물 성장", 824, WorkshopMenu.Crew);
+            crewWallet = Label(card, "", new Rect(28, 112, 584, 36), 22);
+            crewWallet.color = NightHudTheme.Muted;
+            Label(card, "성장시킬 친구를 선택하세요", new Rect(28, 156, 584, 34), 24);
             for (int i = 0; i < 3; i++)
             {
                 int animal = i;
-                var button = Action(panel.transform, "", new Rect(12 + i * 109, 46, 104, 212), () => OpenUpgrade(animal), out _);
-                Icon(button.transform, GameArt.Animal(i), new Rect(7, 14, 90, 128));
-                crewLabels[i] = Label(button.transform, "", new Rect(7, 144, 90, 47), 19);
+                var button = Action(card, "", new Rect(28, 208 + i * 168, 584, 148), () => OpenUpgrade(animal), out _);
+                Icon(button.transform, GameArt.Animal(i), new Rect(16, 12, 96, 112));
+                crewLabels[i] = Label(button.transform, "", new Rect(132, 16, 276, 38), 28);
+                crewLabels[i].alignment = TextAnchor.MiddleLeft;
+                crewLabels[i].fontStyle = FontStyle.Bold;
+                crewLevels[i] = Label(button.transform, "", new Rect(428, 16, 132, 34), 24);
+                crewLevels[i].alignment = TextAnchor.MiddleRight;
+                crewLevels[i].color = NightHudTheme.Muted;
+                crewStatus[i] = Label(button.transform, "", new Rect(132, 62, 428, 34), 24);
+                crewStatus[i].alignment = TextAnchor.MiddleLeft;
                 var track = MakeRect("Level track", button.transform).gameObject.AddComponent<Image>();
-                At(track.rectTransform, new Rect(14, 194, 76, 7));
+                At(track.rectTransform, new Rect(132, 118, 428, 8));
                 track.color = NightHudTheme.Backdrop; track.raycastTarget = false;
                 var fill = MakeRect("Level growth", track.transform).gameObject.AddComponent<Image>();
                 Stretch(fill.rectTransform); fill.sprite = theme.Fill; fill.type = Image.Type.Filled;
-                fill.fillMethod = Image.FillMethod.Horizontal; fill.color = i == 1 ? NightHudTheme.Amber : NightHudTheme.Mint;
+                fill.fillMethod = Image.FillMethod.Horizontal; fill.color = NightHudTheme.Mint;
                 fill.raycastTarget = false; crewGrowth[i] = fill;
             }
+            Action(card, "정비소로", new Rect(28, 708, 584, 88), CloseModal, out _);
+            Refresh();
         }
 
-        void BuildEquipment()
+        void OpenGiftsMenu()
         {
-            var panel = Panel("Equipment cabinet", page, new Rect(370, 520, 334, 278));
-            Plaque(panel.transform, "장비 교체", new Rect(28, -26, 278, 64));
-            for (int i = 0; i < 4; i++)
-            {
-                int item = i;
-                var button = Action(panel.transform, "", new Rect(14 + (i % 2) * 156, 46 + (i / 2) * 108, 150, 102),
-                    () => OpenEquipment(item), out _);
-                Icon(button.transform, equipmentSprites[i], new Rect(45, 5, 60, 54));
-                Label(button.transform, WorkshopProgress.EquipmentName(i), new Rect(8, 59, 134, 22), 18);
-                equipmentOwners[i] = Label(button.transform, "", new Rect(8, 81, 134, 17), 14);
-                equipmentOwners[i].color = NightHudTheme.Mint;
-            }
-        }
-
-        void BuildGifts()
-        {
-            var panel = Panel("Animal daily gifts", page, new Rect(16, 834, 688, 270));
-            Plaque(panel.transform, "일일 보상", new Rect(28, -26, 268, 64));
-            Label(panel.transform, "오늘도 고마워요!", new Rect(364, 2, 292, 36), 22).color = NightHudTheme.Amber;
+            var card = Dialog("일일 선물", 876, WorkshopMenu.Gifts);
+            Label(card, "친구들이 오늘의 선물을 준비했어요", new Rect(28, 112, 584, 40), 26);
+            resetLabel = Label(card, "", new Rect(28, 160, 584, 30), 20);
+            resetLabel.color = NightHudTheme.Muted;
             for (int i = 0; i < 3; i++)
             {
                 int animal = i;
-                var card = MakeRect("Gift " + i, panel.transform);
-                At(card, new Rect(14 + i * 222, 38, 216, 220));
-                Icon(card, skin.Gifts[i], new Rect(0, 0, 216, 160));
-                Plaque(card, WorkshopProgress.GiftLabel(i), new Rect(36, 132, 154, 38), 20);
-                gifts[i] = Action(card, "받기", new Rect(10, 170, 196, 60), () => Claim(animal), out giftLabels[i]);
-                skin.Surface(gifts[i].GetComponent<Image>(), skin.Green, 10);
+                var row = Panel("Daily gift " + i, card, new Rect(28, 208 + i * 136, 584, 128), HudSurface.Card).transform;
+                Icon(row, skin.Gifts[i], new Rect(12, 8, 112, 112));
+                Heading(row, WorkshopProgress.AnimalName(i), new Rect(140, 18, 224, 38), 28);
+                Label(row, WorkshopProgress.GiftLabel(i), new Rect(140, 64, 224, 36), 26).alignment = TextAnchor.MiddleLeft;
+                gifts[i] = Action(row, "받기", new Rect(384, 20, 176, 88), () => Claim(animal), out giftLabels[i]);
             }
+            giftNotice = Label(card, "", new Rect(28, 616, 584, 32), 20);
+            claimAll = Action(card, "모두 받기", new Rect(28, 656, 584, 88), ClaimAll, out claimAllCaption);
+            Action(card, "정비소로", new Rect(28, 760, 584, 88), CloseModal, out _);
+            Refresh();
         }
 
         void BuildFooter()
         {
-            resetLabel = Label(page, "", new Rect(20, 1108, 680, 25), 17);
-            resetLabel.color = NightHudTheme.Muted;
-            message = Label(page, "", new Rect(20, 1137, 680, 26), 18);
+            journeyLabel = Label(page, "", new Rect(112, 868, 496, 44), 28);
+            journeyLabel.fontStyle = FontStyle.Bold;
+            resumeNote = Label(page, "", new Rect(88, 914, 544, 28), 20);
+            resumeNote.color = NightHudTheme.Muted;
+            resume = Action(page, "이어서 하기", new Rect(232, 944, 256, 80),
+                () => host.EnterStage(host.StageNumber), out resumeCaption);
+            var start = Action(page, "난이도 선택  ▶", new Rect(152, 1036, 416, 92), host.ShowStageSelection, out var caption);
+            theme.ButtonFace(start.GetComponent<Image>(), caption, HudSurface.Primary);
+            caption.fontSize = caption.resizeTextMaxSize = 30;
+            var notice = Panel("Workshop notice", page, new Rect(72, 780, 576, 72));
+            noticePanel = notice.gameObject;
+            message = Label(notice.transform, "", new Rect(12, 8, 552, 56), 22);
             message.color = NightHudTheme.Mint;
-            var start = Action(page, "난이도 선택  ▶", new Rect(24, 1170, 672, 88), host.ShowStageSelection, out var caption);
-            skin.Surface(start.GetComponent<Image>(), skin.Gold, 7);
-            caption.color = NightHudTheme.Backdrop;
-            caption.fontSize = caption.resizeTextMaxSize = 38;
-            caption.GetComponent<Shadow>().effectColor = new Color(1, 0.87f, 0.52f, 0.55f);
+            noticePanel.SetActive(false);
+        }
+
+        void BuildNavigation()
+        {
+            var strip = MakeRect("Workshop navigation", page).gameObject.AddComponent<Image>();
+            At(strip.rectTransform, new Rect(0, 1142, 720, 138));
+            var tint = NightHudTheme.Backdrop; tint.a = 0.84f;
+            strip.color = tint; strip.raycastTarget = false;
+            string[] titles = { "동물 성장", "장비 교체", "정비소", "일일 선물", "철도 지도" };
+            Sprite[] icons = { GameArt.Animal(0), equipmentSprites[1], GameArt.Get(GameSprite.Locomotive), skin.Gifts[2], theme.Rail };
+            for (int i = 0; i < titles.Length; i++)
+            {
+                int index = i;
+                bool home = i == 2;
+                var button = Action(page, "", new Rect(12 + i * 140, home ? 1144 : 1160, 136, home ? 112 : 96),
+                    () => OpenNavigation(index), out menuLabels[i]);
+                menuSurfaces[i] = button.GetComponent<Image>();
+                Icon(button.transform, icons[i], new Rect(home ? 32 : 42, 8, home ? 72 : 52, home ? 64 : 52));
+                At(menuLabels[i].rectTransform, new Rect(4, home ? 78 : 64, 128, 28));
+                menuLabels[i].fontSize = menuLabels[i].resizeTextMaxSize = 20;
+                menuLabels[i].resizeTextMinSize = 17;
+                menuLabels[i].text = titles[i];
+                if (i == 0) growthBadge = MenuBadge(button.transform);
+                if (i == 3) giftBadge = MenuBadge(button.transform);
+            }
+        }
+
+        Text MenuBadge(Transform parent)
+        {
+            var badge = MakeRect("Available actions", parent).gameObject.AddComponent<Image>();
+            At(badge.rectTransform, new Rect(100, -8, 32, 32));
+            theme.Surface(badge); badge.color = NightHudTheme.Amber; badge.raycastTarget = false;
+            var label = Label(badge.transform, "", new Rect(0, 0, 32, 32), 18);
+            label.fontStyle = FontStyle.Bold; label.color = NightHudTheme.Ink;
+            label.GetComponent<Shadow>().enabled = false;
+            return label;
+        }
+
+        void OpenNavigation(int index)
+        {
+            switch (index)
+            {
+                case 0: OpenCrewMenu(); break;
+                case 1: OpenEquipment(0); break;
+                case 2: CloseModal(); break;
+                case 3: OpenGiftsMenu(); break;
+                case 4: host.ShowStageSelection(); break;
+            }
+        }
+
+        void RefreshNavigation()
+        {
+            int active = currentMenu == WorkshopMenu.Crew ? 0 : currentMenu == WorkshopMenu.Equipment ? 1 : currentMenu == WorkshopMenu.Gifts ? 3 : 2;
+            for (int i = 0; i < menuSurfaces.Length; i++)
+                if (menuSurfaces[i] != null)
+                {
+                    theme.PaintSurface(menuSurfaces[i], i == active ? HudSurface.Selected : HudSurface.Card);
+                    menuLabels[i].color = i == active ? NightHudTheme.Mint : NightHudTheme.Cream;
+                }
         }
 
         public void Show()
@@ -166,27 +253,61 @@ namespace RailwayAnimals
             woodWallet.text = Progress.wood.ToString("N0");
             oreWallet.text = Progress.ore.ToString("N0");
             resume.gameObject.SetActive(host.HasEnteredStage && !host.Game.Finished);
+            resumeCaption.text = $"{host.StageNumber}단계 이어가기";
+            journeyLabel.text = host.StageNumber == 1 ? "첫 출발 · 여행을 준비해요" : $"{host.StageNumber}단계 · {StageCatalog.Chapter(host.StageNumber)}";
+            resumeNote.text = resume.gameObject.activeSelf && host.WorkshopChangesPending ? "변경한 장비·성장은 새 여행부터 적용" : "성장 · 장비 · 선물은 아래 메뉴에서";
             DateTime now = DateTime.Now;
+            int availableGifts = 0, availableUpgrades = 0;
             for (int i = 0; i < 3; i++)
             {
-                crewLabels[i].text = $"{WorkshopProgress.AnimalName(i)}\nLv.{Progress.levels[i]}  ↑";
-                crewGrowth[i].fillAmount = Progress.levels[i] / (float)WorkshopProgress.MaxLevel;
+                bool maxLevel = Progress.levels[i] >= WorkshopProgress.MaxLevel;
+                bool canUpgrade = Progress.CanUpgrade(i);
+                if (canUpgrade) availableUpgrades++;
+                if (crewLabels[i] != null)
+                {
+                    crewLabels[i].text = WorkshopProgress.AnimalName(i);
+                    crewLevels[i].text = $"Lv.{Progress.levels[i]}";
+                    crewStatus[i].text = maxLevel ? "최고 레벨 ✓" : canUpgrade ? "성장 가능 ↑" : "재료 확인 ›";
+                    crewStatus[i].color = maxLevel ? NightHudTheme.Amber : canUpgrade ? NightHudTheme.Mint : NightHudTheme.Cream;
+                    crewGrowth[i].fillAmount = (Progress.levels[i] - 1f) / (WorkshopProgress.MaxLevel - 1f);
+                }
                 bool ready = Progress.CanClaim(i, now);
-                gifts[i].interactable = ready;
-                giftLabels[i].text = ready ? "받기" : "수령 완료";
+                if (ready) availableGifts++;
+                if (gifts[i] != null)
+                {
+                    gifts[i].interactable = ready;
+                    giftLabels[i].text = ready ? "받기" : "수령 완료";
+                    theme.PaintSurface(gifts[i].GetComponent<Image>(), ready ? HudSurface.Selected : HudSurface.Card);
+                }
             }
-            for (int item = 0; item < equipmentOwners.Length; item++)
+            if (crewWallet != null)
+                crewWallet.text = $"보유  코인 {Progress.coins:N0} · 목재 {Progress.wood:N0} · 광석 {Progress.ore:N0}";
+            if (claimAll != null)
             {
-                string owners = "";
-                for (int animal = 0; animal < WorkshopProgress.CrewCount; animal++)
-                    if (Progress.IsEquipped(animal, item))
-                        owners += (owners.Length == 0 ? "" : " · ") + WorkshopProgress.AnimalName(animal);
-                equipmentOwners[item].text = owners.Length == 0 ? "장착한 친구 없음" : owners;
+                claimAll.interactable = availableGifts > 0;
+                claimAllCaption.text = availableGifts > 0 ? $"모두 받기 ({availableGifts})" : "오늘 수령 완료";
+                theme.ButtonFace(claimAll.GetComponent<Image>(), claimAllCaption, availableGifts > 0 ? HudSurface.Primary : HudSurface.Card);
             }
             TimeSpan remaining = now.Date.AddDays(1) - now;
-            resetLabel.text = $"매일 기기 시간 00시 갱신 · 다음 선물 {remaining.Hours:00}:{remaining.Minutes:00}:{remaining.Seconds:00}";
-            if (Time.unscaledTime >= messageUntil)
-                message.text = host.WorkshopChangesPending ? "변경한 능력치는 새로 시작하는 여행부터 적용돼요" : "정비소 재료는 동물 성장에 사용해요";
+            if (resetLabel != null)
+                resetLabel.text = $"자정 갱신 · {remaining.Hours:00}:{remaining.Minutes:00}:{remaining.Seconds:00} 후";
+            bool showMessage = Time.unscaledTime < messageUntil;
+            noticePanel.SetActive(showMessage && modal == null);
+            if (giftNotice != null)
+            {
+                giftNotice.text = showMessage ? message.text : "동물마다 하루에 한 번 받을 수 있어요";
+                giftNotice.color = showMessage ? NightHudTheme.Mint : NightHudTheme.Muted;
+            }
+            UpdateBadge(growthBadge, availableUpgrades);
+            UpdateBadge(giftBadge, availableGifts);
+            RefreshNavigation();
+            if (equipmentDialog != null) RefreshEquipment();
+        }
+
+        static void UpdateBadge(Text label, int count)
+        {
+            label.text = count.ToString();
+            label.transform.parent.gameObject.SetActive(count > 0);
         }
 
         void Claim(int animal)
@@ -196,112 +317,296 @@ namespace RailwayAnimals
             Refresh();
         }
 
-        void OpenUpgrade(int animal)
+        void ClaimAll()
         {
-            var card = Dialog(WorkshopProgress.AnimalName(animal) + " 업그레이드");
-            Icon(card, GameArt.Animal(animal), new Rect(220, 78, 200, 170));
-            int level = Progress.levels[animal];
-            Label(card, level >= WorkshopProgress.MaxLevel ? $"Lv.{level} · 최고 레벨" : $"Lv.{level}  →  Lv.{level + 1}", new Rect(30, 258, 580, 44), 30);
-            Label(card, $"현재 작업 효율 +{Mathf.RoundToInt((Progress.WorkFactor(animal) - 1) * 100)}% · 장비 포함\n" +
-                (level < WorkshopProgress.MaxLevel ? "성장하면 기본 대비 작업 효율 +10%\n새로 시작하는 여행부터 적용됩니다" : "이 친구는 모든 성장을 마쳤어요"),
-                new Rect(28, 308, 584, 82), 22);
-            Label(card, level < WorkshopProgress.MaxLevel ? $"비용  코인 {level * 100} · 목재 {level * 10} · 광석 {level * 5}" : "",
-                new Rect(24, 398, 592, 40), 22).color = NightHudTheme.Amber;
-            var upgrade = Action(card, level >= WorkshopProgress.MaxLevel ? "최고 레벨 달성" : Progress.CanUpgrade(animal) ? "업그레이드" : "재료 부족 · 일일 보상을 받아보세요",
-                new Rect(36, 456, 568, 80), () => {
-                    if (host.UpgradeAnimal(animal))
-                    {
-                        Notify(WorkshopProgress.AnimalName(animal) + " 성장 완료!");
-                        Refresh(); OpenUpgrade(animal);
-                    }
-                }, out _);
-            upgrade.interactable = Progress.CanUpgrade(animal);
-            skin.Surface(upgrade.GetComponent<Image>(), skin.Green);
-            Action(card, "닫기", new Rect(36, 554, 568, 68), CloseModal, out _);
+            int claimed = 0;
+            DateTime now = DateTime.Now;
+            for (int animal = 0; animal < WorkshopProgress.CrewCount; animal++)
+                if (Progress.CanClaim(animal, now) && host.ClaimAnimalGift(animal)) claimed++;
+            if (claimed > 0) Notify($"오늘 선물 {claimed}개를 받았어요!");
+            Refresh();
         }
 
-        void OpenEquipment(int item, int selectedAnimal = -1)
+        void OpenUpgrade(int animal, string feedback = null)
         {
-            EquipmentSlot slot = WorkshopProgress.SlotFor(item);
-            bool bagSlot = slot == EquipmentSlot.Bag;
-            var card = Dialog(WorkshopProgress.SlotName(slot) + " 장착 · " + WorkshopProgress.EquipmentName(item));
-            Icon(card, equipmentSprites[item], new Rect(40, 76, 116, 108));
-            Label(card, WorkshopProgress.EquipmentEffect(item), new Rect(176, 94, 420, 44), 27).color = NightHudTheme.Mint;
-            Label(card, "도구 1개 + 가방 1개를 함께 장착할 수 있어요", new Rect(28, 190, 584, 30), 21);
-            Label(card, "장착할 친구를 선택하세요 · 교체 비용 없음", new Rect(28, 223, 584, 28), 19);
+            var card = Dialog(WorkshopProgress.AnimalName(animal) + " 업그레이드", 940, WorkshopMenu.Crew, OpenCrewMenu);
+            Icon(card, GameArt.Animal(animal), new Rect(28, 112, 136, 136));
+            int level = Progress.levels[animal];
+            bool maxLevel = level >= WorkshopProgress.MaxLevel;
+            int efficiency = Mathf.RoundToInt((Progress.WorkFactor(animal) - 1) * 100);
+            Heading(card, maxLevel ? $"Lv.{level} · 최고 레벨" : $"Lv.{level}  →  Lv.{level + 1}", new Rect(184, 112, 428, 48), 32);
+            Label(card, maxLevel ? $"작업 효율 +{efficiency}%\n장비 보너스 포함" :
+                $"작업 효율 +{efficiency}% → +{efficiency + 10}%\n장비 보너스 포함", new Rect(184, 168, 428, 80), 24).color = NightHudTheme.Mint;
+            var costs = Panel("Upgrade materials", card, new Rect(28, 264, 584, 252), HudSurface.Card);
+            if (maxLevel)
+                Label(costs.transform, "모든 성장을 마쳤어요!\n장비 교체로 역할에 맞게 준비해 보세요.", new Rect(24, 54, 536, 144), 26);
+            else
+            {
+                Label(costs.transform, "재료", new Rect(20, 12, 100, 36), 24);
+                Label(costs.transform, "보유 / 필요", new Rect(130, 12, 250, 36), 24);
+                Label(costs.transform, "상태", new Rect(396, 12, 164, 36), 24);
+                UpgradeCostRow(costs.transform, "코인", Progress.coins, level * 100, 62);
+                UpgradeCostRow(costs.transform, "목재", Progress.wood, level * 10, 124);
+                UpgradeCostRow(costs.transform, "광석", Progress.ore, level * 5, 186);
+            }
+            bool canUpgrade = Progress.CanUpgrade(animal);
+            var status = Label(card, feedback ?? (maxLevel ? "최고 레벨 달성!" : canUpgrade ?
+                "재료가 준비됐어요. 한 단계 성장시킬 수 있어요." : "부족한 재료는 정비소의 일일 보상에서 받아요."), new Rect(28, 532, 584, 64), 24);
+            status.color = feedback != null || canUpgrade || maxLevel ? NightHudTheme.Mint : NightHudTheme.Amber;
+            var upgrade = Action(card, maxLevel ? "최고 레벨 달성" : canUpgrade ? "업그레이드" : "재료 부족",
+                new Rect(28, 614, 584, 88), () => {
+                    if (host.UpgradeAnimal(animal))
+                    {
+                        string notice = $"{WorkshopProgress.AnimalName(animal)} Lv.{Progress.levels[animal]} 성장 완료!";
+                        Notify(notice);
+                        Refresh(); OpenUpgrade(animal, notice);
+                    }
+                }, out var upgradeCaption);
+            upgrade.interactable = canUpgrade;
+            theme.ButtonFace(upgrade.GetComponent<Image>(), upgradeCaption, canUpgrade ? HudSurface.Primary : HudSurface.Card);
+            if (!canUpgrade) upgradeCaption.color = NightHudTheme.Muted;
+            Label(card, "새 여행부터 적용됩니다.\n진행 중인 판에 적용하려면 난이도 선택 → 새로 시작", new Rect(28, 718, 584, 70), 22).color = NightHudTheme.Muted;
+            Action(card, canUpgrade || maxLevel ? "친구 목록으로" : "일일 선물 받기", new Rect(28, 820, 584, 88), () => {
+                if (canUpgrade || maxLevel) BackFromModal();
+                else OpenGiftsMenu();
+            }, out _);
+        }
+
+        void UpgradeCostRow(Transform parent, string resource, int owned, int required, float y)
+        {
+            Label(parent, resource, new Rect(20, y, 100, 50), 24);
+            Label(parent, $"{owned:N0} / {required:N0}", new Rect(130, y, 250, 50), 24);
+            int missing = Mathf.Max(0, required - owned);
+            var status = Label(parent, missing > 0 ? $"{missing:N0} 부족" : "충분", new Rect(396, y, 164, 50), 22);
+            status.color = missing > 0 ? NightHudTheme.Danger : NightHudTheme.Mint;
+        }
+
+        void OpenEquipment(int item)
+        {
+            // Explicit animal choice prevents a previous upgrade from deciding
+            // who receives equipment. Changes within this dialog retain that choice.
+            equipmentItem = item;
+            equipmentAnimal = -1;
+            equipmentFeedback = "";
+            equipmentDialog = Dialog("장비 교체", 1168, WorkshopMenu.Equipment);
+            var card = equipmentDialog;
+            Heading(card, "1. 장착할 친구 선택", new Rect(28, 108, 584, 34), 24);
             for (int i = 0; i < 3; i++)
             {
                 int animal = i;
-                var button = Action(card, "", new Rect(28 + i * 198, 264, 188, 158),
-                    () => OpenEquipment(item, animal), out _);
-                if (selectedAnimal == i) skin.Surface(button.GetComponent<Image>(), skin.Green);
-                Icon(button.transform, GameArt.Animal(i), new Rect(12, 10, 52, 65));
-                Label(button.transform, WorkshopProgress.AnimalName(i) + (selectedAnimal == i ? " · 선택" : ""), new Rect(64, 24, 112, 34), 20);
-                Label(button.transform, "도구: " + WorkshopProgress.EquipmentName(Progress.EquippedItem(i, EquipmentSlot.Tool)),
-                    new Rect(10, 83, 168, 28), 18);
-                Label(button.transform, "가방: " + WorkshopProgress.EquipmentName(Progress.EquippedItem(i, EquipmentSlot.Bag)),
-                    new Rect(10, 115, 168, 28), 18);
-            }
-            bool selected = selectedAnimal >= 0 && selectedAnimal < WorkshopProgress.CrewCount;
-            bool equipped = selected && Progress.IsEquipped(selectedAnimal, item);
-            Label(card, !selected ? "위에서 장착할 친구를 먼저 선택하세요" :
-                WorkshopProgress.AnimalName(selectedAnimal) + " · " + (bagSlot ? "도구는 유지하고 가방만 교체해요" : "가방은 유지하고 도구만 교체해요"),
-                new Rect(24, 432, 592, 36), 21);
-            var equip = Action(card, !selected ? "친구 선택 필요" : equipped ? "이 슬롯에 장착 중" : WorkshopProgress.AnimalName(selectedAnimal) + "에게 장착",
-                new Rect(36, 480, bagSlot ? 364 : 568, 68), () => {
-                    if (host.EquipAnimal(selectedAnimal, item))
-                    {
-                        Notify(WorkshopProgress.AnimalName(selectedAnimal) + " " + WorkshopProgress.SlotName(slot) + " 교체 완료 · 다음 새 여행부터 적용");
-                        Refresh(); OpenEquipment(item, selectedAnimal);
-                    }
+                var button = Action(card, "", new Rect(28 + i * 198, 152, 188, 192), () => {
+                    equipmentAnimal = animal; equipmentFeedback = ""; RefreshEquipment();
                 }, out _);
-            equip.interactable = selected && !equipped;
-            skin.Surface(equip.GetComponent<Image>(), skin.Green);
-            if (bagSlot)
+                animalSurfaces[i] = button.GetComponent<Image>();
+                animalSelection[i] = theme.Border(animalSurfaces[i], NightHudTheme.Mint, 1);
+                Icon(button.transform, GameArt.Animal(i), new Rect(12, 12, 56, 64));
+                Label(button.transform, WorkshopProgress.AnimalName(i), new Rect(76, 12, 100, 32), 24);
+                animalSelectionLabels[i] = Label(button.transform, "", new Rect(76, 49, 100, 28), 20);
+                for (int slot = 0; slot < WorkshopProgress.SlotCount; slot++)
+                    animalSlots[i, slot] = Label(button.transform, "", new Rect(12, 88 + slot * 32, 164, 28), 20);
+            }
+            Heading(card, "2. 보유한 장비 선택 · 교체 무료", new Rect(28, 360, 584, 34), 24);
+            for (int i = 0; i < WorkshopProgress.SlotCount; i++)
             {
-                var remove = Action(card, "가방 해제", new Rect(416, 480, 188, 68), () => {
-                    if (host.RemoveAnimalBag(selectedAnimal))
-                    {
-                        Notify(WorkshopProgress.AnimalName(selectedAnimal) + " 가방 해제 · 다음 새 여행부터 적용");
-                        Refresh(); OpenEquipment(item, selectedAnimal);
-                    }
-                }, out _);
-                remove.interactable = selected && Progress.EquippedItem(selectedAnimal, EquipmentSlot.Bag) != -1;
+                var slot = (EquipmentSlot)i;
+                var tab = Action(card, "", new Rect(28 + i * 198, 404, 188, 72), () => ChooseEquipmentSlot(slot), out slotLabels[i]);
+                slotSurfaces[i] = tab.GetComponent<Image>();
+                slotSelection[i] = theme.Border(slotSurfaces[i], NightHudTheme.Mint, 1);
             }
-            Label(card, "새로 시작하는 여행부터 적용됩니다", new Rect(28, 551, 584, 25), 17).color = NightHudTheme.Muted;
-            Action(card, "닫기", new Rect(36, 580, 568, 56), CloseModal, out _);
+            for (int i = 0; i < 2; i++)
+            {
+                int choice = i;
+                var option = Action(card, "", new Rect(28 + i * 302, 488, 282, 144), () => {
+                    equipmentItem = WorkshopProgress.ItemInSlot(WorkshopProgress.SlotFor(equipmentItem), choice);
+                    equipmentFeedback = ""; RefreshEquipment();
+                }, out _);
+                itemSurfaces[i] = option.GetComponent<Image>();
+                itemSelection[i] = theme.Border(itemSurfaces[i], NightHudTheme.Mint, 1);
+                itemIcons[i] = Icon(option.transform, null, new Rect(14, 14, 72, 80));
+                itemNames[i] = Label(option.transform, "", new Rect(98, 12, 170, 34), 25);
+                itemEffects[i] = Label(option.transform, "", new Rect(98, 50, 170, 54), 22);
+                itemStates[i] = Label(option.transform, "", new Rect(16, 112, 250, 28), 22);
+            }
+            var preview = Panel("Equipment comparison", card, new Rect(28, 648, 584, 180), HudSurface.Card);
+            equipmentTitle = Label(preview.transform, "", new Rect(16, 8, 552, 32), 24);
+            equipmentComparison = Label(preview.transform, "", new Rect(16, 44, 552, 40), 25);
+            equipmentEffect = Label(preview.transform, "", new Rect(16, 88, 552, 38), 22);
+            equipmentRetained = Label(preview.transform, "", new Rect(16, 132, 552, 32), 21);
+            equipmentRetained.color = NightHudTheme.Muted;
+            equipmentNotice = Label(card, "", new Rect(28, 836, 584, 36), 22);
+            equipmentNotice.color = NightHudTheme.Mint;
+            equipmentApply = Action(card, "", new Rect(28, 888, 584, 88), ApplyEquipment, out equipmentApplyCaption);
+            theme.ButtonFace(equipmentApply.GetComponent<Image>(), equipmentApplyCaption, HudSurface.Primary);
+            equipmentRemove = Action(card, "", new Rect(420, 888, 192, 88), RemoveSelectedEquipment, out equipmentRemoveCaption);
+            equipmentRemoveCaption.color = NightHudTheme.Muted;
+            equipmentTiming = Label(card, "", new Rect(28, 984, 584, 56), 20);
+            equipmentTiming.color = NightHudTheme.Muted;
+            Action(card, "정비소로", new Rect(28, 1052, 584, 88), CloseModal, out _);
+            RefreshEquipment();
         }
 
-        Transform Dialog(string title)
+        void ChooseEquipmentSlot(EquipmentSlot slot)
+        {
+            if (WorkshopProgress.SlotFor(equipmentItem) == slot) return;
+            int current = Progress.EquippedItem(equipmentAnimal, slot);
+            equipmentItem = current >= 0 ? current : WorkshopProgress.ItemInSlot(slot, 0);
+            equipmentFeedback = "";
+            RefreshEquipment();
+        }
+
+        void RefreshEquipment()
+        {
+            bool selected = equipmentAnimal >= 0 && equipmentAnimal < WorkshopProgress.CrewCount;
+            EquipmentSlot slot = WorkshopProgress.SlotFor(equipmentItem);
+            bool removable = slot != EquipmentSlot.Tool;
+            for (int i = 0; i < 3; i++)
+            {
+                bool active = i == equipmentAnimal;
+                theme.PaintSurface(animalSurfaces[i], active ? HudSurface.Selected : HudSurface.Card);
+                animalSelection[i].gameObject.SetActive(active);
+                animalSelectionLabels[i].text = active ? "선택됨 ✓" : "선택하기";
+                animalSelectionLabels[i].color = active ? NightHudTheme.Mint : NightHudTheme.Cream;
+                for (int s = 0; s < WorkshopProgress.SlotCount; s++)
+                    animalSlots[i, s].text = WorkshopProgress.SlotName((EquipmentSlot)s) + ": " + WorkshopProgress.EquipmentName(Progress.EquippedItem(i, (EquipmentSlot)s));
+            }
+            for (int i = 0; i < WorkshopProgress.SlotCount; i++)
+            {
+                bool activeSlot = i == (int)slot;
+                theme.PaintSurface(slotSurfaces[i], activeSlot ? HudSurface.Selected : HudSurface.Card);
+                slotSelection[i].gameObject.SetActive(activeSlot);
+                slotLabels[i].text = WorkshopProgress.SlotName((EquipmentSlot)i) + (activeSlot ? " ✓" : "");
+            }
+            int choices = WorkshopProgress.SlotChoiceCount(slot);
+            for (int i = 0; i < itemSurfaces.Length; i++)
+            {
+                itemSurfaces[i].gameObject.SetActive(i < choices);
+                if (i >= choices) continue;
+                float width = choices == 1 ? 584 : 282;
+                At(itemSurfaces[i].rectTransform, new Rect(28 + i * 302, 488, width, 144));
+                At(itemNames[i].rectTransform, new Rect(98, 12, width - 112, 34));
+                At(itemEffects[i].rectTransform, new Rect(98, 50, width - 112, 54));
+                At(itemStates[i].rectTransform, new Rect(16, 112, width - 32, 28));
+                int item = WorkshopProgress.ItemInSlot(slot, i);
+                bool activeItem = item == equipmentItem;
+                bool worn = selected && Progress.IsEquipped(equipmentAnimal, item);
+                theme.PaintSurface(itemSurfaces[i], activeItem ? HudSurface.Selected : HudSurface.Card);
+                itemSelection[i].gameObject.SetActive(activeItem);
+                itemIcons[i].sprite = equipmentSprites[item];
+                itemIcons[i].enabled = itemIcons[i].sprite != null;
+                itemNames[i].text = WorkshopProgress.EquipmentName(item);
+                itemEffects[i].text = WorkshopProgress.EquipmentEffect(item);
+                itemStates[i].text = worn ? $"장착 중 · 남음 {Progress.AvailableCount(item)}" : $"보유 {Progress.OwnedCount(item)} · 남음 {Progress.AvailableCount(item)}";
+                itemStates[i].color = worn || activeItem ? NightHudTheme.Mint : NightHudTheme.Muted;
+            }
+            int current = Progress.EquippedItem(equipmentAnimal, slot);
+            bool equipped = selected && current == equipmentItem;
+            equipmentTitle.text = selected ? WorkshopProgress.AnimalName(equipmentAnimal) + " · " + WorkshopProgress.SlotName(slot) + " 교체 미리보기" : "위에서 장착할 친구를 선택하세요";
+            equipmentComparison.text = !selected ? "친구마다 장비를 따로 장착해요" : equipped ?
+                WorkshopProgress.EquipmentName(equipmentItem) + " · 이미 장착 중" :
+                WorkshopProgress.EquipmentName(current) + "  →  " + WorkshopProgress.EquipmentName(equipmentItem);
+            equipmentEffect.text = !selected ? "도구 · 가방 · 신발을 하나씩 장착할 수 있어요" : equipped ?
+                "장비 효과: " + WorkshopProgress.EquipmentEffect(equipmentItem) :
+                (current < 0 ? "추가 효과 없음" : WorkshopProgress.EquipmentEffect(current)) + " → " + WorkshopProgress.EquipmentEffect(equipmentItem);
+            if (selected && slot == EquipmentSlot.Boots)
+            {
+                float speed = host.BaseAnimalSpeed(equipmentAnimal);
+                equipmentEffect.text = $"이동 속도 {speed * Progress.MoveFactor(equipmentAnimal):0.00} → {speed * (1f + WorkshopProgress.MovementBonus(equipmentItem)):0.00}칸/초";
+            }
+            string retained = "";
+            if (selected)
+                for (int s = 0; s < WorkshopProgress.SlotCount; s++)
+                    if (s != (int)slot)
+                        retained += (retained.Length == 0 ? "" : " · ") + WorkshopProgress.SlotName((EquipmentSlot)s) + ": " + WorkshopProgress.EquipmentName(Progress.EquippedItem(equipmentAnimal, (EquipmentSlot)s));
+            equipmentRetained.text = selected ? retained + " 유지" : "친구 선택 후 ‘장착’을 눌러야 변경돼요";
+            equipmentNotice.text = equipmentFeedback.Length > 0 ? equipmentFeedback :
+                selected && !equipped && Progress.OwnedCount(equipmentItem) > 0 && Progress.AvailableCount(equipmentItem) == 0 ? "다른 친구가 사용 중이에요. 먼저 교체·해제해 주세요." :
+                "다음 완주 보상: " + WorkshopProgress.EquipmentName(Progress.NextEquipmentReward) + " +1";
+            equipmentApply.interactable = Progress.CanEquip(equipmentAnimal, equipmentItem);
+            theme.ButtonFace(equipmentApply.GetComponent<Image>(), equipmentApplyCaption,
+                equipmentApply.interactable ? HudSurface.Primary : HudSurface.Card);
+            if (!equipmentApply.interactable) equipmentApplyCaption.color = NightHudTheme.Muted;
+            equipmentApplyCaption.text = !selected ? "친구를 먼저 선택하세요" : equipped ? WorkshopProgress.AnimalName(equipmentAnimal) + " · 장착 중" :
+                Progress.OwnedCount(equipmentItem) == 0 ? "플레이로 장비를 획득하세요" : Progress.AvailableCount(equipmentItem) == 0 ? "다른 친구가 사용 중" :
+                WorkshopProgress.AnimalName(equipmentAnimal) + " · " + WorkshopProgress.EquipmentName(equipmentItem) + " 장착";
+            At(equipmentApply.GetComponent<RectTransform>(), new Rect(28, 888, removable ? 380 : 584, 88));
+            At(equipmentApplyCaption.rectTransform, new Rect(8, 4, removable ? 364 : 568, 80));
+            equipmentRemove.gameObject.SetActive(removable);
+            equipmentRemove.interactable = selected && Progress.EquippedItem(equipmentAnimal, slot) >= 0;
+            equipmentRemoveCaption.text = WorkshopProgress.SlotName(slot) + " 해제";
+            equipmentTiming.text = host.HasEnteredStage && !host.Game.Finished ?
+                "새 여행부터 적용됩니다.\n진행 중인 판에 적용하려면 난이도 선택 → 새로 시작" : "장착한 장비는 다음에 시작하는 여행에 적용돼요.";
+        }
+
+        void ApplyEquipment()
+        {
+            if (!host.EquipAnimal(equipmentAnimal, equipmentItem)) return;
+            equipmentFeedback = WorkshopProgress.AnimalName(equipmentAnimal) + " · " + WorkshopProgress.EquipmentName(equipmentItem) + " 장착 완료!";
+            Notify(equipmentFeedback);
+            Refresh();
+        }
+
+        void RemoveSelectedEquipment()
+        {
+            EquipmentSlot slot = WorkshopProgress.SlotFor(equipmentItem);
+            string previous = WorkshopProgress.EquipmentName(Progress.EquippedItem(equipmentAnimal, slot));
+            if (!host.RemoveAnimalEquipment(equipmentAnimal, slot)) return;
+            equipmentFeedback = WorkshopProgress.AnimalName(equipmentAnimal) + " · " + previous + " 해제 완료!";
+            Notify(equipmentFeedback);
+            Refresh();
+        }
+
+        Transform Dialog(string title, float height = 940, WorkshopMenu activeMenu = WorkshopMenu.Home, UnityAction back = null)
         {
             CloseModal(); ClearFocus();
+            currentMenu = activeMenu; modalBack = back;
+            RefreshNavigation();
+            noticePanel.SetActive(false);
             var shade = MakeRect("Dialog blocker", page).gameObject.AddComponent<Image>();
             Stretch(shade.rectTransform);
-            shade.color = new Color(0.015f, 0.035f, 0.05f, 0.92f);
+            shade.color = NightHudTheme.Veil;
             shade.raycastTarget = true;
             modal = shade.gameObject;
-            var card = Panel("Workshop detail", shade.transform, new Rect(40, 298, 640, 650));
-            Plaque(card.transform, title, new Rect(24, -18, 592, 80));
+            var card = Panel("Workshop detail", shade.transform, new Rect(40, (Height - height) * 0.5f, 640, height));
+            Heading(card.transform, title, new Rect(28, 20, 480, 56), 30);
+            Action(card.transform, back != null ? "뒤로" : "닫기", new Rect(524, 12, 88, 80), BackFromModal, out _);
+            Divider(card.transform, 100, 584, 28);
             return card.transform;
         }
 
         void CloseModal()
         {
-            if (modal == null) return;
-            modal.SetActive(false); Destroy(modal); modal = null;
+            if (modal != null) { modal.SetActive(false); Destroy(modal); }
+            modal = null; modalBack = null; currentMenu = WorkshopMenu.Home;
+            equipmentDialog = null;
+            crewWallet = resetLabel = giftNotice = claimAllCaption = null;
+            claimAll = null;
+            for (int i = 0; i < 3; i++)
+            {
+                crewLabels[i] = crewLevels[i] = crewStatus[i] = giftLabels[i] = null;
+                crewGrowth[i] = null; gifts[i] = null;
+            }
+            RefreshNavigation();
             ClearFocus();
+        }
+
+        void BackFromModal()
+        {
+            var back = modalBack;
+            CloseModal();
+            back?.Invoke();
         }
 
         void Notify(string text) { message.text = text; messageUntil = Time.unscaledTime + 4f; }
         static void ClearFocus() { if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null); }
 
+        public void GoBack()
+        {
+            if (modal != null) BackFromModal();
+            else if (host.HasEnteredStage && !host.Game.Finished) host.EnterStage(host.StageNumber);
+        }
+
         void Update()
         {
-            if (Input.GetKeyDown(KeyCode.Escape))
-            {
-                if (modal != null) CloseModal();
-                else if (host.HasEnteredStage && !host.Game.Finished) host.EnterStage(host.StageNumber);
-            }
             if (Time.unscaledTime >= nextRefresh) { nextRefresh = Time.unscaledTime + 1f; Refresh(); }
         }
 
@@ -332,53 +637,50 @@ namespace RailwayAnimals
             rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0, 1);
             rect.anchoredPosition = new Vector2(bounds.x, -bounds.y); rect.sizeDelta = bounds.size;
         }
-        Image Panel(string name, Transform parent, Rect bounds)
+        Image Panel(string name, Transform parent, Rect bounds, HudSurface role = HudSurface.Panel)
         {
             var surface = MakeRect(name, parent).gameObject.AddComponent<Image>();
             At(surface.rectTransform, bounds);
-            surface.raycastTarget = false; skin.Surface(surface, skin.Panel);
+            surface.raycastTarget = false; theme.PaintSurface(surface, role);
             return surface;
         }
-        Image Plaque(Transform parent, string title, Rect bounds, int size = 27)
+        Text Heading(Transform parent, string title, Rect bounds, int size)
         {
-            var surface = Panel(title, parent, bounds);
-            skin.Surface(surface, skin.Plaque, 8);
-            if (!string.IsNullOrEmpty(title)) Label(surface.transform, title, new Rect(22, 7, bounds.width - 44, bounds.height - 14), size);
-            return surface;
+            var label = Label(parent, title, bounds, size);
+            label.alignment = TextAnchor.MiddleLeft;
+            label.fontStyle = FontStyle.Bold;
+            return label;
+        }
+        void Divider(Transform parent, float y, float width = 624, float left = 24)
+        {
+            var line = MakeRect("Section divider", parent).gameObject.AddComponent<Image>();
+            At(line.rectTransform, new Rect(left, y, width, 1));
+            var color = NightHudTheme.Brass; color.a = 0.45f;
+            line.color = color; line.raycastTarget = false;
         }
         Text Label(Transform parent, string value, Rect bounds, int size)
         {
             var label = MakeRect("Label", parent).gameObject.AddComponent<Text>();
-            At(label.rectTransform, bounds); label.font = font; label.text = value;
-            label.fontSize = size; label.color = NightHudTheme.Cream; label.alignment = TextAnchor.MiddleCenter;
-            label.fontStyle = FontStyle.Bold;
-            var shadow = label.gameObject.AddComponent<Shadow>();
-            shadow.effectColor = new Color(0.025f, 0.015f, 0.01f, 0.95f);
-            shadow.effectDistance = new Vector2(1.5f, -2);
-            label.raycastTarget = false; label.resizeTextForBestFit = true;
-            label.resizeTextMinSize = Mathf.Max(14, size - 4); label.resizeTextMaxSize = size;
-            label.horizontalOverflow = HorizontalWrapMode.Wrap; label.verticalOverflow = VerticalWrapMode.Truncate;
+            At(label.rectTransform, bounds); label.text = value;
+            NightHudTheme.StyleText(label, font, size);
             return label;
         }
         Button Action(Transform parent, string title, Rect bounds, UnityAction action, out Text caption)
         {
-            var surface = Panel(title, parent, bounds); surface.raycastTarget = true;
+            var surface = Panel(title, parent, bounds, HudSurface.Card); surface.raycastTarget = true;
             var button = surface.gameObject.AddComponent<Button>(); button.targetGraphic = surface;
-            button.onClick.AddListener(action);
-            button.navigation = new Navigation { mode = Navigation.Mode.None };
-            var colors = button.colors;
-            colors.highlightedColor = new Color(0.87f, 1, 0.94f);
-            colors.pressedColor = new Color(0.6f, 0.8f, 0.72f);
-            colors.disabledColor = new Color(0.5f, 0.55f, 0.55f, 0.9f);
-            button.colors = colors;
+            button.onClick.AddListener(() => { action(); host.PlayUiClick(); });
+            NightHudTheme.StyleButton(button);
             caption = Label(surface.transform, title, new Rect(8, 4, bounds.width - 16, bounds.height - 8), 25);
+            caption.fontStyle = FontStyle.Bold;
             return button;
         }
-        void Icon(Transform parent, Sprite sprite, Rect bounds)
+        Image Icon(Transform parent, Sprite sprite, Rect bounds)
         {
             var icon = MakeRect("Icon", parent).gameObject.AddComponent<Image>();
             At(icon.rectTransform, bounds); icon.sprite = sprite; icon.preserveAspect = true;
             icon.raycastTarget = false; icon.enabled = sprite != null;
+            return icon;
         }
         void OnDestroy()
         {

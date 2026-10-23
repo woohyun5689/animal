@@ -38,6 +38,15 @@ namespace RailwayAnimals
 
         public void Assign(RailwaySimulation game, OrderKind order, Vector2Int target, int region, Item resource)
         {
+            // Repeated taps keep the current work, cargo return and reservations.
+            // Build follows the shared frontier, not the blueprint that was tapped.
+            if (Order == order && (order == OrderKind.Build || order == OrderKind.Deposit ||
+                (order == OrderKind.Gather && Region == region && gatherKind == resource) ||
+                (order == OrderKind.Move && Destination == target)))
+            {
+                retryDelay = 0;
+                return;
+            }
             Release(game);
             CommandVersion++;
             Order = order;
@@ -199,10 +208,16 @@ namespace RailwayAnimals
             { Release(game); SetState(WorkState.WaitingPlan); retryDelay = 0.3f; return; }
             if (CargoCount == 0)
             {
-                if (game.PendingCount <= game.CarriedRails)
+                if (game.RailDemand == 0)
                 { Release(game); SetState(WorkState.WaitingBuild, "다른 동물이 필요한 레일을 운반 중입니다"); retryDelay = 0.4f; return; }
                 if (game.RailStock == 0)
-                { Release(game); SetState(WorkState.NoRails, game.CraftStatus); retryDelay = 0.4f; return; }
+                {
+                    Release(game);
+                    SetState(WorkState.NoRails, game.CarriedRails > game.BuilderCarriedRails ?
+                        "레일을 가진 친구에게 시공·반납을 맡겨 주세요" : game.CraftStatus);
+                    retryDelay = 0.4f;
+                    return;
+                }
                 Supply(game, dt, true);
                 return;
             }
