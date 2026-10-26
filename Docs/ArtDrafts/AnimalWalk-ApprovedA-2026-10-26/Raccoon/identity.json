@@ -1,0 +1,20 @@
+{
+  "key": "Raccoon",
+  "name": "너구리",
+  "base": "exec-a0989484-02f8-4a18-950d-c8fd4bc5aba2.png",
+  "anchorX": 235,
+  "anchorFraction": 0.6,
+  "choice": "A: user-approved five-frame work art",
+  "source": "Assets/RailwayAnimals/Resources/Art/RaccoonWork-v1.png",
+  "policy": "The previous walking artwork B is not an appearance reference. The tool-free base is an ImageGen edit of A.",
+  "baseCell": {
+    "width": 400,
+    "height": 330,
+    "ground": 290,
+    "left": 51,
+    "top": 30,
+    "spriteWidth": 307,
+    "spriteHeight": 260
+  },
+  "template": "Twelve repeated A base images, an editing canvas only, not a completed walk."
+}

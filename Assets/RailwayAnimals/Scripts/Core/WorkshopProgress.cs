@@ -4,16 +4,30 @@ namespace RailwayAnimals
 {
     public enum EquipmentSlot { Tool, Bag, Boots }
 
+    // Actual additions to the workshop wallet and inventory for one completed run.
+    public readonly struct StageClearReward
+    {
+        public static readonly StageClearReward None = new StageClearReward(0, 0, 0, -1, 0);
+        public readonly int Coins, Wood, Ore, Equipment, EquipmentCopies;
+
+        public StageClearReward(int coins, int wood, int ore, int equipment, int equipmentCopies)
+        {
+            Coins = coins; Wood = wood; Ore = ore;
+            Equipment = equipment; EquipmentCopies = equipmentCopies;
+        }
+    }
+
     // Persistent workshop economy only. Never transfers cargo to/from a running simulation.
     [Serializable]
     public sealed class WorkshopProgress
     {
         public const int CrewCount = 3, MaxLevel = 10, EquipmentCount = 5, SlotCount = 3;
-        public const int CurrentVersion = 3;
+        public const int CurrentVersion = 4;
         static readonly int[] ClearItems = { 4, 1, 2, 3 };
         public int version = CurrentVersion;
         public int coins = 300, wood = 60, ore = 30;
         public int[] levels = { 1, 1, 1 };
+        public int[] trainLevels = { 0, 0, 0 };
         // Retained only to read existing v1 saves; gameplay uses the slot arrays.
         public int[] equipment = { 0, 0, 0 };
         public int[] toolEquipment = { 0, 0, 0 };
@@ -21,7 +35,7 @@ namespace RailwayAnimals
         public int[] bootsEquipment = { -1, -1, -1 };
         // Total copies, including equipped copies. Each friend starts with basic gloves.
         public int[] ownedEquipment = { CrewCount, 0, 0, 0, 0 };
-        // Reward order and inventory share one save record. One item is earned per completed run.
+        // Wallet, reward order and inventory share one save record.
         public int equipmentRewardSequence;
         public int[] claimedDays = { 0, 0, 0 };
         public int revision;
@@ -46,6 +60,8 @@ namespace RailwayAnimals
         {
             coins = Clamp(coins, 0, 999999); wood = Clamp(wood, 0, 999999); ore = Clamp(ore, 0, 999999);
             levels = Resize(levels, 1); equipment = Resize(equipment, 0); claimedDays = Resize(claimedDays, 0);
+            trainLevels = Resize(trainLevels, 0, TrainUpgradeRules.Count);
+            for (int i = 0; i < trainLevels.Length; i++) trainLevels[i] = TrainUpgradeRules.ClampLevel(trainLevels[i]);
             toolEquipment = Resize(toolEquipment, 0); bagEquipment = Resize(bagEquipment, -1);
             bootsEquipment = Resize(bootsEquipment, -1);
             var inventory = new int[EquipmentCount];
@@ -87,10 +103,10 @@ namespace RailwayAnimals
             version = Math.Max(version, CurrentVersion);
         }
 
-        static int[] Resize(int[] source, int fallback)
+        static int[] Resize(int[] source, int fallback, int length = CrewCount)
         {
-            var result = new int[CrewCount];
-            for (int i = 0; i < CrewCount; i++) result[i] = source != null && i < source.Length ? source[i] : fallback;
+            var result = new int[length];
+            for (int i = 0; i < length; i++) result[i] = source != null && i < source.Length ? source[i] : fallback;
             return result;
         }
 
@@ -103,6 +119,24 @@ namespace RailwayAnimals
             int level = levels[animal];
             coins -= level * 100; wood -= level * 10; ore -= level * 5;
             levels[animal]++; revision++;
+            return true;
+        }
+
+        public int TrainLevel(TrainUpgrade upgrade) => TrainUpgradeRules.Valid(upgrade) ? trainLevels[(int)upgrade] : 0;
+
+        public bool CanUpgradeTrain(TrainUpgrade upgrade)
+        {
+            if (!TrainUpgradeRules.Valid(upgrade) || TrainLevel(upgrade) >= TrainUpgradeRules.MaxLevel) return false;
+            TrainUpgradeCost cost = TrainUpgradeRules.Cost(TrainLevel(upgrade));
+            return coins >= cost.Coins && wood >= cost.Wood && ore >= cost.Ore;
+        }
+
+        public bool UpgradeTrain(TrainUpgrade upgrade)
+        {
+            if (!CanUpgradeTrain(upgrade)) return false;
+            TrainUpgradeCost cost = TrainUpgradeRules.Cost(TrainLevel(upgrade));
+            coins -= cost.Coins; wood -= cost.Wood; ore -= cost.Ore;
+            trainLevels[(int)upgrade]++; revision++;
             return true;
         }
 
@@ -150,14 +184,21 @@ namespace RailwayAnimals
         }
 
         public int NextEquipmentReward => ClearItems[equipmentRewardSequence % ClearItems.Length];
+        public static int StageClearCoinReward(int stageNumber) => 100 + (Clamp(stageNumber, 1, StageCatalog.Count) - 1) / 10 * 20;
 
         // Called once per won run by the host, including repeat clears.
-        public int AwardStageClear()
+        public StageClearReward AwardStageClear(int stageNumber)
         {
+            int baseCoins = StageClearCoinReward(stageNumber);
+            int coinReward = Math.Min(baseCoins, 999999 - coins);
+            int woodReward = Math.Min(baseCoins / 10, 999999 - wood);
+            int oreReward = Math.Min(baseCoins / 20, 999999 - ore);
             int item = NextEquipmentReward;
-            ownedEquipment[item] = Math.Min(999999, ownedEquipment[item] + 1);
+            int copies = Math.Min(1, 999999 - ownedEquipment[item]);
+            coins += coinReward; wood += woodReward; ore += oreReward;
+            ownedEquipment[item] += copies;
             equipmentRewardSequence = (equipmentRewardSequence + 1) % ClearItems.Length;
-            return item;
+            return new StageClearReward(coinReward, woodReward, oreReward, item, copies);
         }
 
         public bool CanClaim(int animal, DateTime localTime) => ValidAnimal(animal) && DayKey(localTime) > claimedDays[animal];
@@ -191,6 +232,10 @@ namespace RailwayAnimals
                 };
             }
             config.animals = definitions;
+            config.craftSeconds = TrainUpgradeRules.CraftSeconds(config.craftSeconds, TrainLevel(TrainUpgrade.Production));
+            config.railBonusPerCraft = TrainUpgradeRules.RecyclingPoints(TrainLevel(TrainUpgrade.Recycling));
+            config.railStockTarget += TrainUpgradeRules.StockBonus(TrainLevel(TrainUpgrade.Logistics));
+            config.interactionDistance = TrainUpgradeRules.SupplyDistance(config.interactionDistance, TrainLevel(TrainUpgrade.Logistics));
         }
     }
 }

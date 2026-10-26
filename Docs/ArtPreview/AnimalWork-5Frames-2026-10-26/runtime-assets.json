@@ -1,0 +1,46 @@
+{
+  "date": "2026-10-26",
+  "layout": "5 columns x 3 rows: chop, mine, build",
+  "sourcePixelPolicy": "Original sheets preserved. Same silhouette crops as the GIF previews, repacked at native pixel size with transparent gutters and unchanged source RGBA.",
+  "walking": "Existing four-frame walking and idle sprites remain in use.",
+  "workTimingFractions": [
+    0.18,
+    0.22,
+    0.1,
+    0.2,
+    0.3
+  ],
+  "validation": "Asset preparation only; no Unity, gameplay, tests, compilation validation or builds.",
+  "assets": [
+    {
+      "animal": "Beaver",
+      "source": "Docs/ArtDrafts/AnimalWork-5Frames-2026-10-26/BeaverWork-5Frames.png",
+      "texture": "Assets/RailwayAnimals/Resources/Art/BeaverWork-v1.png",
+      "metadata": "Assets/RailwayAnimals/Resources/Art/BeaverWork-v1-frames.json",
+      "width": 2000,
+      "height": 1200,
+      "frames": 15,
+      "pixelsPerUnit": 262
+    },
+    {
+      "animal": "Bear",
+      "source": "Docs/ArtDrafts/AnimalWork-5Frames-2026-10-26/BearWork-5Frames.png",
+      "texture": "Assets/RailwayAnimals/Resources/Art/BearWork-v1.png",
+      "metadata": "Assets/RailwayAnimals/Resources/Art/BearWork-v1-frames.json",
+      "width": 2000,
+      "height": 1200,
+      "frames": 15,
+      "pixelsPerUnit": 265
+    },
+    {
+      "animal": "Raccoon",
+      "source": "Docs/ArtDrafts/AnimalWork-5Frames-2026-10-26/RaccoonWork-5Frames.png",
+      "texture": "Assets/RailwayAnimals/Resources/Art/RaccoonWork-v1.png",
+      "metadata": "Assets/RailwayAnimals/Resources/Art/RaccoonWork-v1-frames.json",
+      "width": 2000,
+      "height": 1200,
+      "frames": 15,
+      "pixelsPerUnit": 257
+    }
+  ]
+}

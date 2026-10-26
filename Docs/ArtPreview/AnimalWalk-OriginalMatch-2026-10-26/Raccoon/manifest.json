@@ -1,0 +1,240 @@
+{
+  "animal": "Raccoon",
+  "name": "너구리",
+  "status": "Original-art walk extension draft for user review",
+  "source": "Assets/RailwayAnimals/Resources/Art/RaccoonActions-v2.png",
+  "originalKeysAt": [
+    1,
+    4,
+    7,
+    10
+  ],
+  "newIntermediateCount": 8,
+  "preparation": "Whole-sprite crop, uniform scale, horizontal registration and atlas/GIF encoding. Original keys preserved. No limb warping or body-part compositing.",
+  "sheet": "Docs/ArtDrafts/AnimalWalk-OriginalMatch-2026-10-26/Raccoon/RaccoonWalk-12Frames-v1.png",
+  "columns": 4,
+  "rows": 3,
+  "cellWidth": 400,
+  "cellHeight": 330,
+  "preview": {
+    "file": "RaccoonWalk-OriginalComparison.gif",
+    "frames": 12,
+    "width": 840,
+    "height": 430,
+    "delay": [
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100
+    ],
+    "loop": 0
+  },
+  "landmarks": [
+    {
+      "height": 260.0888888888889,
+      "noseX": 294.5743561643837
+    },
+    {
+      "height": 259.1111111111111,
+      "noseX": 281.00630502698107
+    },
+    {
+      "height": 260.0888888888889,
+      "noseX": 292.2032812936433
+    },
+    {
+      "height": 260.0888888888889,
+      "noseX": 281.11154475255785
+    }
+  ],
+  "frames": [
+    {
+      "frame": 1,
+      "type": "original-game-key",
+      "originalFrame": 1
+    },
+    {
+      "frame": 2,
+      "type": "imagegen-inbetween",
+      "sourceCell": {
+        "x": 399,
+        "y": 0,
+        "width": 398,
+        "height": 329
+      },
+      "crop": {
+        "left": 46,
+        "top": 27,
+        "width": 307,
+        "height": 268
+      },
+      "left": 45,
+      "top": 30,
+      "width": 298,
+      "height": 260
+    },
+    {
+      "frame": 3,
+      "type": "imagegen-inbetween",
+      "sourceCell": {
+        "x": 797,
+        "y": 0,
+        "width": 399,
+        "height": 329
+      },
+      "crop": {
+        "left": 46,
+        "top": 27,
+        "width": 291,
+        "height": 267
+      },
+      "left": 55,
+      "top": 31,
+      "width": 282,
+      "height": 259
+    },
+    {
+      "frame": 4,
+      "type": "original-game-key",
+      "originalFrame": 2
+    },
+    {
+      "frame": 5,
+      "type": "imagegen-inbetween",
+      "sourceCell": {
+        "x": 0,
+        "y": 329,
+        "width": 399,
+        "height": 329
+      },
+      "crop": {
+        "left": 48,
+        "top": 24,
+        "width": 297,
+        "height": 269
+      },
+      "left": 51,
+      "top": 31,
+      "width": 286,
+      "height": 259
+    },
+    {
+      "frame": 6,
+      "type": "imagegen-inbetween",
+      "sourceCell": {
+        "x": 399,
+        "y": 329,
+        "width": 398,
+        "height": 329
+      },
+      "crop": {
+        "left": 51,
+        "top": 27,
+        "width": 305,
+        "height": 272
+      },
+      "left": 49,
+      "top": 30,
+      "width": 292,
+      "height": 260
+    },
+    {
+      "frame": 7,
+      "type": "original-game-key",
+      "originalFrame": 3
+    },
+    {
+      "frame": 8,
+      "type": "imagegen-inbetween",
+      "sourceCell": {
+        "x": 1196,
+        "y": 329,
+        "width": 398,
+        "height": 329
+      },
+      "crop": {
+        "left": 51,
+        "top": 27,
+        "width": 302,
+        "height": 272
+      },
+      "left": 52,
+      "top": 30,
+      "width": 289,
+      "height": 260
+    },
+    {
+      "frame": 9,
+      "type": "imagegen-inbetween",
+      "sourceCell": {
+        "x": 0,
+        "y": 658,
+        "width": 399,
+        "height": 329
+      },
+      "crop": {
+        "left": 46,
+        "top": 19,
+        "width": 302,
+        "height": 274
+      },
+      "left": 49,
+      "top": 30,
+      "width": 287,
+      "height": 260
+    },
+    {
+      "frame": 10,
+      "type": "original-game-key",
+      "originalFrame": 4
+    },
+    {
+      "frame": 11,
+      "type": "imagegen-inbetween",
+      "sourceCell": {
+        "x": 797,
+        "y": 658,
+        "width": 399,
+        "height": 329
+      },
+      "crop": {
+        "left": 50,
+        "top": 20,
+        "width": 299,
+        "height": 276
+      },
+      "left": 55,
+      "top": 30,
+      "width": 282,
+      "height": 260
+    },
+    {
+      "frame": 12,
+      "type": "imagegen-inbetween",
+      "sourceCell": {
+        "x": 1196,
+        "y": 658,
+        "width": 398,
+        "height": 329
+      },
+      "crop": {
+        "left": 58,
+        "top": 20,
+        "width": 307,
+        "height": 274
+      },
+      "left": 51,
+      "top": 30,
+      "width": 291,
+      "height": 260
+    }
+  ]
+}

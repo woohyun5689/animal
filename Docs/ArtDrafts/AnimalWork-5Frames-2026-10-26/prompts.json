@@ -1,0 +1,40 @@
+{
+  "date": "2026-10-26",
+  "tool": "built-in image_gen.imagegen",
+  "status": "User-selected work artwork integrated into the game's presentation code. Unity import and runtime playback have not been executed.",
+  "selection": {
+    "date": "2026-10-26",
+    "scope": "The user selected all three work-action sheets, reviewed the GIF previews, and requested game integration. Walking remains unchanged.",
+    "previewFolder": "Docs/ArtPreview/AnimalWork-5Frames-2026-10-26"
+  },
+  "integration": {
+    "date": "2026-10-26",
+    "runtimeTextures": [
+      "Assets/RailwayAnimals/Resources/Art/BeaverWork-v1.png",
+      "Assets/RailwayAnimals/Resources/Art/BearWork-v1.png",
+      "Assets/RailwayAnimals/Resources/Art/RaccoonWork-v1.png"
+    ],
+    "sourcePolicy": "These original PNGs are preserved. Runtime atlases reuse the exact GIF silhouette crops at native pixel size with transparent gutters and foot-anchor metadata.",
+    "assetPreparation": "Docs/ArtPreview/AnimalWork-5Frames-2026-10-26/pack-runtime.cjs",
+    "timing": "Work poses follow actual simulation progress using the GIF duration proportions. Existing four-frame walking and idle artwork remain in use."
+  },
+  "scope": "Work actions only. Walking excluded at the user's latest request.",
+  "viewpoint": "Preserve the existing slightly elevated front-right three-quarter composition.",
+  "layout": "5 columns x 3 rows: chop (axe), mine (pickaxe), build (hammer). 15 frames per animal, 45 total.",
+  "background": "Generated transparent alpha; PNG files copied without image processing.",
+  "generationPrompts": [
+    {
+      "file": "BeaverWork-5Frames.png",
+      "prompt": "Use case: identity-preserve\nAsset type: transparent 5-frame WORK animation sheet, NO WALKING.\nImage 1 is the exact FIVE-COLUMN x THREE-ROW work animation layout and pose reference. Image 2 is the BEAVER identity reference.\nReplace the bear in image 1 with the beaver from image 2: warm brown fur, two front teeth, round ears, teal triangular neckerchief, broad crosshatched brown paddle tail behind to screen LEFT. Match the beaver's original friendly face and compact body proportions.\nKeep the original slightly elevated FRONT-RIGHT THREE-QUARTER viewpoint with both eyes visible, same upper body direction and camera in all fifteen frames. Do not switch to side view or change composition.\nEXACTLY 5 columns and 3 rows, 15 isolated full-body sprites, true transparent alpha. Row 1 AXE chopping; row 2 TWO-ENDED PICKAXE mining; row 3 STEEL HAMMER building. NO walking poses or extra fourth row.\nFive chronological stages in each row: 1 ready at shoulder; 2 high overhead wind-up; 3 forward descending tool at about face/chest level on the RIGHT of the face, an unmistakable intermediate pose; 4 low-right contact with flexed knees and forward lean; 5 recovery lifting the tool back toward the shoulder, torso straightening. The third pose must not repeat the overhead pose. The fifth pose should ease toward the first.\nFeet remain planted in the same wide comfortable stance throughout each row. No stepping, no kicking. Same character size, body pivot and foot baseline from cell to cell. Entire tail and tools visible, generous transparent gaps, nothing cut off or touching adjacent sprites.\nRetain soft hand-painted cozy woodland game style with legible warm dark outlines. No tree, rock, rail target, ground, shadow, text, labels, grids, effects or watermark. Do not include any walking animation."
+    },
+    {
+      "file": "BearWork-5Frames.png",
+      "prompt": "Use case: identity-preserve\nAsset type: transparent production WORK-ACTION sprites for a Unity woodland railway game.\nImage 1 is the ACTION TEMPLATE: use only its bottom THREE work-action rows as pose reference. DISCARD its walking row completely.\nImage 2 is the requested species identity reference: match that animal's face, fur, scarf, ears and tail. Do not copy image 2's four-column layout.\nOutput exactly FIVE COLUMNS x THREE ROWS = FIFTEEN complete full-body sprites on a landscape transparent PNG. No walking row, exactly three rows. Equal cells, generous transparent gutters. Same character body scale, same grounded feet baseline in each row, same body center in every cell. Slightly elevated orthographic right-facing three-quarter view throughout. Cozy painted 2D style, soft dark outlines, production quality at mobile size.\nROW 1 chopping: a small wood-handled steel AXE in both paws.\nROW 2 mining: a two-ended curved steel PICKAXE in both paws.\nROW 3 construction: a short wood-handled STEEL HAMMER in both paws.\nEach row has five distinct chronological poses: column 1 READY at shoulder; column 2 HIGH OVERHEAD BACKSWING with slight backward lean; column 3 DOWNSWING with the tool now IN FRONT OF THE FACE toward screen RIGHT, clearly between overhead and ground (do not repeat shoulder-ready); column 4 LOW RIGHT IMPACT, knees flexed and torso leaning forward; column 5 RECOVERY with tool rising back from low right toward the chest, body straightening (do not simply duplicate column 1).\nPlant both feet naturally, do not move them laterally between work poses. Entire tool and entire character must stay inside its cell without touching adjacent sprites. Keep character body size fixed when the tool reaches upward. Real transparent alpha, no floor, shadows, scenery, targets, particles, trails, gridlines, labels, text or watermarks.\nSpecies: the golden-brown BEAR from image 2, round ears, cream muzzle and belly, tiny round bear tail, vivid orange triangular neckerchief. No buck teeth, no beaver tail. A warm, sturdy, friendly bear."
+    },
+    {
+      "file": "RaccoonWork-5Frames.png",
+      "prompt": "Use case: identity-preserve\nAsset type: transparent production WORK-ACTION sprites for a Unity woodland railway game.\nImage 1 is the ACTION TEMPLATE: use only its bottom THREE work-action rows as pose reference. DISCARD its walking row completely.\nImage 2 is the requested species identity reference: match that animal's face, fur, scarf, ears and tail. Do not copy image 2's four-column layout.\nOutput exactly FIVE COLUMNS x THREE ROWS = FIFTEEN complete full-body sprites on a landscape transparent PNG. No walking row, exactly three rows. Equal cells, generous transparent gutters. Same character body scale, same grounded feet baseline in each row, same body center in every cell. Slightly elevated orthographic right-facing three-quarter view throughout. Cozy painted 2D style, soft dark outlines, production quality at mobile size.\nROW 1 chopping: a small wood-handled steel AXE in both paws.\nROW 2 mining: a two-ended curved steel PICKAXE in both paws.\nROW 3 construction: a short wood-handled STEEL HAMMER in both paws.\nEach row has five distinct chronological poses: column 1 READY at shoulder; column 2 HIGH OVERHEAD BACKSWING with slight backward lean; column 3 DOWNSWING with the tool now IN FRONT OF THE FACE toward screen RIGHT, clearly between overhead and ground (do not repeat shoulder-ready); column 4 LOW RIGHT IMPACT, knees flexed and torso leaning forward; column 5 RECOVERY with tool rising back from low right toward the chest, body straightening (do not simply duplicate column 1).\nPlant both feet naturally, do not move them laterally between work poses. Entire tool and entire character must stay inside its cell without touching adjacent sprites. Keep character body size fixed when the tool reaches upward. Real transparent alpha, no floor, shadows, scenery, targets, particles, trails, gridlines, labels, text or watermarks.\nSpecies: the gray RACCOON from image 2, dark eye mask, cream muzzle and belly, pointed rounded ears, mustard-gold triangular neckerchief, fluffy striped gray/black tail extending behind toward screen LEFT. No buck teeth, no beaver tail. Match the reference's friendly face."
+    }
+  ],
+  "verification": "Artwork inspected visually only. No Unity, Play mode, tests, compilation validation or builds were run."
+}

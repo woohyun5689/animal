@@ -83,13 +83,15 @@ namespace RailwayAnimals
             "첫 숲길", "굽이진 산책길", "바위 언덕", "깊은 숲", "산맥 횡단", "마지막 철도 여행"
         };
         static readonly string[] Tips = {
-            "가까운 목재·광석부터 모으고 획득한 장비를 장착해 보세요.",
+            "시작 보급으로 여유를 만들고 목재·광석 채집을 나눠 맡겨 보세요.",
             "운반 가방은 채집 담당, 레일 가방은 시공 담당에게 맡겨 보세요.",
             "여러 보급 지점을 잇는 우회로를 직접 골라 보세요.",
             "가벼운 신발과 가까운 채집 지점으로 운반 시간을 줄이세요.",
             "작업 도구로 다음 보급과 시공을 미리 준비하세요.",
-            "정차 여유가 짧아요. 장비와 보급 위치를 함께 살피세요."
+            "긴 우회 전에 레일을 비축하고 다음 채집 지점을 정하세요."
         };
+        static readonly int[] BalanceStages = { 2, 10, 20, 30, 40, 50, Count };
+        static readonly float[] StopAllowances = { 90f, 80f, 70f, 62f, 56f, 50f, 46f };
 
         public static string Chapter(int stage) => stage == 1 ? "첫 출발 · 튜토리얼" : Chapters[(Mathf.Clamp(stage, 1, Count) - 1) / 10];
         public static string Tip(int stage) => stage == 1 ? "안내를 따라 배워요. 정차 시간으로 실패하지 않습니다." : Tips[(Mathf.Clamp(stage, 1, Count) - 1) / 10];
@@ -118,14 +120,17 @@ namespace RailwayAnimals
 
         static float Progress(int stage) => (Mathf.Clamp(stage, 2, Count) - 2f) / (Count - 2);
 
-        // Early stages allow learning and earning equipment. Later stages ask
-        // for more efficient supply trips while retaining the benefit of upgrades.
-        // This curve never scales against the player's equipped items or level.
-        static float Balance(int stage, float first, float tenth, float last)
+        // Taper the stopping budget gradually as maps grow. Equipment helps workers but
+        // does not accelerate the train's crafting, so long late stages retain
+        // a recovery budget. Never scale against owned/equipped items or level.
+        static float StoppingAllowance(int stage)
         {
             stage = Mathf.Clamp(stage, 2, Count);
-            return stage <= 10 ? Mathf.Lerp(first, tenth, (stage - 2f) / 8f) :
-                Mathf.Lerp(tenth, last, (stage - 10f) / (Count - 10));
+            for (int i = 1; i < BalanceStages.Length; i++)
+                if (stage <= BalanceStages[i])
+                    return Mathf.Lerp(StopAllowances[i - 1], StopAllowances[i],
+                        Mathf.InverseLerp(BalanceStages[i - 1], BalanceStages[i], stage));
+            return StopAllowances[StopAllowances.Length - 1];
         }
 
         public static GameConfig Create(GameConfig source, int stage)
@@ -138,17 +143,20 @@ namespace RailwayAnimals
             config.height = layout.height;
             config.start = new Vector2Int(4, 12);
             config.destination = layout.Destination;
-            // A small, consistent buffer requires gathering from stage two and
-            // avoids discrete stock reductions coinciding with new obstacles.
+            // A small opening grant covers the first supply trips, not the route.
+            // Fade materials and rails on different spans so their one-unit
+            // reductions do not coincide. Initial track geometry stays fixed.
             config.initialTrackCells = 8;
-            config.initialWood = config.initialOre = 2;
-            config.initialRails = 3;
+            config.initialWood = config.initialOre = Mathf.RoundToInt(Mathf.Lerp(4f, 2f,
+                Mathf.InverseLerp(2, 20, config.campaignStage)));
+            config.initialRails = Mathf.RoundToInt(Mathf.Lerp(5f, 3f,
+                Mathf.InverseLerp(2, 30, config.campaignStage)));
             // Campaigns place finite obstacle groups on open ground. Random
             // rock density remains a sandbox setting.
             config.minRockDensity = config.maxRockDensity = 0;
             // Keep the source train speed unchanged across all stages. Balance
             // difficulty through terrain, supplies and stopping allowance.
-            config.stopAllowance = Balance(config.campaignStage, 62f, 52f, 36f);
+            config.stopAllowance = StoppingAllowance(config.campaignStage);
             // A resource bag carries eight at base stats; each node supports a
             // full trip. Eight stocked rails support two rail-bag loads of four.
             if (!config.IsTutorial)

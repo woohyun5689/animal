@@ -12,20 +12,26 @@ namespace RailwayAnimals
         public WorldView View { get; private set; }
         public GameHud Hud { get; private set; }
         public WorkshopProgress Workshop { get; private set; }
-        public int LastEquipmentReward { get; private set; } = -1;
+        public StageClearReward LastClearReward { get; private set; } = StageClearReward.None;
+        public float BaseCraftSeconds { get; private set; }
+        public int BaseRailStockTarget { get; private set; }
+        public float BaseSupplyDistance { get; private set; }
         public float BaseAnimalSpeed(int animal) => animal >= 0 && animal < config.animals.Length ? config.animals[animal].speed : 0f;
         public bool WorkshopChangesPending => Workshop.revision != appliedWorkshopRevision;
         public bool HasEnteredStage { get; private set; }
         public float CountdownElapsed { get; private set; } = -1f;
         public bool CountingDown => CountdownElapsed >= 0;
+        public bool CanUseGameplayControls => Game.CanAcceptPlayerCommands && !CountingDown;
         bool stageEntryPending, countdownForTutorial;
         bool applicationFocused = true, applicationPaused;
         DepartureAudio departureAudio;
         GameAudio gameAudio;
         public readonly HashSet<int> Selected = new HashSet<int>();
         public bool Planning { get; private set; }
-        public bool RailPlanningBlocked => View != null && View.IsWholeMapVisible;
+        public bool RailPlanningBlocked => !Game.CanEditRailPlan || (View != null && View.IsWholeMapVisible);
         public const string ZoomToPlanMessage = "전체 지도 보기에서는 레일을 계획할 수 없습니다. 지도를 확대해 주세요.";
+        public string RailPlanningBlockReason => Game.Phase == GamePhase.Paused ?
+            "일시정지 중에는 레일 계획을 바꿀 수 없습니다. 재개 후 계획해 주세요." : Game.Finished ? "게임이 종료되었습니다" : ZoomToPlanMessage;
         public int StageNumber { get; private set; }
         CampaignProgress campaign;
         public int ClearedStages => campaign.ClearedCount;
@@ -73,6 +79,7 @@ namespace RailwayAnimals
 
         void Update()
         {
+            if (!Game.CanEditRailPlan && Planning) ClosePlanning();
             if (Hud.MenuOpen)
             {
                 // Route Back once before changing screens. Newly shown views must
@@ -85,7 +92,8 @@ namespace RailwayAnimals
             if (!applicationFocused || applicationPaused) { Hud.Render(); return; }
             if (Hud.GameplayMenuOpen)
             {
-                if (Input.GetKeyDown(KeyCode.Escape)) Hud.CloseGameplayMenu();
+                if (Input.GetKeyDown(KeyCode.Escape)) DismissGameplayMenu();
+                else if (Input.GetKeyDown(KeyCode.Space)) ContinueGameplayFromMenu();
                 Hud.Render();
                 return;
             }
@@ -106,7 +114,9 @@ namespace RailwayAnimals
                 Hud.Render();
                 return;
             }
-            HandleKeyboard(); HandlePointer();
+            HandleKeyboard();
+            if (Hud.GameplayMenuOpen || CountingDown) { Hud.Render(); return; }
+            HandlePointer();
             if (CountingDown) { Hud.Render(); return; }
             if (Game.Phase == GamePhase.Running)
             {
@@ -136,6 +146,9 @@ namespace RailwayAnimals
             departureAudio?.Stop();
             if (stageConfig != null) Destroy(stageConfig);
             stageConfig = StageCatalog.Create(config, StageNumber);
+            BaseCraftSeconds = stageConfig.craftSeconds;
+            BaseRailStockTarget = stageConfig.railStockTarget;
+            BaseSupplyDistance = stageConfig.interactionDistance;
             Workshop.ApplyTo(stageConfig);
             appliedWorkshopRevision = Workshop.revision;
             Game = new RailwaySimulation(stageConfig);
@@ -144,14 +157,14 @@ namespace RailwayAnimals
             CountdownElapsed = -1f;
             stageEntryPending = true;
             recordedWin = false;
-            LastEquipmentReward = -1;
+            LastClearReward = StageClearReward.None;
         }
 
         void RecordStageWin()
         {
             if (recordedWin || Game.Phase != GamePhase.Won) return;
             recordedWin = true;
-            LastEquipmentReward = Workshop.AwardStageClear();
+            LastClearReward = Workshop.AwardStageClear(StageNumber);
             WorkshopSave.Save(Workshop);
             campaign.RecordClear(StageNumber);
             PlayerPrefs.SetInt(CurrentStageKey, Mathf.Min(StageNumber + 1, StageCatalog.Count));
@@ -176,7 +189,7 @@ namespace RailwayAnimals
             departureAudio.Stop();
             gameAudio.StopWorld();
             RecordStageWin();
-            Game.Pause();
+            PauseSimulation();
             ResetPointerInput();
             View.HidePlanCursor();
             Hud.ShowStageSelection();
@@ -187,7 +200,7 @@ namespace RailwayAnimals
             departureAudio.Stop();
             gameAudio.StopWorld();
             RecordStageWin();
-            Game.Pause();
+            PauseSimulation();
             ResetPointerInput();
             View.HidePlanCursor();
             Hud.ShowWorkshop();
@@ -198,15 +211,47 @@ namespace RailwayAnimals
             if (CountingDown || Game.Finished || Hud.MenuOpen) return;
             departureAudio.Stop();
             gameAudio.StopWorld();
-            Game.Pause();
+            PauseSimulation();
             ResetPointerInput();
             View.HidePlanCursor();
             Hud.ShowGameplayMenu();
         }
 
+        public void ContinueGameplayFromMenu()
+        {
+            if (!Hud.GameplayMenuOpen || Hud.MenuOpen || CountingDown || Game.Finished) return;
+            Hud.CloseGameplayMenu();
+            ResetPointerInput();
+            if (Game.Phase == GamePhase.Ready) BeginCountdown(false);
+            else if (Game.Phase == GamePhase.Paused) Game.StartOrTogglePause();
+            Hud.Render();
+        }
+
+        public void DismissGameplayMenu()
+        {
+            if (!Hud.GameplayMenuOpen) return;
+            // Closing a paused menu resumes play. During tutorial preparation,
+            // closing it returns to editing; only the explicit Start action departs.
+            if (Game.Phase == GamePhase.Paused) ContinueGameplayFromMenu();
+            else
+            {
+                Hud.CloseGameplayMenu();
+                ResetPointerInput();
+                Hud.Render();
+            }
+        }
+
         public bool UpgradeAnimal(int animal)
         {
             if (!Hud.WorkshopOpen || !Workshop.Upgrade(animal)) { gameAudio.Play(GameSound.Reject); return false; }
+            WorkshopSave.Save(Workshop);
+            gameAudio.Play(GameSound.Upgrade);
+            return true;
+        }
+
+        public bool UpgradeTrain(TrainUpgrade upgrade)
+        {
+            if (!Hud.WorkshopOpen || !Workshop.UpgradeTrain(upgrade)) { gameAudio.Play(GameSound.Reject); return false; }
             WorkshopSave.Save(Workshop);
             gameAudio.Play(GameSound.Upgrade);
             return true;
@@ -297,13 +342,29 @@ namespace RailwayAnimals
 
         public void TogglePause()
         {
-            if (CountingDown) return;
+            if (CountingDown || Game.Finished || Hud.MenuOpen) return;
+            if (Hud.GameplayMenuOpen) { ContinueGameplayFromMenu(); return; }
             if (Game.Phase == GamePhase.Ready) BeginCountdown(false);
+            else if (Game.Phase == GamePhase.Running) ShowGameplayMenu();
             else
             {
                 Game.StartOrTogglePause();
-                if (Game.Phase == GamePhase.Paused) { departureAudio.Stop(); gameAudio.StopWorld(); }
+                ResetPointerInput();
+                Hud.Render();
             }
+        }
+
+        void ClosePlanning()
+        {
+            Planning = false;
+            ResetPointerInput();
+            if (View != null) View.HidePlanCursor();
+        }
+
+        void PauseSimulation()
+        {
+            Game.Pause();
+            if (!Game.CanEditRailPlan) ClosePlanning();
         }
         public void PlayUiClick()
         {
@@ -311,38 +372,44 @@ namespace RailwayAnimals
         }
         public void FocusTutorialTarget()
         {
-            if (!Game.Config.IsTutorial || Game.Finished) return;
+            if (!CanUseGameplayControls || !Game.Config.IsTutorial) return;
             var target = TutorialGuide.Target(Game);
             View.FocusPoint(target);
         }
+        public void FocusTrain()
+        {
+            if (!CanUseGameplayControls) return;
+            View.FocusTrain();
+        }
         public void ToggleTrainSpeed()
         {
-            if (!Game.ToggleTrainSpeed()) return;
+            if (!CanUseGameplayControls || !Game.ToggleTrainSpeed()) return;
             Hud.ShowToast(Game.FastTrainEnabled ? $"기차 {Game.CompletedRouteSpeedMultiplier:0.#}배속 선택 · 목적지로 빠르게 이동합니다" : "기차를 기본 속도로 전환했습니다");
         }
         public void SelectOne(int id)
         {
-            if (Game.Finished || id < 0 || id >= Game.Animals.Count) return;
+            if (!CanUseGameplayControls || id < 0 || id >= Game.Animals.Count) return;
             Selected.Clear(); Selected.Add(id);
             gameAudio.Play(GameSound.Select);
             Hud.ShowToast(Game.Animals[id].Definition.displayName + " 선택");
         }
         public void SelectAll()
         {
-            if (Game.Finished) return;
+            if (!CanUseGameplayControls) return;
             Selected.Clear(); foreach (var animal in Game.Animals) Selected.Add(animal.Id);
             gameAudio.Play(GameSound.Select);
             Hud.ShowToast("동물 전체 선택");
         }
         public void ClearSelection()
         {
+            if (!CanUseGameplayControls) return;
             if (Selected.Count > 0) gameAudio.Play(GameSound.Undo);
             Selected.Clear();
         }
         public void TogglePlanning()
         {
-            if (Game.Finished || Game.RouteComplete) return;
-            if (!Planning && RailPlanningBlocked) { Hud.ShowToast(ZoomToPlanMessage); gameAudio.Play(GameSound.Reject); return; }
+            if (CountingDown || Game.Finished || Game.RouteComplete) return;
+            if (!Planning && RailPlanningBlocked) { Hud.ShowToast(RailPlanningBlockReason); gameAudio.Play(GameSound.Reject); return; }
             Planning = !Planning; pointerActive = false;
             View.HidePlanCursor();
             gameAudio.Play(GameSound.Confirm);
@@ -350,6 +417,8 @@ namespace RailwayAnimals
         }
         public void CancelPlan(bool all)
         {
+            if (CountingDown) return;
+            if (!Game.CanEditRailPlan) { Hud.ShowToast(RailPlanningBlockReason); gameAudio.Play(GameSound.Reject); return; }
             int previous = Game.PendingCount;
             Game.CancelPlan(all);
             int canceled = previous - Game.PendingCount;
@@ -368,10 +437,10 @@ namespace RailwayAnimals
         void HandleKeyboard()
         {
             if (Game.Finished) return;
-            if (Input.GetKeyDown(KeyCode.Space)) TogglePause();
-            if (CountingDown) return;
+            if (Input.GetKeyDown(KeyCode.Space)) { TogglePause(); return; }
+            if (!CanUseGameplayControls) return;
             if (Input.GetKeyDown(KeyCode.P)) TogglePlanning();
-            if (Input.GetKeyDown(KeyCode.F)) View.FocusTrain();
+            if (Input.GetKeyDown(KeyCode.F)) FocusTrain();
             if (Input.GetKeyDown(KeyCode.A)) SelectAll();
             if (Input.GetKeyDown(KeyCode.Escape)) { if (Planning) TogglePlanning(); else ClearSelection(); }
             if (Planning && Input.GetKeyDown(KeyCode.Backspace)) CancelPlan(false);
@@ -410,7 +479,7 @@ namespace RailwayAnimals
         {
             departureAudio?.Stop();
             gameAudio?.Stop();
-            if (Game != null) Game.Pause();
+            if (Game != null) PauseSimulation();
             if (CountingDown) CountdownElapsed = 0;
             ResetPointerInput();
             if (View != null) View.HidePlanCursor();
@@ -467,7 +536,14 @@ namespace RailwayAnimals
 
         void HandlePointer()
         {
-            if (Game.Finished || CountingDown) return;
+            if (!CanUseGameplayControls)
+            {
+                // Discard gestures while paused; resuming must not replay their
+                // accumulated drag, pinch, or pending click as a new command.
+                ResetPointerInput();
+                View.HidePlanCursor();
+                return;
+            }
             if (HandleCameraGesture()) return;
             if (Input.touchCount == 1)
             {
@@ -507,12 +583,13 @@ namespace RailwayAnimals
 
         void TapWorld(Vector2 point)
         {
+            if (!CanUseGameplayControls) return;
             Vector2Int cell = WorldMap.Cell(point);
             if (Planning)
             {
                 // Keep the mode and existing blueprints, but never append rails
                 // from a tap in the overview, including an already active plan.
-                if (RailPlanningBlocked) { View.HidePlanCursor(); Hud.ShowToast(ZoomToPlanMessage); gameAudio.Play(GameSound.Reject); return; }
+                if (RailPlanningBlocked) { View.HidePlanCursor(); Hud.ShowToast(RailPlanningBlockReason); gameAudio.Play(GameSound.Reject); return; }
                 bool accepted = Game.Append(cell, out string reason);
                 gameAudio.Play(accepted ? GameSound.Plan : GameSound.Reject);
                 Hud.ShowToast(reason); return;

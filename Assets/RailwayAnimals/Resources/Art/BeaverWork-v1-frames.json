@@ -1,0 +1,127 @@
+{
+  "width": 2000,
+  "height": 1200,
+  "pixelsPerUnit": 262,
+  "frames": [
+    {
+      "x": 0,
+      "y": 0,
+      "width": 400,
+      "height": 400,
+      "anchorX": 188,
+      "anchorY": 336
+    },
+    {
+      "x": 400,
+      "y": 0,
+      "width": 400,
+      "height": 400,
+      "anchorX": 588.5,
+      "anchorY": 336
+    },
+    {
+      "x": 800,
+      "y": 0,
+      "width": 400,
+      "height": 400,
+      "anchorX": 988.5,
+      "anchorY": 336
+    },
+    {
+      "x": 1200,
+      "y": 0,
+      "width": 400,
+      "height": 400,
+      "anchorX": 1388.5,
+      "anchorY": 336
+    },
+    {
+      "x": 1600,
+      "y": 0,
+      "width": 400,
+      "height": 400,
+      "anchorX": 1788.5,
+      "anchorY": 336
+    },
+    {
+      "x": 0,
+      "y": 400,
+      "width": 400,
+      "height": 400,
+      "anchorX": 188,
+      "anchorY": 736
+    },
+    {
+      "x": 400,
+      "y": 400,
+      "width": 400,
+      "height": 400,
+      "anchorX": 588,
+      "anchorY": 736
+    },
+    {
+      "x": 800,
+      "y": 400,
+      "width": 400,
+      "height": 400,
+      "anchorX": 988.5,
+      "anchorY": 736
+    },
+    {
+      "x": 1200,
+      "y": 400,
+      "width": 400,
+      "height": 400,
+      "anchorX": 1388.5,
+      "anchorY": 736
+    },
+    {
+      "x": 1600,
+      "y": 400,
+      "width": 400,
+      "height": 400,
+      "anchorX": 1788,
+      "anchorY": 736
+    },
+    {
+      "x": 0,
+      "y": 800,
+      "width": 400,
+      "height": 400,
+      "anchorX": 188.5,
+      "anchorY": 1136
+    },
+    {
+      "x": 400,
+      "y": 800,
+      "width": 400,
+      "height": 400,
+      "anchorX": 588,
+      "anchorY": 1136
+    },
+    {
+      "x": 800,
+      "y": 800,
+      "width": 400,
+      "height": 400,
+      "anchorX": 988.5,
+      "anchorY": 1136
+    },
+    {
+      "x": 1200,
+      "y": 800,
+      "width": 400,
+      "height": 400,
+      "anchorX": 1388.5,
+      "anchorY": 1136
+    },
+    {
+      "x": 1600,
+      "y": 800,
+      "width": 400,
+      "height": 400,
+      "anchorX": 1788.5,
+      "anchorY": 1136
+    }
+  ]
+}

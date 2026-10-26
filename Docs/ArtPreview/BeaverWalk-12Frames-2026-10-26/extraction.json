@@ -1,0 +1,230 @@
+[
+  {
+    "frame": 1,
+    "file": "raw-frames/frame-01.png",
+    "source": "Docs/ArtDrafts/BeaverWalk-12Frames-2026-10-26/BeaverWalk-sheet-candidate.png",
+    "sourceRect": {
+      "x": 5,
+      "y": 56,
+      "width": 320,
+      "height": 313
+    },
+    "silhouette": {
+      "id": 1,
+      "x0": 8,
+      "y0": 59,
+      "x1": 321,
+      "y1": 365,
+      "pixels": 59653
+    }
+  },
+  {
+    "frame": 2,
+    "file": "raw-frames/frame-02.png",
+    "source": "Docs/ArtDrafts/BeaverWalk-12Frames-2026-10-26/BeaverWalk-sheet-candidate.png",
+    "sourceRect": {
+      "x": 344,
+      "y": 56,
+      "width": 324,
+      "height": 312
+    },
+    "silhouette": {
+      "id": 2,
+      "x0": 347,
+      "y0": 59,
+      "x1": 664,
+      "y1": 364,
+      "pixels": 60029
+    }
+  },
+  {
+    "frame": 3,
+    "file": "raw-frames/frame-03.png",
+    "source": "Docs/ArtDrafts/BeaverWalk-12Frames-2026-10-26/BeaverWalk-sheet-candidate.png",
+    "sourceRect": {
+      "x": 685,
+      "y": 56,
+      "width": 326,
+      "height": 312
+    },
+    "silhouette": {
+      "id": 3,
+      "x0": 688,
+      "y0": 59,
+      "x1": 1007,
+      "y1": 364,
+      "pixels": 59151
+    }
+  },
+  {
+    "frame": 4,
+    "file": "raw-frames/frame-04.png",
+    "source": "Docs/ArtDrafts/BeaverWalk-12Frames-2026-10-26/BeaverWalk-sheet-candidate.png",
+    "sourceRect": {
+      "x": 1018,
+      "y": 56,
+      "width": 319,
+      "height": 318
+    },
+    "silhouette": {
+      "id": 4,
+      "x0": 1021,
+      "y0": 59,
+      "x1": 1333,
+      "y1": 370,
+      "pixels": 59996
+    }
+  },
+  {
+    "frame": 5,
+    "file": "raw-frames/frame-05.png",
+    "source": "Docs/ArtDrafts/BeaverWalk-12Frames-2026-10-26/BeaverWalk-sheet-candidate.png",
+    "sourceRect": {
+      "x": 4,
+      "y": 423,
+      "width": 322,
+      "height": 308
+    },
+    "silhouette": {
+      "id": 7,
+      "x0": 7,
+      "y0": 426,
+      "x1": 322,
+      "y1": 727,
+      "pixels": 59622
+    }
+  },
+  {
+    "frame": 6,
+    "file": "raw-frames/frame-06.png",
+    "source": "Docs/ArtDrafts/BeaverWalk-12Frames-2026-10-26/BeaverWalk-sheet-candidate.png",
+    "sourceRect": {
+      "x": 343,
+      "y": 423,
+      "width": 323,
+      "height": 309
+    },
+    "silhouette": {
+      "id": 8,
+      "x0": 346,
+      "y0": 426,
+      "x1": 662,
+      "y1": 728,
+      "pixels": 60454
+    }
+  },
+  {
+    "frame": 7,
+    "file": "raw-frames/frame-07.png",
+    "source": "Docs/ArtDrafts/BeaverWalk-12Frames-2026-10-26/BeaverWalk-sheet-candidate.png",
+    "sourceRect": {
+      "x": 677,
+      "y": 423,
+      "width": 320,
+      "height": 307
+    },
+    "silhouette": {
+      "id": 9,
+      "x0": 680,
+      "y0": 426,
+      "x1": 993,
+      "y1": 726,
+      "pixels": 60104
+    }
+  },
+  {
+    "frame": 8,
+    "file": "raw-frames/frame-08.png",
+    "source": "Docs/ArtDrafts/BeaverWalk-12Frames-2026-10-26/BeaverWalk-sheet-candidate.png",
+    "sourceRect": {
+      "x": 1013,
+      "y": 423,
+      "width": 324,
+      "height": 310
+    },
+    "silhouette": {
+      "id": 10,
+      "x0": 1016,
+      "y0": 426,
+      "x1": 1333,
+      "y1": 729,
+      "pixels": 61203
+    }
+  },
+  {
+    "frame": 9,
+    "file": "raw-frames/frame-09.png",
+    "source": "Docs/ArtDrafts/BeaverWalk-12Frames-2026-10-26/BeaverWalk-sheet-candidate.png",
+    "sourceRect": {
+      "x": 6,
+      "y": 789,
+      "width": 324,
+      "height": 299
+    },
+    "silhouette": {
+      "id": 15,
+      "x0": 9,
+      "y0": 792,
+      "x1": 326,
+      "y1": 1084,
+      "pixels": 58910
+    }
+  },
+  {
+    "frame": 10,
+    "file": "raw-frames/frame-10.png",
+    "source": "Docs/ArtDrafts/BeaverWalk-12Frames-2026-10-26/BeaverWalk-frames10-12-corrected.png",
+    "sourceRect": {
+      "x": 8,
+      "y": 21,
+      "width": 671,
+      "height": 651
+    },
+    "silhouette": {
+      "id": 1,
+      "x0": 11,
+      "y0": 24,
+      "x1": 675,
+      "y1": 668,
+      "pixels": 266485
+    }
+  },
+  {
+    "frame": 11,
+    "file": "raw-frames/frame-11.png",
+    "source": "Docs/ArtDrafts/BeaverWalk-12Frames-2026-10-26/BeaverWalk-frames10-12-corrected.png",
+    "sourceRect": {
+      "x": 730,
+      "y": 21,
+      "width": 673,
+      "height": 650
+    },
+    "silhouette": {
+      "id": 2,
+      "x0": 733,
+      "y0": 24,
+      "x1": 1399,
+      "y1": 667,
+      "pixels": 268373
+    }
+  },
+  {
+    "frame": 12,
+    "file": "raw-frames/frame-12.png",
+    "source": "Docs/ArtDrafts/BeaverWalk-12Frames-2026-10-26/BeaverWalk-frames10-12-corrected.png",
+    "sourceRect": {
+      "x": 1454,
+      "y": 21,
+      "width": 678,
+      "height": 671
+    },
+    "silhouette": {
+      "id": 3,
+      "x0": 1457,
+      "y0": 24,
+      "x1": 2128,
+      "y1": 688,
+      "pixels": 273944
+    }
+  }
+]

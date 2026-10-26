@@ -1,0 +1,220 @@
+{
+  "date": "2026-10-26",
+  "status": "Original-proportion correction for review",
+  "source": "Assets/RailwayAnimals/Resources/Art/BeaverActions-v1.png",
+  "keyframePolicy": "Frames 1, 4, 7 and 10 use the actual game sprites. Eight intervening frames use ImageGen edits of the original-art template.",
+  "preparation": "Whole-sprite alpha cropping, uniform scaling, horizontal registration and atlas/GIF packaging; no character warping or body-part compositing.",
+  "sheet": "Docs/ArtDrafts/BeaverWalk-OriginalMatch-2026-10-26/BeaverWalk-12Frames-v2.png",
+  "width": 1600,
+  "height": 990,
+  "columns": 4,
+  "rows": 3,
+  "preview": {
+    "file": "BeaverWalk-OriginalComparison.gif",
+    "frames": 12,
+    "width": 840,
+    "height": 430,
+    "delay": [
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100
+    ],
+    "loop": 0
+  },
+  "scope": "Preview only. No runtime asset replacement, game code changes, Unity, Play mode, tests or builds.",
+  "frames": [
+    {
+      "frame": 1,
+      "type": "original-game-key",
+      "originalFrame": 1,
+      "note": "Same prepared original key sprite, no AI redraw."
+    },
+    {
+      "frame": 2,
+      "type": "imagegen-inbetween",
+      "sourceCell": {
+        "x": 399,
+        "y": 0,
+        "width": 398,
+        "height": 329
+      },
+      "crop": {
+        "left": 45,
+        "top": 39,
+        "width": 297,
+        "height": 256
+      },
+      "left": 45,
+      "top": 40,
+      "width": 290,
+      "height": 250
+    },
+    {
+      "frame": 3,
+      "type": "imagegen-inbetween",
+      "sourceCell": {
+        "x": 797,
+        "y": 0,
+        "width": 399,
+        "height": 329
+      },
+      "crop": {
+        "left": 46,
+        "top": 32,
+        "width": 294,
+        "height": 261
+      },
+      "left": 48,
+      "top": 37,
+      "width": 285,
+      "height": 253
+    },
+    {
+      "frame": 4,
+      "type": "original-game-key",
+      "originalFrame": 2,
+      "note": "Same prepared original key sprite, no AI redraw."
+    },
+    {
+      "frame": 5,
+      "type": "imagegen-inbetween",
+      "sourceCell": {
+        "x": 0,
+        "y": 329,
+        "width": 399,
+        "height": 329
+      },
+      "crop": {
+        "left": 46,
+        "top": 34,
+        "width": 293,
+        "height": 260
+      },
+      "left": 46,
+      "top": 37,
+      "width": 285,
+      "height": 253
+    },
+    {
+      "frame": 6,
+      "type": "imagegen-inbetween",
+      "sourceCell": {
+        "x": 399,
+        "y": 329,
+        "width": 398,
+        "height": 329
+      },
+      "crop": {
+        "left": 44,
+        "top": 34,
+        "width": 300,
+        "height": 261
+      },
+      "left": 44,
+      "top": 39,
+      "width": 289,
+      "height": 251
+    },
+    {
+      "frame": 7,
+      "type": "original-game-key",
+      "originalFrame": 3,
+      "note": "Same prepared original key sprite, no AI redraw."
+    },
+    {
+      "frame": 8,
+      "type": "imagegen-inbetween",
+      "sourceCell": {
+        "x": 1196,
+        "y": 329,
+        "width": 398,
+        "height": 329
+      },
+      "crop": {
+        "left": 42,
+        "top": 36,
+        "width": 295,
+        "height": 258
+      },
+      "left": 39,
+      "top": 38,
+      "width": 288,
+      "height": 252
+    },
+    {
+      "frame": 9,
+      "type": "imagegen-inbetween",
+      "sourceCell": {
+        "x": 0,
+        "y": 658,
+        "width": 399,
+        "height": 329
+      },
+      "crop": {
+        "left": 40,
+        "top": 30,
+        "width": 291,
+        "height": 265
+      },
+      "left": 42,
+      "top": 36,
+      "width": 279,
+      "height": 254
+    },
+    {
+      "frame": 10,
+      "type": "original-game-key",
+      "originalFrame": 4,
+      "note": "Same prepared original key sprite, no AI redraw."
+    },
+    {
+      "frame": 11,
+      "type": "imagegen-inbetween",
+      "sourceCell": {
+        "x": 797,
+        "y": 658,
+        "width": 399,
+        "height": 329
+      },
+      "crop": {
+        "left": 43,
+        "top": 32,
+        "width": 291,
+        "height": 260
+      },
+      "left": 39,
+      "top": 36,
+      "width": 284,
+      "height": 254
+    },
+    {
+      "frame": 12,
+      "type": "imagegen-inbetween",
+      "sourceCell": {
+        "x": 1196,
+        "y": 658,
+        "width": 398,
+        "height": 329
+      },
+      "crop": {
+        "left": 47,
+        "top": 32,
+        "width": 295,
+        "height": 264
+      },
+      "left": 51,
+      "top": 39,
+      "width": 280,
+      "height": 251
+    }
+  ]
+}

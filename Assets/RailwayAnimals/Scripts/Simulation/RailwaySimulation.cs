@@ -16,6 +16,10 @@ namespace RailwayAnimals
         public int DeliveredWood { get; private set; }
         public int DeliveredOre { get; private set; }
         public int CraftedRailCount { get; private set; }
+        public int BonusRailCount { get; private set; }
+        public float RecyclingProgress => recyclingPoints / (float)TrainUpgradeRules.RecyclingThreshold;
+        public int CraftingRailOutput => Crafting ? 1 +
+            (recyclingPoints + Mathf.Clamp(Config.railBonusPerCraft, 0, TrainUpgradeRules.RecyclingThreshold)) / TrainUpgradeRules.RecyclingThreshold : 0;
         public int CraftingWood { get; private set; }
         public int CraftingOre { get; private set; }
         public bool Crafting { get; private set; }
@@ -27,6 +31,9 @@ namespace RailwayAnimals
         public int NewRailsBuilt => CompletedCount - initialComplete;
         public int PendingCount => Rails.Count - CompletedCount;
         public bool Finished => Phase == GamePhase.Won || Phase == GamePhase.Lost;
+        // Ready permits tutorial preparation; pause accepts no gameplay commands.
+        public bool CanAcceptPlayerCommands => Phase == GamePhase.Ready || Phase == GamePhase.Running;
+        public bool CanEditRailPlan => CanAcceptPlayerCommands;
         public bool RouteComplete => CompletedCount >= 3 && CompletedCount == Rails.Count &&
             Rails[CompletedCount - 1].cell == Config.destination &&
             Rails[CompletedCount - 2].cell == Config.destination + Vector2Int.left &&
@@ -54,6 +61,7 @@ namespace RailwayAnimals
         readonly int initialComplete;
         readonly HashSet<int> trainContacts = new HashSet<int>();
         int nextRailId;
+        int recyclingPoints;
 
         public RailwaySimulation(GameConfig config)
         {
@@ -202,7 +210,7 @@ namespace RailwayAnimals
 
         public bool ToggleTrainSpeed()
         {
-            if (!RouteComplete || (Phase != GamePhase.Running && Phase != GamePhase.Paused)) return false;
+            if (!RouteComplete || Phase != GamePhase.Running) return false;
             FastTrainEnabled = !FastTrainEnabled;
             return true;
         }
@@ -318,8 +326,15 @@ namespace RailwayAnimals
             }
             CraftProgress += dt / Mathf.Max(0.05f, Config.craftSeconds);
             if (CraftProgress < 1) return;
-            RailStock++;
-            CraftedRailCount++;
+            // One paid recipe adds recycling progress once. Bonus rails never
+            // feed this accumulator. Stock target pauses production; it is not
+            // a capacity limit, so a completed bonus must not be discarded.
+            recyclingPoints += Mathf.Clamp(Config.railBonusPerCraft, 0, TrainUpgradeRules.RecyclingThreshold);
+            int bonus = recyclingPoints / TrainUpgradeRules.RecyclingThreshold;
+            recyclingPoints %= TrainUpgradeRules.RecyclingThreshold;
+            RailStock += 1 + bonus;
+            CraftedRailCount += 1 + bonus;
+            BonusRailCount += bonus;
             CraftingWood = CraftingOre = 0;
             CraftProgress = 0;
             Crafting = false;
@@ -333,7 +348,11 @@ namespace RailwayAnimals
 
         public bool CanAppend(Vector2Int p, out string reason)
         {
-            if (Finished) { reason = "게임이 종료되었습니다"; return false; }
+            if (!CanEditRailPlan)
+            {
+                reason = Phase == GamePhase.Paused ? "일시정지 중에는 레일 계획을 바꿀 수 없습니다. 재개 후 계획해 주세요." : "게임이 종료되었습니다";
+                return false;
+            }
             if (!Map.Inside(p)) { reason = "지도 밖입니다"; return false; }
             if (Config.IsStationPlatform(p)) { reason = "승강장은 동물들이 나란히 모이는 자리입니다"; return false; }
             if (Rails[Rails.Count - 1].cell == Config.destination) { reason = "목적지까지 계획했습니다"; return false; }
@@ -359,7 +378,7 @@ namespace RailwayAnimals
 
         public void CancelPlan(bool all)
         {
-            if (Finished || PendingCount == 0) return;
+            if (!CanEditRailPlan || PendingCount == 0) return;
             int from = all ? CompletedCount : Rails.Count - 1;
             for (int i = Rails.Count - 1; i >= from; i--)
             {
@@ -406,7 +425,11 @@ namespace RailwayAnimals
         public bool GiveOrder(AnimalAgent animal, OrderKind kind, Vector2Int target, int region, Item resource, out string reason)
         {
             reason = "명령 접수";
-            if (Finished) { reason = "게임이 종료되었습니다"; return false; }
+            if (!CanAcceptPlayerCommands)
+            {
+                reason = Phase == GamePhase.Paused ? "일시정지 중에는 동물에게 지시할 수 없습니다. 재개 후 지시해 주세요." : "게임이 종료되었습니다";
+                return false;
+            }
             if (StationAssemblyStarted) { reason = "선로 완성 · 동물들이 정거장에 모이고 있습니다"; return false; }
             if (kind == OrderKind.Move && (!Map.Walkable(target) || GridPathfinder.Find(Map, WorldMap.Cell(animal.Position), target) == null))
             { reason = "이동할 수 없는 위치입니다"; return false; }

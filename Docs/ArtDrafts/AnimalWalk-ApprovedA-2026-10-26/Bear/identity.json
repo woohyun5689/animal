@@ -1,0 +1,20 @@
+{
+  "key": "Bear",
+  "name": "곰",
+  "base": "exec-3028febd-b4c4-445c-b0b9-385826a10449.png",
+  "anchorX": 210,
+  "anchorFraction": 0.486,
+  "choice": "A: user-approved five-frame work art",
+  "source": "Assets/RailwayAnimals/Resources/Art/BearWork-v1.png",
+  "policy": "The previous walking artwork B is not an appearance reference. The tool-free base is an ImageGen edit of A.",
+  "baseCell": {
+    "width": 400,
+    "height": 330,
+    "ground": 290,
+    "left": 105,
+    "top": 30,
+    "spriteWidth": 217,
+    "spriteHeight": 260
+  },
+  "template": "Twelve repeated A base images, an editing canvas only, not a completed walk."
+}

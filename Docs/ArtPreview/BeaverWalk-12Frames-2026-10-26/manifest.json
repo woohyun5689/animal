@@ -1,0 +1,220 @@
+{
+  "date": "2026-10-26",
+  "animal": "Beaver",
+  "status": "Rejected for altered character proportions; superseded by BeaverWalk-OriginalMatch-2026-10-26",
+  "sourceMethod": "Built-in ImageGen. Twelve-frame sheet with separately regenerated final three poses.",
+  "preparation": "Connected-alpha extraction, uniform scaling, nose-anchor registration and GIF encoding. No character redrawing, warping or synthesized intermediate frames.",
+  "spriteSheet": "Docs/ArtDrafts/BeaverWalk-12Frames-2026-10-26/BeaverWalk-12Frames-v1.png",
+  "cellSize": 400,
+  "columns": 4,
+  "rows": 3,
+  "normal": {
+    "file": "BeaverWalk-12Frames.gif",
+    "frames": 12,
+    "width": 600,
+    "height": 520,
+    "delaysMs": [
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100
+    ],
+    "loop": 0
+  },
+  "slow": {
+    "file": "BeaverWalk-12Frames-slow.gif",
+    "delaysMs": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+    ]
+  },
+  "scope": "Artwork preview only; no game integration, Unity, Play mode, tests or builds.",
+  "alignment": [
+    {
+      "frame": 1,
+      "source": "Docs/ArtPreview/BeaverWalk-12Frames-2026-10-26/raw-frames/frame-01.png",
+      "sourceNose": {
+        "x": 248.63472484641048,
+        "y": 78.55268380212223
+      },
+      "scale": 1,
+      "left": 36,
+      "top": 41,
+      "width": 320,
+      "height": 313,
+      "verticalBobPixels": 0
+    },
+    {
+      "frame": 2,
+      "source": "Docs/ArtPreview/BeaverWalk-12Frames-2026-10-26/raw-frames/frame-02.png",
+      "sourceNose": {
+        "x": 252.15307309977,
+        "y": 78.80791611104378
+      },
+      "scale": 1,
+      "left": 33,
+      "top": 45,
+      "width": 324,
+      "height": 312,
+      "verticalBobPixels": 3.4
+    },
+    {
+      "frame": 3,
+      "source": "Docs/ArtPreview/BeaverWalk-12Frames-2026-10-26/raw-frames/frame-03.png",
+      "sourceNose": {
+        "x": 255.5573327325974,
+        "y": 77.98494208036423
+      },
+      "scale": 1,
+      "left": 29,
+      "top": 44,
+      "width": 326,
+      "height": 312,
+      "verticalBobPixels": 1.7
+    },
+    {
+      "frame": 4,
+      "source": "Docs/ArtPreview/BeaverWalk-12Frames-2026-10-26/raw-frames/frame-04.png",
+      "sourceNose": {
+        "x": 249.77691707890727,
+        "y": 79.23196686735436
+      },
+      "scale": 1,
+      "left": 35,
+      "top": 39,
+      "width": 319,
+      "height": 318,
+      "verticalBobPixels": -1.85
+    },
+    {
+      "frame": 5,
+      "source": "Docs/ArtPreview/BeaverWalk-12Frames-2026-10-26/raw-frames/frame-05.png",
+      "sourceNose": {
+        "x": 251.43647206993643,
+        "y": 78.88720551192776
+      },
+      "scale": 1,
+      "left": 34,
+      "top": 37,
+      "width": 322,
+      "height": 308,
+      "verticalBobPixels": -3.9
+    },
+    {
+      "frame": 6,
+      "source": "Docs/ArtPreview/BeaverWalk-12Frames-2026-10-26/raw-frames/frame-06.png",
+      "sourceNose": {
+        "x": 253.49507336335992,
+        "y": 78.79275323921622
+      },
+      "scale": 1,
+      "left": 32,
+      "top": 39,
+      "width": 323,
+      "height": 309,
+      "verticalBobPixels": -2.52
+    },
+    {
+      "frame": 7,
+      "source": "Docs/ArtPreview/BeaverWalk-12Frames-2026-10-26/raw-frames/frame-07.png",
+      "sourceNose": {
+        "x": 249.05533873128672,
+        "y": 77.94618745267093
+      },
+      "scale": 1,
+      "left": 36,
+      "top": 42,
+      "width": 320,
+      "height": 307,
+      "verticalBobPixels": 0
+    },
+    {
+      "frame": 8,
+      "source": "Docs/ArtPreview/BeaverWalk-12Frames-2026-10-26/raw-frames/frame-08.png",
+      "sourceNose": {
+        "x": 253.01879338492805,
+        "y": 78.48862800812552
+      },
+      "scale": 1,
+      "left": 32,
+      "top": 45,
+      "width": 324,
+      "height": 310,
+      "verticalBobPixels": 3.4
+    },
+    {
+      "frame": 9,
+      "source": "Docs/ArtPreview/BeaverWalk-12Frames-2026-10-26/raw-frames/frame-09.png",
+      "sourceNose": {
+        "x": 253.07924946759556,
+        "y": 76.8474740728605
+      },
+      "scale": 1,
+      "left": 32,
+      "top": 45,
+      "width": 324,
+      "height": 299,
+      "verticalBobPixels": 1.7
+    },
+    {
+      "frame": 10,
+      "source": "Docs/ArtPreview/BeaverWalk-12Frames-2026-10-26/raw-frames/frame-10.png",
+      "sourceNose": {
+        "x": 521.964423116916,
+        "y": 165.3762997546065
+      },
+      "scale": 0.48,
+      "left": 35,
+      "top": 39,
+      "width": 322,
+      "height": 312,
+      "verticalBobPixels": -1.85
+    },
+    {
+      "frame": 11,
+      "source": "Docs/ArtPreview/BeaverWalk-12Frames-2026-10-26/raw-frames/frame-11.png",
+      "sourceNose": {
+        "x": 523.4286879365696,
+        "y": 165.4191227738981
+      },
+      "scale": 0.48,
+      "left": 34,
+      "top": 37,
+      "width": 323,
+      "height": 312,
+      "verticalBobPixels": -3.9
+    },
+    {
+      "frame": 12,
+      "source": "Docs/ArtPreview/BeaverWalk-12Frames-2026-10-26/raw-frames/frame-12.png",
+      "sourceNose": {
+        "x": 529.0810668133346,
+        "y": 168.8665010103887
+      },
+      "scale": 0.48,
+      "left": 31,
+      "top": 36,
+      "width": 325,
+      "height": 322,
+      "verticalBobPixels": -2.52
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+[
+  {
+    "key": "Bear",
+    "name": "곰",
+    "base": "exec-3028febd-b4c4-445c-b0b9-385826a10449.png",
+    "anchorX": 210,
+    "anchorFraction": 0.486
+  },
+  {
+    "key": "Raccoon",
+    "name": "너구리",
+    "base": "exec-a0989484-02f8-4a18-950d-c8fd4bc5aba2.png",
+    "anchorX": 235,
+    "anchorFraction": 0.6
+  }
+]

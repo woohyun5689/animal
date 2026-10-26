@@ -53,7 +53,7 @@ namespace RailwayAnimals
         {
             var step = Step(game);
             string heading = $"튜토리얼 {(int)step + 1}/9 · 정차 시간 제한 없음\n";
-            if (game.Phase == GamePhase.Paused) heading += "일시정지 중 · 작업을 진행하려면 ‘재개’\n";
+            if (game.Phase == GamePhase.Paused) return heading + "일시정지 중입니다.\n오른쪽 위 아이콘 → ‘계속하기’를 누르세요.";
             switch (step)
             {
                 case TutorialStep.Wood:
@@ -65,11 +65,11 @@ namespace RailwayAnimals
                 case TutorialStep.Builder:
                     return heading + (planning ? "‘계획 완료’를 누른 다음\n" : "") + "너구리 카드 → 청록색 청사진을 눌러 시공을 맡겨요.";
                 case TutorialStep.Depart:
-                    return heading + "준비 끝! 오른쪽 위 ‘출발’을 누르세요.\n채집·제작·시공이 함께 시작됩니다.";
+                    return heading + "준비 끝! 오른쪽 위 아이콘 → 메뉴의 ‘출발’.\n채집·제작·시공이 함께 시작됩니다.";
                 case TutorialStep.Supply:
                     return heading + "가방이 차면 기차에 자동 반납해요.\n목재와 광석이 모두 반납될 때까지 기다려요.";
                 case TutorialStep.Craft:
-                    return heading + $"목재 {game.Config.woodPerRail} + 광석 {game.Config.orePerRail} → 레일 1개!\n‘메뉴’에서 제작 상태를 볼 수 있어요.";
+                    return heading + $"목재 {game.Config.woodPerRail} + 광석 {game.Config.orePerRail} → 레일 1개!\n재료가 모이면 기차에서 자동으로 제작해요.";
                 case TutorialStep.Build:
                     return heading + $"레일 시공 {game.NewRailsBuilt}/{game.Map.SuggestedNewRails}칸 · 수령과 시공은 자동이에요.\n재료가 부족하면 새 자원에 채집을 맡겨요.";
                 default:

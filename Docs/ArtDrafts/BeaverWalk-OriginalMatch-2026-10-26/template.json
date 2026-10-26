@@ -1,0 +1,29 @@
+{
+  "source": "Assets/RailwayAnimals/Resources/Art/BeaverActions-v1.png",
+  "cellWidth": 400,
+  "cellHeight": 330,
+  "columns": 4,
+  "rows": 3,
+  "scale": 1.1,
+  "originalKeyAtFrames": {
+    "1": 0,
+    "4": 1,
+    "7": 2,
+    "10": 3
+  },
+  "templateMap": [
+    0,
+    0,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    3,
+    3,
+    3,
+    0
+  ],
+  "note": "The existing four game poses are copied into twelve cells to constrain identity. This file is an editing template, not twelve newly authored poses."
+}

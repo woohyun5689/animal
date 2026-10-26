@@ -1,0 +1,8 @@
+{
+  "date": "2026-10-26",
+  "tool": "built-in ImageGen",
+  "prompt": "Use case: stylized-concept, game UI production asset.\nCreate ONE compact square PAUSE-MENU icon button for the same cozy forest railway game as the reference image.\nThe reference image is a palette and material reference only: dark midnight pine-teal enamel, a thin worn warm brass rim, softly rounded square corners, restrained small brass corner fittings, subtle painterly grain and gentle upper-left light.\nMake ONE isolated front-facing square button. In its center put a very clear pause symbol made of exactly TWO equally sized vertical ivory-cream bars with gently rounded ends. The symbol must remain legible at a final button size of 88 by 88 pixels. Keep it flat and calm, a little hand-painted highlight, no intricate ornament.\nComposition: centered button fills about 88 percent of the square canvas, equal transparent margins on all sides, strictly orthographic, no perspective, no cast shadow outside the button. True transparent RGBA outside the button.\nThe button opens the in-game pause menu; show only the universal two-bar pause icon. No words, no letters, no numbers, no menu lines, no triangle, no X, no gears, no additional buttons, no sheet, no mockup, no background scenery.",
+  "reference": "Assets/RailwayAnimals/Resources/Art/ForestWorkshop-UI-v3.png",
+  "source": "exec-58b49c3e-3845-4fea-9d75-e3e061a01520.png",
+  "usage": "Single gameplay pause-menu button; pauses and opens gameplay menu."
+}

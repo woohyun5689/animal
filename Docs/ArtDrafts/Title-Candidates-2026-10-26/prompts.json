@@ -1,0 +1,343 @@
+{
+  "created_local_date": "2026-10-26",
+  "game_title": "기찻길 동물들",
+  "generation_mode": "built-in image_gen",
+  "purpose": "타이틀 화면 5종 및 제목 로고 5종 후보; 사용자 선택 T3 + L1을 시작 화면 코드와 Resources에 연결함",
+  "verification": "생성 이미지를 눈으로 확인하고 이미지 치수와 로고 PNG의 알파 채널을 확인함. 게임 테스트, Play 모드, 컴파일, 빌드는 실행하지 않음.",
+  "reference_images": [
+    "C:/Users/admin/Documents/ChatGPT/기찻길 동물들/Assets/RailwayAnimals/Resources/Art/Workshop-Home-v4.png",
+    "C:/Users/admin/Documents/ChatGPT/기찻길 동물들/Assets/RailwayAnimals/Resources/Art/WoodlandSprites-v1.png"
+  ],
+  "candidates": [
+    {
+      "id": "T1",
+      "name": "밤숲 정거장",
+      "filename": "Title-01-Lantern-Station-Tap.png",
+      "detail": "Concept: LANTERN FOREST STATION. An intimate woodland railway platform at blue hour, warm hanging lanterns, wooden station roof at edges, deep navy and forest teal trees, amber windows. The three friends gather smiling beside the teal engine facing three-quarter toward viewer; beaver holds a hammer, bear carries one short timber, raccoon holds a small rolled rail plan. Locomotive and faces form one centered close grouping. Railway leads into the scene from foreground without covering the start button. Painterly richness matches the reference. Game title: thick warm cream sculpted lettering with restrained gold edge and dark teal shadow, integrated with a simple rustic wooden rail-shaped sign. Start button: honey wood with cream lettering. Balanced calm welcoming atmosphere.",
+      "kind": "title_screen",
+      "prompt": "Use case: ui-mockup.\nAsset type: ONE polished full-screen main title screen concept for the Korean mobile portrait 2D solo railway-building game \"기찻길 동물들\". Deliver a single standalone portrait image, target aspect ratio 9:16, edge-to-edge artwork, no phone frame, no contact sheet.\nInput images: Image 1 is the existing game's workshop atmosphere, locomotive and costume reference; Image 2 is the character identity reference, NOT an edit target. Invent a fresh composition.\nCast: exactly three recognizable friendly animal friends, a brown beaver with broad crosshatched flat tail and teal scarf, a golden brown bear with orange neckerchief, and a gray raccoon with black eye mask, striped tail and mustard yellow neckerchief. Round expressive faces, clean anatomy. They may wear the reference blue work overalls. One compact teal steam locomotive with brass rims and warm round headlight. Premium soft painterly mobile-game illustration, clear silhouettes and intentional visual hierarchy.\nLayout: mobile safe-area aware, essential content inside central 84% width and between 8% and 90% height. A large, exceptionally readable Korean game title in upper 15-31%; central illustrated animal and train scene in 35-70%; a single large rounded main start button near 80-86% height. Quiet bottom margin. Title stays clear of faces and scenery detail. The image should immediately feel like an inviting actual title screen.\nText (verbatim): title in two centered lines \"기찻길\" then \"동물들\". These are exactly the Korean syllables 기 / 찻 / 길 / 동 / 물 / 들. Button text exactly \"시작하기\". Only these words; no English, subtitles, numerical labels, tiny fake text, HUD, currency, or extra menus. No watermark. Crisp readable Hangul, do not warp letterforms.\nConcept: LANTERN FOREST STATION. An intimate woodland railway platform at blue hour, warm hanging lanterns, wooden station roof at edges, deep navy and forest teal trees, amber windows. The three friends gather smiling beside the teal engine facing three-quarter toward viewer; beaver holds a hammer, bear carries one short timber, raccoon holds a small rolled rail plan. Locomotive and faces form one centered close grouping. Railway leads into the scene from foreground without covering the start button. Painterly richness matches the reference. Game title: thick warm cream sculpted lettering with restrained gold edge and dark teal shadow, integrated with a simple rustic wooden rail-shaped sign. Start button: honey wood with cream lettering. Balanced calm welcoming atmosphere.",
+      "transparent_background": false,
+      "generated_source": "C:\\Users\\admin\\.codex\\generated_images\\01a1774a-5f5e-7413-948e-b53e5af1519b\\exec-8b446215-8836-49d6-92c1-3f1a073b4003.png",
+      "saved_path": "C:/Users/admin/Documents/ChatGPT/기찻길 동물들/Docs/ArtDrafts/Title-Candidates-2026-10-26/Title-01-Lantern-Station-Tap.png",
+      "reference_images": [
+        "C:/Users/admin/Documents/ChatGPT/기찻길 동물들/Assets/RailwayAnimals/Resources/Art/Workshop-Home-v4.png",
+        "C:/Users/admin/Documents/ChatGPT/기찻길 동물들/Assets/RailwayAnimals/Resources/Art/WoodlandSprites-v1.png"
+      ],
+      "revisions": [
+        {
+          "reason": "사용자 요청: 큰 시작 버튼을 없애고 화면 전체 터치형으로 수정",
+          "use_case": "precise-object-edit",
+          "prompt": "Use case: precise-object-edit.\nInput image 1 is the EDIT TARGET: an existing Korean mobile portrait title screen for \"기찻길 동물들\".\nUser-requested change: this game begins when the player touches ANYWHERE on the screen. It must no longer look like a button-driven title screen.\nChange only the lower start-control area. Completely REMOVE the large bottom rounded rectangular button, its wooden/teal/metal panel, border, button shadow, any button-associated ornaments, and the text \"시작하기\". Seamlessly reconstruct the railway, ground, plants and scenery that would naturally continue behind that former button. Preserve the rich intentional composition and matching material/lighting. Do not replace it with another button, plaque, banner, pill, box, panel, icon, or outlined region.\nIn the lower safe area, centered around 88% of canvas height, add ONE modest unobtrusive line of exact Korean text: \"화면을 터치하세요\". It should be much smaller than the large title (roughly 2% of canvas height in letter height), plain clean rounded Korean lettering, warm ivory, medium weight, with only a restrained thin dark shadow/outline for readability. No background plate or underline. This is quiet text directly over the illustration and conveys tap-anywhere to start. Leave clear margin underneath.\nPreserve the upper Korean game logo exactly \"기찻길\" above \"동물들\", all three animal identities and their poses (beaver, bear, raccoon), the locomotive, overall framing, environment, lighting, palette, and art style. Do not redraw or redesign the upper 75% of the artwork. Keep the image portrait 9:16 and its existing resolution/composition. \nOnly text allowed: existing title \"기찻길 동물들\" and new unobtrusive \"화면을 터치하세요\". No English, no loading indicator, no extra menus, no watermarks. The final image must have NO visible start button.",
+          "reference_images": [
+            "C:\\Users\\admin\\.codex\\generated_images\\01a1774a-5f5e-7413-948e-b53e5af1519b\\exec-b9914fab-f586-4790-8e40-429a7f933fb4.png"
+          ],
+          "generated_source": "C:\\Users\\admin\\.codex\\generated_images\\01a1774a-5f5e-7413-948e-b53e5af1519b\\exec-8b446215-8836-49d6-92c1-3f1a073b4003.png"
+        }
+      ],
+      "description_ko": "짙은 밤숲과 따뜻한 등불. 기존 정비소와 가장 자연스럽게 이어지는 분위기.",
+      "metadata": {
+        "File": "Title-01-Lantern-Station-Tap.png",
+        "Width": 941,
+        "Height": 1672,
+        "PixelFormat": "Format24bppRgb",
+        "Bytes": 2821217
+      }
+    },
+    {
+      "id": "T2",
+      "name": "햇살 초원",
+      "filename": "Title-02-Sunlit-Meadow-Tap.png",
+      "detail": "Concept: SUNLIT MEADOW DEPARTURE. Bright spring morning, soft buttery sunlight over broad green meadow and gentle forest hills, small station far back, airy cream sky around title. Three friends sit/stand together on and beside a small teal locomotive arriving along a gently curving railway. Beaver visible at cab window, bear standing on platform with timber, raccoon waving nearby. Fresh optimistic family-friendly adventure; clean softly painted shapes, sage greens, teal and warm apricot accents; low clutter. Large bouncy cream Korean lettering with rounded moss-green outline and restrained railway underline. Broad teal start button with cream text. Different daylight composition from night workshop.",
+      "kind": "title_screen",
+      "prompt": "Use case: ui-mockup.\nAsset type: ONE polished full-screen main title screen concept for the Korean mobile portrait 2D solo railway-building game \"기찻길 동물들\". Deliver a single standalone portrait image, target aspect ratio 9:16, edge-to-edge artwork, no phone frame, no contact sheet.\nInput images: Image 1 is the existing game's workshop atmosphere, locomotive and costume reference; Image 2 is the character identity reference, NOT an edit target. Invent a fresh composition.\nCast: exactly three recognizable friendly animal friends, a brown beaver with broad crosshatched flat tail and teal scarf, a golden brown bear with orange neckerchief, and a gray raccoon with black eye mask, striped tail and mustard yellow neckerchief. Round expressive faces, clean anatomy. They may wear the reference blue work overalls. One compact teal steam locomotive with brass rims and warm round headlight. Premium soft painterly mobile-game illustration, clear silhouettes and intentional visual hierarchy.\nLayout: mobile safe-area aware, essential content inside central 84% width and between 8% and 90% height. A large, exceptionally readable Korean game title in upper 15-31%; central illustrated animal and train scene in 35-70%; a single large rounded main start button near 80-86% height. Quiet bottom margin. Title stays clear of faces and scenery detail. The image should immediately feel like an inviting actual title screen.\nText (verbatim): title in two centered lines \"기찻길\" then \"동물들\". These are exactly the Korean syllables 기 / 찻 / 길 / 동 / 물 / 들. Button text exactly \"시작하기\". Only these words; no English, subtitles, numerical labels, tiny fake text, HUD, currency, or extra menus. No watermark. Crisp readable Hangul, do not warp letterforms.\nConcept: SUNLIT MEADOW DEPARTURE. Bright spring morning, soft buttery sunlight over broad green meadow and gentle forest hills, small station far back, airy cream sky around title. Three friends sit/stand together on and beside a small teal locomotive arriving along a gently curving railway. Beaver visible at cab window, bear standing on platform with timber, raccoon waving nearby. Fresh optimistic family-friendly adventure; clean softly painted shapes, sage greens, teal and warm apricot accents; low clutter. Large bouncy cream Korean lettering with rounded moss-green outline and restrained railway underline. Broad teal start button with cream text. Different daylight composition from night workshop.",
+      "transparent_background": false,
+      "generated_source": "C:\\Users\\admin\\.codex\\generated_images\\01a1774a-5f5e-7413-948e-b53e5af1519b\\exec-fa1c80b8-50d5-4a48-871f-7edba95994e3.png",
+      "saved_path": "C:/Users/admin/Documents/ChatGPT/기찻길 동물들/Docs/ArtDrafts/Title-Candidates-2026-10-26/Title-02-Sunlit-Meadow-Tap.png",
+      "reference_images": [
+        "C:/Users/admin/Documents/ChatGPT/기찻길 동물들/Assets/RailwayAnimals/Resources/Art/Workshop-Home-v4.png",
+        "C:/Users/admin/Documents/ChatGPT/기찻길 동물들/Assets/RailwayAnimals/Resources/Art/WoodlandSprites-v1.png"
+      ],
+      "revisions": [
+        {
+          "reason": "사용자 요청: 큰 시작 버튼을 없애고 화면 전체 터치형으로 수정",
+          "use_case": "precise-object-edit",
+          "prompt": "Use case: precise-object-edit.\nInput image 1 is the EDIT TARGET: an existing Korean mobile portrait title screen for \"기찻길 동물들\".\nUser-requested change: this game begins when the player touches ANYWHERE on the screen. It must no longer look like a button-driven title screen.\nChange only the lower start-control area. Completely REMOVE the large bottom rounded rectangular button, its wooden/teal/metal panel, border, button shadow, any button-associated ornaments, and the text \"시작하기\". Seamlessly reconstruct the railway, ground, plants and scenery that would naturally continue behind that former button. Preserve the rich intentional composition and matching material/lighting. Do not replace it with another button, plaque, banner, pill, box, panel, icon, or outlined region.\nIn the lower safe area, centered around 88% of canvas height, add ONE modest unobtrusive line of exact Korean text: \"화면을 터치하세요\". It should be much smaller than the large title (roughly 2% of canvas height in letter height), plain clean rounded Korean lettering, warm ivory, medium weight, with only a restrained thin dark shadow/outline for readability. No background plate or underline. This is quiet text directly over the illustration and conveys tap-anywhere to start. Leave clear margin underneath.\nPreserve the upper Korean game logo exactly \"기찻길\" above \"동물들\", all three animal identities and their poses (beaver, bear, raccoon), the locomotive, overall framing, environment, lighting, palette, and art style. Do not redraw or redesign the upper 75% of the artwork. Keep the image portrait 9:16 and its existing resolution/composition. \nOnly text allowed: existing title \"기찻길 동물들\" and new unobtrusive \"화면을 터치하세요\". No English, no loading indicator, no extra menus, no watermarks. The final image must have NO visible start button.",
+          "reference_images": [
+            "C:\\Users\\admin\\.codex\\generated_images\\01a1774a-5f5e-7413-948e-b53e5af1519b\\exec-122f308a-1333-46fe-9a7a-0d22cd56cb50.png"
+          ],
+          "generated_source": "C:\\Users\\admin\\.codex\\generated_images\\01a1774a-5f5e-7413-948e-b53e5af1519b\\exec-fa1c80b8-50d5-4a48-871f-7edba95994e3.png"
+        }
+      ],
+      "description_ko": "맑은 하늘과 햇살, 초록 초원. 밝고 경쾌한 첫인상.",
+      "metadata": {
+        "File": "Title-02-Sunlit-Meadow-Tap.png",
+        "Width": 941,
+        "Height": 1672,
+        "PixelFormat": "Format24bppRgb",
+        "Bytes": 2738629
+      }
+    },
+    {
+      "id": "T3",
+      "name": "별빛 다리",
+      "filename": "Title-03-Starlight-Bridge-Tap.png",
+      "detail": "Concept: STARLIGHT BRIDGE JOURNEY. A dreamlike calm night journey under a large soft moon and sparse stars reflected in a blue lake. Teal engine on a low broad stone railway bridge, approaching gently from center back toward the foreground. The beaver with hammer, bear with a timber and raccoon with plans stand together on the near platform in the lower middle; all three faces clearly readable. Distant forest silhouettes and luminous lanterns frame the scene without crowding it. Deep indigo, teal, silver cream and warm brass; elegant atmospheric 2D storybook painting. Upper title floats cleanly on dark open sky in luminous ivory Hangul with fine warm brass border, small graceful rail curve beneath it. Start button teal with a brass rim. Soft glow, no blinding effects, no empty black margins.",
+      "kind": "title_screen",
+      "prompt": "Use case: ui-mockup.\nAsset type: ONE polished full-screen main title screen concept for the Korean mobile portrait 2D solo railway-building game \"기찻길 동물들\". Deliver a single standalone portrait image, target aspect ratio 9:16, edge-to-edge artwork, no phone frame, no contact sheet.\nInput images: Image 1 is the existing game's workshop atmosphere, locomotive and costume reference; Image 2 is the character identity reference, NOT an edit target. Invent a fresh composition.\nCast: exactly three recognizable friendly animal friends, a brown beaver with broad crosshatched flat tail and teal scarf, a golden brown bear with orange neckerchief, and a gray raccoon with black eye mask, striped tail and mustard yellow neckerchief. Round expressive faces, clean anatomy. They may wear the reference blue work overalls. One compact teal steam locomotive with brass rims and warm round headlight. Premium soft painterly mobile-game illustration, clear silhouettes and intentional visual hierarchy.\nLayout: mobile safe-area aware, essential content inside central 84% width and between 8% and 90% height. A large, exceptionally readable Korean game title in upper 15-31%; central illustrated animal and train scene in 35-70%; a single large rounded main start button near 80-86% height. Quiet bottom margin. Title stays clear of faces and scenery detail. The image should immediately feel like an inviting actual title screen.\nText (verbatim): title in two centered lines \"기찻길\" then \"동물들\". These are exactly the Korean syllables 기 / 찻 / 길 / 동 / 물 / 들. Button text exactly \"시작하기\". Only these words; no English, subtitles, numerical labels, tiny fake text, HUD, currency, or extra menus. No watermark. Crisp readable Hangul, do not warp letterforms.\nConcept: STARLIGHT BRIDGE JOURNEY. A dreamlike calm night journey under a large soft moon and sparse stars reflected in a blue lake. Teal engine on a low broad stone railway bridge, approaching gently from center back toward the foreground. The beaver with hammer, bear with a timber and raccoon with plans stand together on the near platform in the lower middle; all three faces clearly readable. Distant forest silhouettes and luminous lanterns frame the scene without crowding it. Deep indigo, teal, silver cream and warm brass; elegant atmospheric 2D storybook painting. Upper title floats cleanly on dark open sky in luminous ivory Hangul with fine warm brass border, small graceful rail curve beneath it. Start button teal with a brass rim. Soft glow, no blinding effects, no empty black margins.",
+      "transparent_background": false,
+      "generated_source": "C:\\Users\\admin\\.codex\\generated_images\\01a1774a-5f5e-7413-948e-b53e5af1519b\\exec-1380c916-54bc-4f4d-a820-8d787899ff0c.png",
+      "saved_path": "C:/Users/admin/Documents/ChatGPT/기찻길 동물들/Docs/ArtDrafts/Title-Candidates-2026-10-26/Title-03-Starlight-Bridge-Tap.png",
+      "reference_images": [
+        "C:/Users/admin/Documents/ChatGPT/기찻길 동물들/Assets/RailwayAnimals/Resources/Art/Workshop-Home-v4.png",
+        "C:/Users/admin/Documents/ChatGPT/기찻길 동물들/Assets/RailwayAnimals/Resources/Art/WoodlandSprites-v1.png"
+      ],
+      "revisions": [
+        {
+          "reason": "사용자 요청: 큰 시작 버튼을 없애고 화면 전체 터치형으로 수정",
+          "use_case": "precise-object-edit",
+          "prompt": "Use case: precise-object-edit.\nInput image 1 is the EDIT TARGET: an existing Korean mobile portrait title screen for \"기찻길 동물들\".\nUser-requested change: this game begins when the player touches ANYWHERE on the screen. It must no longer look like a button-driven title screen.\nChange only the lower start-control area. Completely REMOVE the large bottom rounded rectangular button, its wooden/teal/metal panel, border, button shadow, any button-associated ornaments, and the text \"시작하기\". Seamlessly reconstruct the railway, ground, plants and scenery that would naturally continue behind that former button. Preserve the rich intentional composition and matching material/lighting. Do not replace it with another button, plaque, banner, pill, box, panel, icon, or outlined region.\nIn the lower safe area, centered around 88% of canvas height, add ONE modest unobtrusive line of exact Korean text: \"화면을 터치하세요\". It should be much smaller than the large title (roughly 2% of canvas height in letter height), plain clean rounded Korean lettering, warm ivory, medium weight, with only a restrained thin dark shadow/outline for readability. No background plate or underline. This is quiet text directly over the illustration and conveys tap-anywhere to start. Leave clear margin underneath.\nPreserve the upper Korean game logo exactly \"기찻길\" above \"동물들\", all three animal identities and their poses (beaver, bear, raccoon), the locomotive, overall framing, environment, lighting, palette, and art style. Do not redraw or redesign the upper 75% of the artwork. Keep the image portrait 9:16 and its existing resolution/composition. \nOnly text allowed: existing title \"기찻길 동물들\" and new unobtrusive \"화면을 터치하세요\". No English, no loading indicator, no extra menus, no watermarks. The final image must have NO visible start button.",
+          "reference_images": [
+            "C:\\Users\\admin\\.codex\\generated_images\\01a1774a-5f5e-7413-948e-b53e5af1519b\\exec-230dc71c-f715-42ee-ab3f-994d90894fb7.png"
+          ],
+          "generated_source": "C:\\Users\\admin\\.codex\\generated_images\\01a1774a-5f5e-7413-948e-b53e5af1519b\\exec-1380c916-54bc-4f4d-a820-8d787899ff0c.png"
+        }
+      ],
+      "description_ko": "달빛 호수와 돌다리. 차분한 밤 여행을 강조하는 구도.",
+      "metadata": {
+        "File": "Title-03-Starlight-Bridge-Tap.png",
+        "Width": 940,
+        "Height": 1672,
+        "PixelFormat": "Format24bppRgb",
+        "Bytes": 2806976
+      }
+    },
+    {
+      "id": "T4",
+      "name": "철길 만드는 친구들",
+      "filename": "Title-04-Building-Together-Tap.png",
+      "detail": "Concept: BUILDING RAILS TOGETHER. Friendly storybook action composition in a broad open woodland clearing at golden hour. The three animals cooperate in the central foreground: beaver with teal scarf uses a small hammer to join a short rail, bear with orange scarf brings a sleeper, raccoon with yellow scarf unrolls a simple route drawing with NO writing. Teal locomotive waits behind them, cheerful rising steam. Show only finite scattered rocks and small tree groups with open terrain and room for choosing routes; no rigid rock corridor, no endless obstacle walls. Warm earth ochre, leafy green, teal and sunset amber. Appealing readable hand-painted forms and dynamic diagonal composition. Upper large Hangul made of warm ivory block lettering with dark walnut outline and simple wood/rail accent. Start button warm amber wood. Clearly emphasize the game's cooperative construction theme.",
+      "kind": "title_screen",
+      "prompt": "Use case: ui-mockup.\nAsset type: ONE polished full-screen main title screen concept for the Korean mobile portrait 2D solo railway-building game \"기찻길 동물들\". Deliver a single standalone portrait image, target aspect ratio 9:16, edge-to-edge artwork, no phone frame, no contact sheet.\nInput images: Image 1 is the existing game's workshop atmosphere, locomotive and costume reference; Image 2 is the character identity reference, NOT an edit target. Invent a fresh composition.\nCast: exactly three recognizable friendly animal friends, a brown beaver with broad crosshatched flat tail and teal scarf, a golden brown bear with orange neckerchief, and a gray raccoon with black eye mask, striped tail and mustard yellow neckerchief. Round expressive faces, clean anatomy. They may wear the reference blue work overalls. One compact teal steam locomotive with brass rims and warm round headlight. Premium soft painterly mobile-game illustration, clear silhouettes and intentional visual hierarchy.\nLayout: mobile safe-area aware, essential content inside central 84% width and between 8% and 90% height. A large, exceptionally readable Korean game title in upper 15-31%; central illustrated animal and train scene in 35-70%; a single large rounded main start button near 80-86% height. Quiet bottom margin. Title stays clear of faces and scenery detail. The image should immediately feel like an inviting actual title screen.\nText (verbatim): title in two centered lines \"기찻길\" then \"동물들\". These are exactly the Korean syllables 기 / 찻 / 길 / 동 / 물 / 들. Button text exactly \"시작하기\". Only these words; no English, subtitles, numerical labels, tiny fake text, HUD, currency, or extra menus. No watermark. Crisp readable Hangul, do not warp letterforms.\nConcept: BUILDING RAILS TOGETHER. Friendly storybook action composition in a broad open woodland clearing at golden hour. The three animals cooperate in the central foreground: beaver with teal scarf uses a small hammer to join a short rail, bear with orange scarf brings a sleeper, raccoon with yellow scarf unrolls a simple route drawing with NO writing. Teal locomotive waits behind them, cheerful rising steam. Show only finite scattered rocks and small tree groups with open terrain and room for choosing routes; no rigid rock corridor, no endless obstacle walls. Warm earth ochre, leafy green, teal and sunset amber. Appealing readable hand-painted forms and dynamic diagonal composition. Upper large Hangul made of warm ivory block lettering with dark walnut outline and simple wood/rail accent. Start button warm amber wood. Clearly emphasize the game's cooperative construction theme.",
+      "transparent_background": false,
+      "generated_source": "C:\\Users\\admin\\.codex\\generated_images\\01a1774a-5f5e-7413-948e-b53e5af1519b\\exec-95ca440e-471c-4054-a2a3-42c74da91d8c.png",
+      "saved_path": "C:/Users/admin/Documents/ChatGPT/기찻길 동물들/Docs/ArtDrafts/Title-Candidates-2026-10-26/Title-04-Building-Together-Tap.png",
+      "reference_images": [
+        "C:/Users/admin/Documents/ChatGPT/기찻길 동물들/Assets/RailwayAnimals/Resources/Art/Workshop-Home-v4.png",
+        "C:/Users/admin/Documents/ChatGPT/기찻길 동물들/Assets/RailwayAnimals/Resources/Art/WoodlandSprites-v1.png"
+      ],
+      "revisions": [
+        {
+          "reason": "사용자 요청: 큰 시작 버튼을 없애고 화면 전체 터치형으로 수정",
+          "use_case": "precise-object-edit",
+          "prompt": "Use case: precise-object-edit.\nInput image 1 is the EDIT TARGET: an existing Korean mobile portrait title screen for \"기찻길 동물들\".\nUser-requested change: this game begins when the player touches ANYWHERE on the screen. It must no longer look like a button-driven title screen.\nChange only the lower start-control area. Completely REMOVE the large bottom rounded rectangular button, its wooden/teal/metal panel, border, button shadow, any button-associated ornaments, and the text \"시작하기\". Seamlessly reconstruct the railway, ground, plants and scenery that would naturally continue behind that former button. Preserve the rich intentional composition and matching material/lighting. Do not replace it with another button, plaque, banner, pill, box, panel, icon, or outlined region.\nIn the lower safe area, centered around 88% of canvas height, add ONE modest unobtrusive line of exact Korean text: \"화면을 터치하세요\". It should be much smaller than the large title (roughly 2% of canvas height in letter height), plain clean rounded Korean lettering, warm ivory, medium weight, with only a restrained thin dark shadow/outline for readability. No background plate or underline. This is quiet text directly over the illustration and conveys tap-anywhere to start. Leave clear margin underneath.\nPreserve the upper Korean game logo exactly \"기찻길\" above \"동물들\", all three animal identities and their poses (beaver, bear, raccoon), the locomotive, overall framing, environment, lighting, palette, and art style. Do not redraw or redesign the upper 75% of the artwork. Keep the image portrait 9:16 and its existing resolution/composition. \nOnly text allowed: existing title \"기찻길 동물들\" and new unobtrusive \"화면을 터치하세요\". No English, no loading indicator, no extra menus, no watermarks. The final image must have NO visible start button.",
+          "reference_images": [
+            "C:\\Users\\admin\\.codex\\generated_images\\01a1774a-5f5e-7413-948e-b53e5af1519b\\exec-e0ac81df-36ac-4256-af0c-d594ad735ec0.png"
+          ],
+          "generated_source": "C:\\Users\\admin\\.codex\\generated_images\\01a1774a-5f5e-7413-948e-b53e5af1519b\\exec-95ca440e-471c-4054-a2a3-42c74da91d8c.png"
+        }
+      ],
+      "description_ko": "레일 시공·목재 운반·경로 계획. 게임의 핵심 행동이 드러나는 장면.",
+      "metadata": {
+        "File": "Title-04-Building-Together-Tap.png",
+        "Width": 940,
+        "Height": 1673,
+        "PixelFormat": "Format24bppRgb",
+        "Bytes": 2741149
+      }
+    },
+    {
+      "id": "T5",
+      "name": "포근한 미니어처",
+      "filename": "Title-05-Cozy-Miniature-Tap.png",
+      "detail": "Concept: COZY MINIATURE RAILWAY. Charming tactile handcrafted toy-like diorama look with softly sculpted felt-and-painted-wood-inspired surfaces, while preserving the same beaver/bear/raccoon identities and teal-brass engine. Three rounded plush-looking animal workers gather around the compact train on a small mossy woodland station platform, tiny wooden station and rounded trees behind them. This is a close appealing three-quarter portrait composition, with a scenic sage/teal forest filling ALL edges rather than an isolated floating island on a white background. Soft depth, large uncluttered shapes, warm soft lighting, gentle mint/cream/wood brown palette. Korean title very clean thick rounded cream dimensional letters with teal contour, tiny rail underline; clear upper space. Rounded wood main button. Polished modern cozy game title screen, restrained material detail, not photoreal.",
+      "kind": "title_screen",
+      "prompt": "Use case: ui-mockup.\nAsset type: ONE polished full-screen main title screen concept for the Korean mobile portrait 2D solo railway-building game \"기찻길 동물들\". Deliver a single standalone portrait image, target aspect ratio 9:16, edge-to-edge artwork, no phone frame, no contact sheet.\nInput images: Image 1 is the existing game's workshop atmosphere, locomotive and costume reference; Image 2 is the character identity reference, NOT an edit target. Invent a fresh composition.\nCast: exactly three recognizable friendly animal friends, a brown beaver with broad crosshatched flat tail and teal scarf, a golden brown bear with orange neckerchief, and a gray raccoon with black eye mask, striped tail and mustard yellow neckerchief. Round expressive faces, clean anatomy. They may wear the reference blue work overalls. One compact teal steam locomotive with brass rims and warm round headlight. Premium soft painterly mobile-game illustration, clear silhouettes and intentional visual hierarchy.\nLayout: mobile safe-area aware, essential content inside central 84% width and between 8% and 90% height. A large, exceptionally readable Korean game title in upper 15-31%; central illustrated animal and train scene in 35-70%; a single large rounded main start button near 80-86% height. Quiet bottom margin. Title stays clear of faces and scenery detail. The image should immediately feel like an inviting actual title screen.\nText (verbatim): title in two centered lines \"기찻길\" then \"동물들\". These are exactly the Korean syllables 기 / 찻 / 길 / 동 / 물 / 들. Button text exactly \"시작하기\". Only these words; no English, subtitles, numerical labels, tiny fake text, HUD, currency, or extra menus. No watermark. Crisp readable Hangul, do not warp letterforms.\nConcept: COZY MINIATURE RAILWAY. Charming tactile handcrafted toy-like diorama look with softly sculpted felt-and-painted-wood-inspired surfaces, while preserving the same beaver/bear/raccoon identities and teal-brass engine. Three rounded plush-looking animal workers gather around the compact train on a small mossy woodland station platform, tiny wooden station and rounded trees behind them. This is a close appealing three-quarter portrait composition, with a scenic sage/teal forest filling ALL edges rather than an isolated floating island on a white background. Soft depth, large uncluttered shapes, warm soft lighting, gentle mint/cream/wood brown palette. Korean title very clean thick rounded cream dimensional letters with teal contour, tiny rail underline; clear upper space. Rounded wood main button. Polished modern cozy game title screen, restrained material detail, not photoreal.",
+      "transparent_background": false,
+      "revisions": [
+        {
+          "reason": "다른 낮 풍경 후보와 구분되도록 재질 변경",
+          "use_case": "style-transfer",
+          "prompt": "Use case: style-transfer. Image 1 is the EDIT TARGET.\nChange only the rendering medium of this mobile portrait Korean game title screen. Transform the ENTIRE illustration into a clearly unmistakable HANDMADE STOP-MOTION MINIATURE SET: animals made of needle-felted wool with visible soft short wool fibers and stitched denim dungarees; railway and station cut from matte painted wooden blocks; trees made of layered felt; train made of smooth matte painted wooden toy shapes in teal and brass-colored wood, softly rounded simple geometry, no shiny realistic metal or painterly fur. Rounded wool cotton steam. Shallow tabletop miniature depth, gentle diffuse softbox light, sculpted tactile forms, charming sophisticated craft art. This must look visibly and substantially different in MEDIUM from the source's illustrated fantasy painting, while preserving the design and subjects.\nKeep exactly the same three characters and identities (beaver teal scarf and flat crosshatched tail, bear orange scarf, raccoon yellow scarf and masked face), the single teal engine, forest railway setting, portrait 9:16 framing and broad arrangement.\nKeep the upper two-line title exactly \"기찻길\" then \"동물들\" and bottom button text exactly \"시작하기\", in the same positions with clean readable complete Hangul. Render the title as cream and honey carved wooden letters with teal edge and button as wood. Keep mobile margins. No added characters or UI, no phone border, no watermarks, no text beyond those exact Korean words. ONE finished full portrait title screen.",
+          "reference_images": [
+            "C:\\Users\\admin\\.codex\\generated_images\\01a1774a-5f5e-7413-948e-b53e5af1519b\\exec-419c5bdf-ef4e-4e37-8827-16346428e023.png"
+          ]
+        },
+        {
+          "reason": "사용자 요청: 큰 시작 버튼을 없애고 화면 전체 터치형으로 수정",
+          "use_case": "precise-object-edit",
+          "prompt": "Use case: precise-object-edit.\nInput image 1 is the EDIT TARGET: an existing Korean mobile portrait title screen for \"기찻길 동물들\".\nUser-requested change: this game begins when the player touches ANYWHERE on the screen. It must no longer look like a button-driven title screen.\nChange only the lower start-control area. Completely REMOVE the large bottom rounded rectangular button, its wooden/teal/metal panel, border, button shadow, any button-associated ornaments, and the text \"시작하기\". Seamlessly reconstruct the railway, ground, plants and scenery that would naturally continue behind that former button. Preserve the rich intentional composition and matching material/lighting. Do not replace it with another button, plaque, banner, pill, box, panel, icon, or outlined region.\nIn the lower safe area, centered around 88% of canvas height, add ONE modest unobtrusive line of exact Korean text: \"화면을 터치하세요\". It should be much smaller than the large title (roughly 2% of canvas height in letter height), plain clean rounded Korean lettering, warm ivory, medium weight, with only a restrained thin dark shadow/outline for readability. No background plate or underline. This is quiet text directly over the illustration and conveys tap-anywhere to start. Leave clear margin underneath.\nPreserve the upper Korean game logo exactly \"기찻길\" above \"동물들\", all three animal identities and their poses (beaver, bear, raccoon), the locomotive, overall framing, environment, lighting, palette, and art style. Do not redraw or redesign the upper 75% of the artwork. Keep the image portrait 9:16 and its existing resolution/composition. In particular preserve the needle-felted wool animal and wooden miniature material style.\nOnly text allowed: existing title \"기찻길 동물들\" and new unobtrusive \"화면을 터치하세요\". No English, no loading indicator, no extra menus, no watermarks. The final image must have NO visible start button.",
+          "reference_images": [
+            "C:\\Users\\admin\\.codex\\generated_images\\01a1774a-5f5e-7413-948e-b53e5af1519b\\exec-ecf574b4-84ec-4485-81b1-77c8d75569a4.png"
+          ],
+          "generated_source": "C:\\Users\\admin\\.codex\\generated_images\\01a1774a-5f5e-7413-948e-b53e5af1519b\\exec-4ac8541d-ce5e-40dd-8631-6a40fd288932.png"
+        }
+      ],
+      "generated_source": "C:\\Users\\admin\\.codex\\generated_images\\01a1774a-5f5e-7413-948e-b53e5af1519b\\exec-4ac8541d-ce5e-40dd-8631-6a40fd288932.png",
+      "saved_path": "C:/Users/admin/Documents/ChatGPT/기찻길 동물들/Docs/ArtDrafts/Title-Candidates-2026-10-26/Title-05-Cozy-Miniature-Tap.png",
+      "reference_images": [
+        "C:/Users/admin/Documents/ChatGPT/기찻길 동물들/Assets/RailwayAnimals/Resources/Art/Workshop-Home-v4.png",
+        "C:/Users/admin/Documents/ChatGPT/기찻길 동물들/Assets/RailwayAnimals/Resources/Art/WoodlandSprites-v1.png"
+      ],
+      "description_ko": "양모 인형과 나무 장난감 질감. 포근한 수공예 미니어처.",
+      "metadata": {
+        "File": "Title-05-Cozy-Miniature-Tap.png",
+        "Width": 941,
+        "Height": 1671,
+        "PixelFormat": "Format24bppRgb",
+        "Bytes": 2608929
+      }
+    },
+    {
+      "id": "L1",
+      "name": "나무 역간판",
+      "filename": "Logo-01-Wooden-Station-Sign.png",
+      "detail": "Direction: WOODEN STATION SIGN. A warm, broad wooden station nameplate with softly rounded corners, subtle real wood grain and restrained brass end brackets; two large lines of raised warm ivory Hangul. Small integrated teal locomotive silhouette crest centered above the text and a tiny rail sleeper underline. Sophisticated illustrated craftsmanship matching the existing workshop, clean strong dark teal edge so it holds over busy art. Avoid excessive foliage, nails, scratches, or many tiny objects. The physical nameplate itself is opaque, everything outside its silhouette fully transparent.",
+      "kind": "title_logo",
+      "prompt": "Use case: logo-brand.\nAsset type: ONE standalone Korean game title logo PNG, genuinely transparent RGBA background, centered wide 3:2 composition, generous clear padding, no crop. Intended for use over dark or light full-screen portrait game art.\nPrimary request: design a polished original readable logo for the existing woodland railway game, using the exact text in two lines: \"기찻길\" above \"동물들\". Exactly six Hangul syllable blocks, 기 / 찻 / 길 / 동 / 물 / 들. Check the middle syllable of the first word is 찻, NOT 찯 or 차. Large sturdy Korean typography, highly legible even scaled small. Wordmark dominates, decorative elements remain modest.\nInput images: current woodland game art and animal sheet are identity and palette references only, not objects to copy as a full background. The visual world includes a teal brass steam locomotive, wood rails, a brown beaver with teal scarf, a golden brown bear with orange scarf, a gray raccoon with black mask and yellow scarf.\nConstraints: actual transparent background; no white/black/colored rectangular background, no checkerboard painted into the image, no scenic backdrop, no UI, no title mockup page, no English, no slogan, no labels, no watermark, no duplicated logos. Crisp clean edges and modest local shadow, all ornament contained near the text. Deliver exactly one complete logo per image.\nDirection: WOODEN STATION SIGN. A warm, broad wooden station nameplate with softly rounded corners, subtle real wood grain and restrained brass end brackets; two large lines of raised warm ivory Hangul. Small integrated teal locomotive silhouette crest centered above the text and a tiny rail sleeper underline. Sophisticated illustrated craftsmanship matching the existing workshop, clean strong dark teal edge so it holds over busy art. Avoid excessive foliage, nails, scratches, or many tiny objects. The physical nameplate itself is opaque, everything outside its silhouette fully transparent.",
+      "transparent_background": true,
+      "generated_source": "C:\\Users\\admin\\.codex\\generated_images\\01a1774a-5f5e-7413-948e-b53e5af1519b\\exec-f27fe45c-fbd9-4a5c-a237-bb62a8bf0e49.png",
+      "saved_path": "C:/Users/admin/Documents/ChatGPT/기찻길 동물들/Docs/ArtDrafts/Title-Candidates-2026-10-26/Logo-01-Wooden-Station-Sign.png",
+      "reference_images": [
+        "C:/Users/admin/Documents/ChatGPT/기찻길 동물들/Assets/RailwayAnimals/Resources/Art/Workshop-Home-v4.png",
+        "C:/Users/admin/Documents/ChatGPT/기찻길 동물들/Assets/RailwayAnimals/Resources/Art/WoodlandSprites-v1.png"
+      ],
+      "description_ko": "나무 간판, 황동 장식과 세 친구. 풍성하고 친근한 표지.",
+      "metadata": {
+        "File": "Logo-01-Wooden-Station-Sign.png",
+        "Width": 1536,
+        "Height": 1024,
+        "PixelFormat": "Format32bppArgb",
+        "TopLeftAlpha": 0,
+        "TopRightAlpha": 0,
+        "BottomLeftAlpha": 0,
+        "BottomRightAlpha": 0,
+        "Bytes": 2480154
+      }
+    },
+    {
+      "id": "L2",
+      "name": "통통한 철길 글자",
+      "filename": "Logo-02-Rounded-Rail-Letters.png",
+      "detail": "Direction: ROUNDED RAIL LETTERS. Type-led friendly thick softly rounded Hangul, top row warm cream, bottom row honey gold, uniform deep forest teal outline with minimal depth and light inner highlights. A single graceful stylized railway track curves under the text and ends as a short flourish, a tiny teal chimney with one cream steam puff near the top corner. No backplate or full badge. Keep all Korean strokes complete and clear; do not replace syllables with icons. Exceptionally strong readable silhouette, suitable for mobile branding.",
+      "kind": "title_logo",
+      "prompt": "Use case: logo-brand.\nAsset type: ONE standalone Korean game title logo PNG, genuinely transparent RGBA background, centered wide 3:2 composition, generous clear padding, no crop. Intended for use over dark or light full-screen portrait game art.\nPrimary request: design a polished original readable logo for the existing woodland railway game, using the exact text in two lines: \"기찻길\" above \"동물들\". Exactly six Hangul syllable blocks, 기 / 찻 / 길 / 동 / 물 / 들. Check the middle syllable of the first word is 찻, NOT 찯 or 차. Large sturdy Korean typography, highly legible even scaled small. Wordmark dominates, decorative elements remain modest.\nVisual world: a teal brass steam locomotive, wood rails, a brown beaver with teal scarf, a golden brown bear with orange scarf, a gray raccoon with black mask and yellow scarf.\nConstraints: actual transparent background; no white/black/colored rectangular background, no checkerboard painted into the image, no scenic backdrop, no UI, no title mockup page, no English, no slogan, no labels, no watermark, no duplicated logos. Crisp clean edges and modest local shadow, all ornament contained near the text. Deliver exactly one complete logo per image.\nDirection: ROUNDED RAIL LETTERS. Type-led friendly thick softly rounded Hangul, top row warm cream, bottom row honey gold, uniform deep forest teal outline with minimal depth and light inner highlights. A single graceful stylized railway track curves under the text and ends as a short flourish, a tiny teal chimney with one cream steam puff near the top corner. No backplate or full badge. Keep all Korean strokes complete and clear; do not replace syllables with icons. Exceptionally strong readable silhouette, suitable for mobile branding.\nThis particular logo is typography-first. No animals, no mascot faces, no wood plaque, no dark background. True empty transparency around the letters and curved rail.",
+      "transparent_background": true,
+      "reference_images": [],
+      "generated_source": "C:\\Users\\admin\\.codex\\generated_images\\01a1774a-5f5e-7413-948e-b53e5af1519b\\exec-6443af19-b664-4f99-95fe-2951e29bc8db.png",
+      "saved_path": "C:/Users/admin/Documents/ChatGPT/기찻길 동물들/Docs/ArtDrafts/Title-Candidates-2026-10-26/Logo-02-Rounded-Rail-Letters.png",
+      "description_ko": "둥근 글자와 휘어진 철길. 글자 중심의 가벼운 구성.",
+      "metadata": {
+        "File": "Logo-02-Rounded-Rail-Letters.png",
+        "Width": 1536,
+        "Height": 1024,
+        "PixelFormat": "Format32bppArgb",
+        "TopLeftAlpha": 0,
+        "TopRightAlpha": 0,
+        "BottomLeftAlpha": 0,
+        "BottomRightAlpha": 0,
+        "Bytes": 1755299
+      }
+    },
+    {
+      "id": "L3",
+      "name": "별빛 황동 배지",
+      "filename": "Logo-03-Starlight-Brass-Badge.png",
+      "detail": "Direction: STARLIGHT BRASS EMBLEM. Compact handsome railway emblem: dark teal rounded shield/nameplate core with a fine brass edge, large ivory and warm gold two-line Hangul; a small brass-rimmed teal locomotive front with one luminous cream headlamp perched at top; only two tiny stars at its sides. A short brass rail motif underneath. Rich night-forest palette, refined soft painterly material, balanced near-symmetry, readable type rather than ornate decoration. The badge interior is opaque dark teal; actual empty alpha outside its contour.",
+      "kind": "title_logo",
+      "prompt": "Use case: logo-brand.\nAsset type: ONE standalone Korean game title logo PNG, genuinely transparent RGBA background, centered wide 3:2 composition, generous clear padding, no crop. Intended for use over dark or light full-screen portrait game art.\nPrimary request: design a polished original readable logo for the existing woodland railway game, using the exact text in two lines: \"기찻길\" above \"동물들\". Exactly six Hangul syllable blocks, 기 / 찻 / 길 / 동 / 물 / 들. Check the middle syllable of the first word is 찻, NOT 찯 or 차. Large sturdy Korean typography, highly legible even scaled small. Wordmark dominates, decorative elements remain modest.\nVisual world: a teal brass steam locomotive, wood rails, a brown beaver with teal scarf, a golden brown bear with orange scarf, a gray raccoon with black mask and yellow scarf.\nConstraints: actual transparent background; no white/black/colored rectangular background, no checkerboard painted into the image, no scenic backdrop, no UI, no title mockup page, no English, no slogan, no labels, no watermark, no duplicated logos. Crisp clean edges and modest local shadow, all ornament contained near the text. Deliver exactly one complete logo per image.\nDirection: STARLIGHT BRASS EMBLEM. Compact handsome railway emblem: dark teal rounded shield/nameplate core with a fine brass edge, large ivory and warm gold two-line Hangul; a small brass-rimmed teal locomotive front with one luminous cream headlamp perched at top; only two tiny stars at its sides. A short brass rail motif underneath. Rich night-forest palette, refined soft painterly material, balanced near-symmetry, readable type rather than ornate decoration. The badge interior is opaque dark teal; actual empty alpha outside its contour.\nThis logo has no animals, no mascot heads, no wood plank and no extra background outside the emblem. The shield is compact and the title text is dominant.",
+      "transparent_background": true,
+      "reference_images": [],
+      "generated_source": "C:\\Users\\admin\\.codex\\generated_images\\01a1774a-5f5e-7413-948e-b53e5af1519b\\exec-b9e11636-c919-415f-8d1a-00c46aac81ff.png",
+      "saved_path": "C:/Users/admin/Documents/ChatGPT/기찻길 동물들/Docs/ArtDrafts/Title-Candidates-2026-10-26/Logo-03-Starlight-Brass-Badge.png",
+      "description_ko": "청록색 배지와 황동 기관차. 밤 배경에 어울리는 철도 문장.",
+      "metadata": {
+        "File": "Logo-03-Starlight-Brass-Badge.png",
+        "Width": 1536,
+        "Height": 1024,
+        "PixelFormat": "Format32bppArgb",
+        "TopLeftAlpha": 0,
+        "TopRightAlpha": 0,
+        "BottomLeftAlpha": 0,
+        "BottomRightAlpha": 0,
+        "Bytes": 2142492
+      }
+    },
+    {
+      "id": "L4",
+      "name": "세 친구 얼굴",
+      "filename": "Logo-04-Three-Animal-Friends.png",
+      "detail": "Direction: THREE FRIENDS WORDMARK. Large rounded cream and honey-gold Hangul with deep warm brown outline in two lines, no large backplate. Above the top word, exactly three small adorable expressive animal head-and-shoulder mascots peeking over the letters: brown beaver with broad muzzle and front teeth/teal scarf, golden brown bear/orange scarf, gray black-mask raccoon/yellow scarf, matching the reference identity. Mascots must be smaller than typography and never obscure any glyph. A short simple wooden railway underline. Cozy polished 2D illustration with clean edges and legibility; no extra animals, no bunny or fox, no background scenery.",
+      "kind": "title_logo",
+      "prompt": "Use case: logo-brand.\nAsset type: ONE standalone Korean game title logo PNG, genuinely transparent RGBA background, centered wide 3:2 composition, generous clear padding, no crop. Intended for use over dark or light full-screen portrait game art.\nPrimary request: design a polished original readable logo for the existing woodland railway game, using the exact text in two lines: \"기찻길\" above \"동물들\". Exactly six Hangul syllable blocks, 기 / 찻 / 길 / 동 / 물 / 들. Check the middle syllable of the first word is 찻, NOT 찯 or 차. Large sturdy Korean typography, highly legible even scaled small. Wordmark dominates, decorative elements remain modest.\nInput images: current woodland game art and animal sheet are identity and palette references only, not objects to copy as a full background. The visual world includes a teal brass steam locomotive, wood rails, a brown beaver with teal scarf, a golden brown bear with orange scarf, a gray raccoon with black mask and yellow scarf.\nConstraints: actual transparent background; no white/black/colored rectangular background, no checkerboard painted into the image, no scenic backdrop, no UI, no title mockup page, no English, no slogan, no labels, no watermark, no duplicated logos. Crisp clean edges and modest local shadow, all ornament contained near the text. Deliver exactly one complete logo per image.\nDirection: THREE FRIENDS WORDMARK. Large rounded cream and honey-gold Hangul with deep warm brown outline in two lines, no large backplate. Above the top word, exactly three small adorable expressive animal head-and-shoulder mascots peeking over the letters: brown beaver with broad muzzle and front teeth/teal scarf, golden brown bear/orange scarf, gray black-mask raccoon/yellow scarf, matching the reference identity. Mascots must be smaller than typography and never obscure any glyph. A short simple wooden railway underline. Cozy polished 2D illustration with clean edges and legibility; no extra animals, no bunny or fox, no background scenery.\nStrict silhouette requirement: NO wooden rectangular sign, NO enclosing plaque, NO frame behind the words. Free-standing wordmark cutout with just the three mascot heads above. No locomotive on this logo. Mascot faces at most one-quarter of logo height. Typography occupies most of the asset.",
+      "transparent_background": true,
+      "generated_source": "C:\\Users\\admin\\.codex\\generated_images\\01a1774a-5f5e-7413-948e-b53e5af1519b\\exec-ea1805c1-b4a7-4b5c-afb0-104392980438.png",
+      "saved_path": "C:/Users/admin/Documents/ChatGPT/기찻길 동물들/Docs/ArtDrafts/Title-Candidates-2026-10-26/Logo-04-Three-Animal-Friends.png",
+      "reference_images": [
+        "C:/Users/admin/Documents/ChatGPT/기찻길 동물들/Assets/RailwayAnimals/Resources/Art/Workshop-Home-v4.png",
+        "C:/Users/admin/Documents/ChatGPT/기찻길 동물들/Assets/RailwayAnimals/Resources/Art/WoodlandSprites-v1.png"
+      ],
+      "description_ko": "글자 위로 얼굴을 내민 세 친구. 캐릭터의 인상을 강조.",
+      "metadata": {
+        "File": "Logo-04-Three-Animal-Friends.png",
+        "Width": 1536,
+        "Height": 1024,
+        "PixelFormat": "Format32bppArgb",
+        "TopLeftAlpha": 0,
+        "TopRightAlpha": 0,
+        "BottomLeftAlpha": 0,
+        "BottomRightAlpha": 0,
+        "Bytes": 2210968
+      }
+    },
+    {
+      "id": "L5",
+      "name": "숲속 여행표",
+      "filename": "Logo-05-Forest-Rail-Ticket.png",
+      "detail": "Direction: FOREST RAIL TICKET. A compact vintage-inspired but friendly cream enamel railway ticket plaque, rounded notched short ends, deep forest green bold clean two-line Korean lettering with subtle warm honey shadow. A thin teal border, one small teal steam locomotive profile above, minimal pair of leaf accents at the lower corners and one short rail line. Clear flat/painterly hybrid style with minimal texture, no distressed tiny print, no date, no ticket number, no tagline. Distinct from rustic wood and star shield: lighter, calmer, clean illustrated station ticket. Everything outside plaque and its tiny ornaments transparent.",
+      "kind": "title_logo",
+      "prompt": "Use case: logo-brand.\nAsset type: ONE standalone Korean game title logo PNG, genuinely transparent RGBA background, centered wide 3:2 composition, generous clear padding, no crop. Intended for use over dark or light full-screen portrait game art.\nPrimary request: design a polished original readable logo for the existing woodland railway game, using the exact text in two lines: \"기찻길\" above \"동물들\". Exactly six Hangul syllable blocks, 기 / 찻 / 길 / 동 / 물 / 들. Check the middle syllable of the first word is 찻, NOT 찯 or 차. Large sturdy Korean typography, highly legible even scaled small. Wordmark dominates, decorative elements remain modest.\nVisual world: a teal brass steam locomotive, wood rails, a brown beaver with teal scarf, a golden brown bear with orange scarf, a gray raccoon with black mask and yellow scarf.\nConstraints: actual transparent background; no white/black/colored rectangular background, no checkerboard painted into the image, no scenic backdrop, no UI, no title mockup page, no English, no slogan, no labels, no watermark, no duplicated logos. Crisp clean edges and modest local shadow, all ornament contained near the text. Deliver exactly one complete logo per image.\nDirection: FOREST RAIL TICKET. A compact vintage-inspired but friendly cream enamel railway ticket plaque, rounded notched short ends, deep forest green bold clean two-line Korean lettering with subtle warm honey shadow. A thin teal border, one small teal steam locomotive profile above, minimal pair of leaf accents at the lower corners and one short rail line. Clear flat/painterly hybrid style with minimal texture, no distressed tiny print, no date, no ticket number, no tagline. Distinct from rustic wood and star shield: lighter, calmer, clean illustrated station ticket. Everything outside plaque and its tiny ornaments transparent.\nNo animal characters in this logo. Typography should be simpler and flatter than a big 3D toy logo. Very light cream ticket face with dark teal lettering. No full background, transparent outside the compact ticket.",
+      "transparent_background": true,
+      "reference_images": [],
+      "generated_source": "C:\\Users\\admin\\.codex\\generated_images\\01a1774a-5f5e-7413-948e-b53e5af1519b\\exec-e1f4b4f5-4b87-40ea-a551-e60190637688.png",
+      "saved_path": "C:/Users/admin/Documents/ChatGPT/기찻길 동물들/Docs/ArtDrafts/Title-Candidates-2026-10-26/Logo-05-Forest-Rail-Ticket.png",
+      "description_ko": "크림색 여행표와 짙은 초록 글자. 차분하고 담백한 구성.",
+      "metadata": {
+        "File": "Logo-05-Forest-Rail-Ticket.png",
+        "Width": 1536,
+        "Height": 1024,
+        "PixelFormat": "Format32bppArgb",
+        "TopLeftAlpha": 0,
+        "TopRightAlpha": 0,
+        "BottomLeftAlpha": 0,
+        "BottomRightAlpha": 0,
+        "Bytes": 1639191
+      }
+    }
+  ],
+  "start_interaction_preference": {
+    "date": "2026-10-26",
+    "user_request": "타이틀 화면은 버튼 방식 대신 화면 터치형",
+    "design": "큰 시작 버튼 없이 하단에 '화면을 터치하세요' 안내. 실제 적용 시 화면 전체 터치/클릭으로 시작.",
+    "status": "선택된 T3+L1 조합으로 TitleScreenView와 GameHud에 연결함. 실제 Unity 실행 동작은 미검증."
+  },
+  "selected": {
+    "date": "2026-10-26",
+    "title_screen": "T3",
+    "title_logo": "L1",
+    "user_request": "T3하고 L1으로 하자",
+    "interaction": "별도 버튼 없이 화면 터치 또는 마우스 클릭 후 정비소로 이동",
+    "background_asset": "Assets/RailwayAnimals/Resources/Art/Title-Starlight-Background-v1.png",
+    "logo_asset": "Assets/RailwayAnimals/Resources/Art/Title-Wooden-Logo-v1.png",
+    "presentation_source": "Assets/RailwayAnimals/Scripts/Presentation/TitleScreenView.cs",
+    "preview": "Docs/ArtPreview/Title-Selected-2026-10-26/index.html",
+    "background_edit": {
+      "mode": "built-in image_gen",
+      "reference": "Docs/ArtDrafts/Title-Candidates-2026-10-26/Title-03-Starlight-Bridge-Tap.png",
+      "prompt": "Use case: precise-object-edit.\nInput image 1 is the exact EDIT TARGET, the user-selected T3 \"starlight bridge\" title-screen illustration for a Korean mobile portrait woodland railway game.\nCreate the TEXT-FREE BACKGROUND LAYER for this very same selected title screen. Change only these two areas:\n1. Remove the entire large upper title wordmark \"기찻길 동물들\", its teal backing, brass contours, small rail underline, title-attached little hanging lantern and title-attached leaf/star ornaments. Seamlessly fill the vacated upper central region with the same quiet dark blue starry sky and distant misty forest/mountain silhouettes. Preserve the existing large moon at upper right and hanging foreground lantern at upper left. Keep the central upper sky relatively calm so a DIFFERENT logo can be placed there later by the game.\n2. Remove only the small bottom text \"화면을 터치하세요\", filling those pixels with naturally matching warm stone paving. There is no button; do not add one.\nPreserve everything else as closely as possible: EXACTLY the same three friendly animal workers in the bottom-middle (beaver teal scarf/blue cap, bear orange scarf with timber, gray raccoon yellow scarf holding bridge plan), exact animal placement and expression, teal/brass locomotive on the bridge, composition, portrait framing, glowing lanterns, blue lake reflections, distant bridge and village, forest and moonlight. Keep the existing painterly illustrated style, color, perspective, scene scale and object positions. Do not recompose or redesign the scene.\nNo text at all, no letters, no logo, no caption, no panels or UI, no watermark. Single edge-to-edge portrait 9:16 background. The upper logo region becomes a clean natural stretch of night sky; the rest of the picture remains the selected T3 artwork.",
+      "generated_source": "C:\\Users\\admin\\.codex\\generated_images\\01a1774a-5f5e-7413-948e-b53e5af1519b\\exec-2a3ae442-2ff8-47b6-8699-7a033ba0b2ca.png"
+    },
+    "logo_source": "Docs/ArtDrafts/Title-Candidates-2026-10-26/Logo-01-Wooden-Station-Sign.png",
+    "logo_modified": false,
+    "verification": "이미지와 소스만 확인. 테스트, 자동 플레이, Play 모드, 컴파일, 빌드 실행하지 않음."
+  }
+}

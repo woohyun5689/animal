@@ -1,0 +1,426 @@
+{
+  "date": "2026-10-26",
+  "kind": "sprite artwork GIF previews",
+  "source": "User-selected five-frame work sheets; walking excluded.",
+  "layout": "One GIF per animal; chop, mine, build from left to right.",
+  "delaysMs": [
+    180,
+    220,
+    100,
+    200,
+    300
+  ],
+  "loopDurationMs": 1000,
+  "loop": "forever",
+  "notes": "Original PNGs are unchanged. GIFs use original artwork with cropping, foot-anchor alignment, a fixed scale and presentation labels. No Unity execution or gameplay capture.",
+  "animals": [
+    {
+      "animal": "Beaver",
+      "file": "BeaverWork-5Frames.gif",
+      "width": 1020,
+      "frameHeight": 460,
+      "pages": 5,
+      "delay": [
+        180,
+        220,
+        100,
+        200,
+        300
+      ],
+      "loop": 0,
+      "sourceFile": "Docs/ArtDrafts/AnimalWork-5Frames-2026-10-26/BeaverWork-5Frames.png",
+      "footAnchors": [
+        [
+          181,
+          499.5,
+          824.5,
+          1163.5,
+          1496.5
+        ],
+        [
+          180,
+          513,
+          840.5,
+          1147.5,
+          1497
+        ],
+        [
+          180.5,
+          507,
+          833.5,
+          1143.5,
+          1496.5
+        ]
+      ],
+      "groundLines": [
+        314,
+        627,
+        928
+      ],
+      "frames": [
+        {
+          "x": 14,
+          "y": 61,
+          "width": 277,
+          "height": 253
+        },
+        {
+          "x": 327,
+          "y": 10,
+          "width": 294,
+          "height": 305
+        },
+        {
+          "x": 664,
+          "y": 83,
+          "width": 345,
+          "height": 232
+        },
+        {
+          "x": 1013,
+          "y": 114,
+          "width": 349,
+          "height": 233
+        },
+        {
+          "x": 1340,
+          "y": 63,
+          "width": 261,
+          "height": 252
+        },
+        {
+          "x": 17,
+          "y": 345,
+          "width": 286,
+          "height": 282
+        },
+        {
+          "x": 349,
+          "y": 324,
+          "width": 291,
+          "height": 303
+        },
+        {
+          "x": 675,
+          "y": 346,
+          "width": 289,
+          "height": 282
+        },
+        {
+          "x": 1001,
+          "y": 432,
+          "width": 341,
+          "height": 240
+        },
+        {
+          "x": 1342,
+          "y": 346,
+          "width": 274,
+          "height": 282
+        },
+        {
+          "x": 16,
+          "y": 665,
+          "width": 280,
+          "height": 263
+        },
+        {
+          "x": 341,
+          "y": 630,
+          "width": 297,
+          "height": 299
+        },
+        {
+          "x": 664,
+          "y": 662,
+          "width": 292,
+          "height": 267
+        },
+        {
+          "x": 990,
+          "y": 718,
+          "width": 341,
+          "height": 226
+        },
+        {
+          "x": 1340,
+          "y": 661,
+          "width": 266,
+          "height": 268
+        }
+      ]
+    },
+    {
+      "animal": "Bear",
+      "file": "BearWork-5Frames.gif",
+      "width": 1020,
+      "frameHeight": 460,
+      "pages": 5,
+      "delay": [
+        180,
+        220,
+        100,
+        200,
+        300
+      ],
+      "loop": 0,
+      "sourceFile": "Docs/ArtDrafts/AnimalWork-5Frames-2026-10-26/BearWork-5Frames.png",
+      "footAnchors": [
+        [
+          163,
+          500.5,
+          804.5,
+          1121.5,
+          1474.5
+        ],
+        [
+          166,
+          504,
+          807.5,
+          1114,
+          1475
+        ],
+        [
+          160,
+          501.5,
+          811.5,
+          1116.5,
+          1481.5
+        ]
+      ],
+      "groundLines": [
+        310,
+        628,
+        930
+      ],
+      "frames": [
+        {
+          "x": 36,
+          "y": 49,
+          "width": 244,
+          "height": 262
+        },
+        {
+          "x": 366,
+          "y": 9,
+          "width": 256,
+          "height": 302
+        },
+        {
+          "x": 700,
+          "y": 73,
+          "width": 309,
+          "height": 238
+        },
+        {
+          "x": 1025,
+          "y": 96,
+          "width": 299,
+          "height": 240
+        },
+        {
+          "x": 1332,
+          "y": 51,
+          "width": 249,
+          "height": 260
+        },
+        {
+          "x": 33,
+          "y": 353,
+          "width": 257,
+          "height": 276
+        },
+        {
+          "x": 362,
+          "y": 322,
+          "width": 265,
+          "height": 306
+        },
+        {
+          "x": 682,
+          "y": 346,
+          "width": 259,
+          "height": 283
+        },
+        {
+          "x": 1014,
+          "y": 424,
+          "width": 296,
+          "height": 241
+        },
+        {
+          "x": 1334,
+          "y": 363,
+          "width": 263,
+          "height": 266
+        },
+        {
+          "x": 42,
+          "y": 673,
+          "width": 240,
+          "height": 258
+        },
+        {
+          "x": 378,
+          "y": 631,
+          "width": 245,
+          "height": 300
+        },
+        {
+          "x": 703,
+          "y": 669,
+          "width": 237,
+          "height": 262
+        },
+        {
+          "x": 1015,
+          "y": 713,
+          "width": 294,
+          "height": 232
+        },
+        {
+          "x": 1363,
+          "y": 660,
+          "width": 236,
+          "height": 271
+        }
+      ]
+    },
+    {
+      "animal": "Raccoon",
+      "file": "RaccoonWork-5Frames.gif",
+      "width": 1020,
+      "frameHeight": 460,
+      "pages": 5,
+      "delay": [
+        180,
+        220,
+        100,
+        200,
+        300
+      ],
+      "loop": 0,
+      "sourceFile": "Docs/ArtDrafts/AnimalWork-5Frames-2026-10-26/RaccoonWork-5Frames.png",
+      "footAnchors": [
+        [
+          196.5,
+          512,
+          815,
+          1130,
+          1478.5
+        ],
+        [
+          196.5,
+          520.5,
+          832,
+          1127,
+          1487
+        ],
+        [
+          199.5,
+          528,
+          837,
+          1140,
+          1488
+        ]
+      ],
+      "groundLines": [
+        321,
+        647,
+        939
+      ],
+      "frames": [
+        {
+          "x": 24,
+          "y": 69,
+          "width": 297,
+          "height": 253
+        },
+        {
+          "x": 347,
+          "y": 14,
+          "width": 282,
+          "height": 308
+        },
+        {
+          "x": 655,
+          "y": 76,
+          "width": 326,
+          "height": 246
+        },
+        {
+          "x": 979,
+          "y": 103,
+          "width": 340,
+          "height": 229
+        },
+        {
+          "x": 1313,
+          "y": 71,
+          "width": 279,
+          "height": 251
+        },
+        {
+          "x": 21,
+          "y": 371,
+          "width": 300,
+          "height": 277
+        },
+        {
+          "x": 343,
+          "y": 331,
+          "width": 306,
+          "height": 316
+        },
+        {
+          "x": 657,
+          "y": 371,
+          "width": 298,
+          "height": 277
+        },
+        {
+          "x": 978,
+          "y": 426,
+          "width": 339,
+          "height": 269
+        },
+        {
+          "x": 1314,
+          "y": 372,
+          "width": 294,
+          "height": 276
+        },
+        {
+          "x": 22,
+          "y": 683,
+          "width": 301,
+          "height": 256
+        },
+        {
+          "x": 350,
+          "y": 650,
+          "width": 306,
+          "height": 290
+        },
+        {
+          "x": 661,
+          "y": 690,
+          "width": 295,
+          "height": 249
+        },
+        {
+          "x": 983,
+          "y": 726,
+          "width": 339,
+          "height": 231
+        },
+        {
+          "x": 1320,
+          "y": 682,
+          "width": 282,
+          "height": 258
+        }
+      ]
+    }
+  ]
+}

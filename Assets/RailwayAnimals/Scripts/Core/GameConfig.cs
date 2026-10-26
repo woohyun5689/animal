@@ -20,6 +20,8 @@ namespace RailwayAnimals
     {
         // Assigned only on the runtime campaign copy; zero retains sandbox maps.
         [System.NonSerialized] public int campaignStage;
+        // Applied from the workshop to the fresh runtime copy only.
+        [System.NonSerialized] public int railBonusPerCraft;
         public bool IsTutorial => campaignStage == 1;
         [Header("Map")]
         public int width = 48;

@@ -1,3 +1,12 @@
+Current integration (2026-10-26):
+- Walking/idle: original BeaverActions-v1, BearActions-v2, RaccoonActions-v2 first row, unchanged four-frame walking.
+- Work: BeaverWork-v1, BearWork-v1, RaccoonWork-v1; five frames each for chop, mine and build.
+- Selected work prompts: Docs/ArtDrafts/AnimalWork-5Frames-2026-10-26/prompts.json.
+- GIF previews and native-pixel atlas preparation: Docs/ArtPreview/AnimalWork-5Frames-2026-10-26/.
+- Work-frame timing proportions: 18%, 22%, 10%, 20%, 30% of actual simulation progress.
+- No Unity execution, Play mode, testing, compilation validation or builds were performed.
+
+Original 2026-10-21 generation record follows:
 Generated with built-in image_gen, transparent_background=true.
 Final files: Assets/RailwayAnimals/Resources/Art/
 Bear and raccoon use BeaverActions-v1.png as their direct animation template.

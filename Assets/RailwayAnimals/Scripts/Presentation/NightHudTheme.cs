@@ -32,10 +32,14 @@ namespace RailwayAnimals
             frameTexture = RoundedTexture(true);
             Fill = Slice(fillTexture, "Night HUD fill");
             Frame = Slice(frameTexture, "Night HUD frame");
-            railTexture = RailTexture();
-            Rail = Sprite.Create(railTexture, new Rect(0, 0, 64, 64), Vector2.one * 0.5f,
-                100, 0, SpriteMeshType.FullRect);
-            Rail.name = "HUD rail icon";
+            Rail = GameplayArt.Get(GameplaySprite.RailBundle);
+            if (Rail == null)
+            {
+                railTexture = RailTexture();
+                Rail = Sprite.Create(railTexture, new Rect(0, 0, 64, 64), Vector2.one * 0.5f,
+                    100, 0, SpriteMeshType.FullRect);
+                Rail.name = "HUD rail icon";
+            }
             var atlas = Resources.Load<Texture2D>("Art/ForestWorkshop-UI-v3");
             if (atlas != null)
             {
@@ -195,8 +199,10 @@ namespace RailwayAnimals
         public void Dispose()
         {
             foreach (var surface in surfaces) if (surface != null) Object.Destroy(surface);
-            Object.Destroy(Fill); Object.Destroy(Frame); Object.Destroy(Rail);
-            Object.Destroy(fillTexture); Object.Destroy(frameTexture); Object.Destroy(railTexture);
+            Object.Destroy(Fill); Object.Destroy(Frame);
+            Object.Destroy(fillTexture); Object.Destroy(frameTexture);
+            // The atlas sprite belongs to GameplayArt and is also used in-world.
+            if (railTexture != null) { Object.Destroy(Rail); Object.Destroy(railTexture); }
         }
     }
 }

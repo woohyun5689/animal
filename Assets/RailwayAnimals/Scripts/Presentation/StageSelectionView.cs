@@ -171,7 +171,7 @@ namespace RailwayAnimals
             selectionState.text = !available ? "아직 열리지 않은 역" : host.IsStageCleared(selected) ?
                 "완료한 단계 · 다시 여행할 수 있어요" : selected == 1 ? "1단계 · 튜토리얼" : "새로운 숲길이 기다려요";
             selectionTip.text = !available ? $"{selected - 1}단계를 완료하면 열립니다." :
-                currentGame ? (host.WorkshopChangesPending ? "계속하기는 기존 능력치를 유지합니다.\n‘새로 시작’은 현재 판을 초기화하고 변경을 적용해요." : "돌아간 뒤 ‘출발·재개’를 누르면 이어서 진행해요.\n‘새로 시작’은 현재 판을 초기화합니다.") :
+                currentGame ? (host.WorkshopChangesPending ? "계속하기는 기존 능력치를 유지합니다.\n‘새로 시작’은 현재 판을 초기화하고 변경을 적용해요." : "오른쪽 위 메뉴에서 출발·계속하기를 눌러요.\n‘새로 시작’은 현재 판을 초기화합니다.") :
                 selected != host.StageNumber && host.HasEnteredStage && !host.Game.Finished ?
                 "다른 단계를 시작하면 현재 플레이는 초기화됩니다.\n완료한 단계 기록은 유지됩니다." : StageCatalog.Tip(selected);
             start.interactable = available;

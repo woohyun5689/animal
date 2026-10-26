@@ -47,7 +47,7 @@ namespace RailwayAnimals
                 if (motion != AnimalMotion.Walk) walkDistance = 0;
                 // Covers ordinary moves, trips to gather/build, and supply trips.
                 walkDistance = Mathf.Repeat(walkDistance + movement.magnitude, 1.2f);
-                frame = Mathf.FloorToInt(walkDistance / 1.2f * 4);
+                frame = Mathf.FloorToInt(walkDistance / 1.2f * AnimalAnimationArt.WalkFrameCount);
                 facing = movement;
             }
             else if (advanced)
@@ -67,13 +67,24 @@ namespace RailwayAnimals
                     next = AnimalMotion.Build;
                     facing = (Vector2)game.Frontier.cell - animal.Position;
                 }
-                // Wind-up, strike and recovery follow the actual work progress;
-                // pauses, speed multipliers and interrupted orders cannot drift.
-                frame = Mathf.Min(3, Mathf.FloorToInt(Mathf.Clamp01(animal.Progress) * 4));
+                // Five poses use the selected GIF's timing proportions, scaled
+                // to actual work progress rather than a separate playback clock.
+                // Pauses, speed multipliers and interrupted orders cannot drift.
+                frame = WorkFrame(animal.Progress);
             }
             if (Mathf.Abs(facing.x) > 0.001f) body.flipX = facing.x < 0;
             motion = next;
             Show(animal.Id, next, frame);
+        }
+
+        static int WorkFrame(float progress)
+        {
+            // Ready 18%, wind-up 22%, downswing 10%, impact 20%, recovery 30%.
+            if (progress < 0.18f) return 0;
+            if (progress < 0.40f) return 1;
+            if (progress < 0.50f) return 2;
+            if (progress < 0.70f) return 3;
+            return AnimalAnimationArt.WorkFrameCount - 1;
         }
 
         void Show(int animalId, AnimalMotion next, int frame)

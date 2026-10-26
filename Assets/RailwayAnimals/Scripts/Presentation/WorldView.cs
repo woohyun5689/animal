@@ -6,8 +6,10 @@ namespace RailwayAnimals
     public sealed class WorldView : MonoBehaviour
     {
         public Camera WorldCamera { get; private set; }
+        Camera backgroundCamera;
         RailwaySimulation game;
         Transform world, trackRoot, gridRoot, train;
+        LandscapeArtView landscape;
         readonly List<Transform> animals = new List<Transform>();
         readonly List<AnimalSpriteAnimator> animalAnimators = new List<AnimalSpriteAnimator>();
         readonly List<SpriteRenderer> selections = new List<SpriteRenderer>();
@@ -23,7 +25,7 @@ namespace RailwayAnimals
         Transform endpoint;
         int previousRailCount = -1, previousComplete = -1;
         float zoomScale = 1f;
-        bool fitWholeMap;
+        bool atMaximumZoom;
         static readonly Color Ground = new Color(0.22f, 0.34f, 0.26f);
         static readonly Color Ink = new Color(0.10f, 0.16f, 0.17f);
         static readonly Color Gold = new Color(1f, 0.77f, 0.36f);
@@ -32,7 +34,7 @@ namespace RailwayAnimals
         public void Initialize(RailwaySimulation simulation)
         {
             game = simulation;
-            zoomScale = 1f; fitWholeMap = false;
+            zoomScale = 1f; atMaximumZoom = false;
             if (world != null) { world.gameObject.SetActive(false); Destroy(world.gameObject); }
             animals.Clear(); selections.Clear(); cargos.Clear(); progressBars.Clear(); resources.Clear(); resourceRings.Clear(); resourceBars.Clear();
             animalAnimators.Clear();
@@ -54,6 +56,7 @@ namespace RailwayAnimals
             WorldCamera.clearFlags = CameraClearFlags.SolidColor;
             WorldCamera.nearClipPlane = 0.1f;
             WorldCamera.farClipPlane = 100f;
+            ConfigureScreenBackground();
             DrawMap();
             foreach (var node in game.Map.Nodes) DrawResource(node);
             foreach (var animal in game.Animals) DrawAnimal(animal);
@@ -63,6 +66,29 @@ namespace RailwayAnimals
             endpoint = Shape(world, "Path tip", diamond, Vector2.zero, Vector2.one * 0.32f, Gold, 8).transform;
             FocusTrain();
             Render(new HashSet<int>(), false, 1f);
+        }
+
+        void ConfigureScreenBackground()
+        {
+            if (backgroundCamera == null)
+            {
+                var cameraObject = new GameObject("Screen background camera", typeof(Camera));
+                cameraObject.transform.SetParent(transform, false);
+                backgroundCamera = cameraObject.GetComponent<Camera>();
+            }
+            // The world camera clears only its viewport. Clear the whole screen
+            // first so HUD gaps and safe-area margins cannot retain an old menu
+            // or pixels from a previously larger world viewport.
+            backgroundCamera.rect = new Rect(0, 0, 1, 1);
+            backgroundCamera.depth = WorldCamera.depth - 1f;
+            backgroundCamera.targetDisplay = WorldCamera.targetDisplay;
+            backgroundCamera.clearFlags = CameraClearFlags.SolidColor;
+            backgroundCamera.backgroundColor = NightHudTheme.Backdrop;
+            backgroundCamera.cullingMask = 0;
+            backgroundCamera.orthographic = true;
+            backgroundCamera.useOcclusionCulling = false;
+            backgroundCamera.allowHDR = false;
+            backgroundCamera.allowMSAA = false;
         }
 
         Sprite MakeSprite(int shape)
@@ -115,15 +141,17 @@ namespace RailwayAnimals
 
         void DrawMap()
         {
-            Shape(world, "Meadow", square, new Vector2((game.Map.Width - 1) / 2f, (game.Map.Height - 1) / 2f), new Vector2(game.Map.Width, game.Map.Height), Ground, -20);
-            if (game.Config.campaignStage <= 1)
-                Shape(world, "Railway clearing", square, new Vector2(game.Map.Width / 2f - 0.5f, 12), new Vector2(game.Map.Width, 7.3f), new Color(0.32f, 0.42f, 0.29f), -18);
-            var random = new System.Random(7001);
-            for (int i = 0; i < 520; i++)
+            landscape = world.gameObject.AddComponent<LandscapeArtView>();
+            if (!landscape.Initialize(game))
             {
-                Vector2 p = new Vector2((float)random.NextDouble() * game.Map.Width - 0.5f, (float)random.NextDouble() * game.Map.Height - 0.5f);
-                var c = i % 3 == 0 ? new Color(0.64f, 0.68f, 0.39f, 0.25f) : new Color(0.12f, 0.28f, 0.20f, 0.22f);
-                Shape(world, "Grass", diamond, p, new Vector2(0.10f, 0.22f), c, -15);
+                Shape(world, "Meadow", square, new Vector2((game.Map.Width - 1) / 2f, (game.Map.Height - 1) / 2f), new Vector2(game.Map.Width, game.Map.Height), Ground, -20);
+                var random = new System.Random(7001);
+                for (int i = 0; i < 520; i++)
+                {
+                    Vector2 p = new Vector2((float)random.NextDouble() * game.Map.Width - 0.5f, (float)random.NextDouble() * game.Map.Height - 0.5f);
+                    var c = i % 3 == 0 ? new Color(0.64f, 0.68f, 0.39f, 0.25f) : new Color(0.12f, 0.28f, 0.20f, 0.22f);
+                    Shape(world, "Grass", diamond, p, new Vector2(0.10f, 0.22f), c, -15);
+                }
             }
             // One continuous painted mass follows each connected obstacle outline.
             var rockMasses = world.gameObject.AddComponent<RockMassView>();
@@ -229,7 +257,15 @@ namespace RailwayAnimals
                 Line(approach, tip + new Vector2(-0.16f, -0.15f), tip, 0.06f, Gold, 1);
             }
             var station = Group(world, "Destination station", game.Config.destination + new Vector2(0, 2));
-            Shape(world, "Platform", square, game.Config.PlatformCenter, new Vector2(game.Config.PlatformWidth, 0.55f), new Color(0.71f, 0.63f, 0.45f), 0);
+            var platformArt = GameplayArt.Get(GameplaySprite.Platform);
+            if (platformArt != null)
+            {
+                var platform = Shape(world, "Illustrated platform", platformArt, game.Config.PlatformCenter,
+                    Vector2.one, Color.white, 0);
+                platform.drawMode = SpriteDrawMode.Sliced;
+                platform.size = new Vector2(game.Config.PlatformWidth, 0.85f);
+            }
+            else Shape(world, "Platform", square, game.Config.PlatformCenter, new Vector2(game.Config.PlatformWidth, 0.55f), new Color(0.71f, 0.63f, 0.45f), 0);
             Shape(world, "Destination marker", circle, game.Config.destination, new Vector2(0.7f, 0.7f), new Color(1, 0.8f, 0.4f, 0.65f), 1);
             if (DrawArt(station, GameArt.Get(GameSprite.Station), Vector2.zero, new Vector2(3.2f, 2.3f), 5)) return;
             Shape(station, "House", square, Vector2.zero, new Vector2(2.4f, 1.5f), new Color(0.88f, 0.79f, 0.58f), 3);
@@ -258,9 +294,12 @@ namespace RailwayAnimals
         {
             if (trackRoot != null) { trackRoot.gameObject.SetActive(false); Destroy(trackRoot.gameObject); }
             trackRoot = Group(world, "Track and blueprints", Vector2.zero);
+            bool illustrated = landscape != null && landscape.Ready;
+            if (illustrated) landscape.RebuildRails(game.Rails);
             for (int i = 0; i < game.Rails.Count; i++)
             {
                 var rail = game.Rails[i];
+                if (rail.complete && illustrated) continue;
                 var root = Group(trackRoot, rail.complete ? "Built track" : "Blueprint", rail.cell);
                 Vector2 previous = i > 0 ? (Vector2)(game.Rails[i - 1].cell - rail.cell) : Vector2.left;
                 Vector2 next = i + 1 < game.Rails.Count ? (Vector2)(game.Rails[i + 1].cell - rail.cell) : -previous;
@@ -289,6 +328,7 @@ namespace RailwayAnimals
         {
             if (game == null) return;
             if (game.Rails.Count != previousRailCount || game.CompletedCount != previousComplete) RebuildRails();
+            planning = planning && game.CanEditRailPlan;
             gridRoot.gameObject.SetActive(planning);
             endpoint.position = (Vector2)game.Rails[game.Rails.Count - 1].cell;
             endpoint.localScale = Vector3.one * (0.3f + 0.05f * Mathf.Sin(Time.unscaledTime * 4));
@@ -306,7 +346,8 @@ namespace RailwayAnimals
                 cargos[i].gameObject.SetActive(animal.CargoCount > 0);
                 var cargoRenderer = cargos[i].GetComponent<SpriteRenderer>();
                 Sprite cargoArt = animal.CargoKind == Item.Wood ? GameArt.Get(GameSprite.Logs) :
-                    animal.CargoKind == Item.Ore ? GameArt.Get(GameSprite.Ore) : null;
+                    animal.CargoKind == Item.Ore ? GameArt.Get(GameSprite.Ore) :
+                    animal.CargoKind == Item.Rail ? GameplayArt.Get(GameplaySprite.RailBundle) : null;
                 cargoRenderer.sprite = cargoArt != null ? cargoArt : square;
                 cargoRenderer.color = cargoArt != null ? Color.white : Gold;
                 Vector2 cargoScale = GameArt.Fit(cargoRenderer.sprite, new Vector2(0.34f, 0.30f));
@@ -334,7 +375,7 @@ namespace RailwayAnimals
 
         public void ShowPlanCursor(Vector2Int cell)
         {
-            if (IsWholeMapVisible) { HidePlanCursor(); return; }
+            if (!game.CanEditRailPlan || IsWholeMapVisible) { HidePlanCursor(); return; }
             ghost.gameObject.SetActive(game.Map.Inside(cell)); ghost.transform.position = (Vector2)cell;
             bool valid = game.CanAppend(cell, out _);
             ghost.color = valid ? new Color(0.4f, 0.95f, 0.78f, 0.35f) : new Color(1, 0.35f, 0.29f, 0.35f);
@@ -342,36 +383,40 @@ namespace RailwayAnimals
         public void HidePlanCursor() { if (ghost != null) ghost.gameObject.SetActive(false); }
         public Vector2 ScreenToWorld(Vector2 screen) => WorldCamera.ScreenToWorldPoint(new Vector3(screen.x, screen.y, 10));
         float CameraAspect => Mathf.Max(0.01f, WorldCamera.pixelWidth / (float)Mathf.Max(1, WorldCamera.pixelHeight));
-        // Include the small interval before maximum zoom-out where the entire
-        // map already fits, rather than relying only on the padded fit limit.
+        // A matching viewport aspect can still show the whole map. Keep that
+        // overview read-only, even though portrait zoom normally shows a slice.
         public bool IsWholeMapVisible => WorldCamera != null && game != null &&
             WorldCamera.orthographicSize * 2 >= game.Map.Height - 0.001f &&
             WorldCamera.orthographicSize * 2 * CameraAspect >= game.Map.Width - 0.001f;
         float DefaultZoomSize => Mathf.Max(8, game.Config.portraitVisibleColumns) * 0.5f / CameraAspect;
-        float MinimumZoomSize => 3f / CameraAspect; // Six visible columns for close work.
-        float MaximumZoomSize => Mathf.Max(MinimumZoomSize,
-            Mathf.Max((game.Map.Width + 2f) * 0.5f / CameraAspect, (game.Map.Height + 2f) * 0.5f));
+        float MinimumZoomSize => Mathf.Min(3f / CameraAspect, MaximumZoomSize); // Up to six visible columns for close work.
+        // Keep the camera rectangle inside the terrain on both axes. A wide
+        // stage is explored by panning rather than shrinking into a thin strip.
+        float MaximumZoomSize => Mathf.Max(0.1f,
+            Mathf.Min(game.Map.Width * 0.5f / CameraAspect, game.Map.Height * 0.5f));
 
         void ApplyZoomSize()
         {
-            WorldCamera.orthographicSize = Mathf.Clamp(fitWholeMap ? MaximumZoomSize : DefaultZoomSize * zoomScale,
+            WorldCamera.orthographicSize = Mathf.Clamp(atMaximumZoom ? MaximumZoomSize : DefaultZoomSize * zoomScale,
                 MinimumZoomSize, MaximumZoomSize);
-            zoomScale = WorldCamera.orthographicSize / DefaultZoomSize;
-            fitWholeMap = Mathf.Approximately(WorldCamera.orthographicSize, MaximumZoomSize);
+            // A viewport change may temporarily clamp the requested zoom. Keep
+            // that request, so showing/hiding HUD panels does not accumulate drift.
         }
         void ResetZoom()
         {
-            zoomScale = 1f; fitWholeMap = false;
+            zoomScale = 1f; atMaximumZoom = false;
             ApplyZoomSize();
         }
         public void FocusTrain()
         {
+            if (game == null || !game.CanAcceptPlayerCommands) return;
             ResetZoom();
             WorldCamera.transform.position = new Vector3(game.TrainPosition.x + 1.5f, game.TrainPosition.y - 0.4f, -10);
             ClampCamera();
         }
         public void FocusPoint(Vector2 point)
         {
+            if (game == null || !game.CanAcceptPlayerCommands) return;
             ResetZoom();
             WorldCamera.transform.position = new Vector3(point.x, point.y, -10);
             ClampCamera();
@@ -382,12 +427,13 @@ namespace RailwayAnimals
         }
         public void ZoomAt(float sizeFactor, Vector2 previousScreenAnchor, Vector2 screenAnchor)
         {
-            if (WorldCamera == null || float.IsNaN(sizeFactor) || float.IsInfinity(sizeFactor) || sizeFactor <= 0) return;
+            if (game == null || !game.CanAcceptPlayerCommands || WorldCamera == null ||
+                float.IsNaN(sizeFactor) || float.IsInfinity(sizeFactor) || sizeFactor <= 0) return;
             Vector2 anchor = ScreenToWorld(previousScreenAnchor);
             float size = Mathf.Clamp(WorldCamera.orthographicSize * sizeFactor, MinimumZoomSize, MaximumZoomSize);
             WorldCamera.orthographicSize = size;
             zoomScale = size / DefaultZoomSize;
-            fitWholeMap = Mathf.Approximately(size, MaximumZoomSize);
+            atMaximumZoom = Mathf.Approximately(size, MaximumZoomSize);
             // Keep the world under the mouse or moving pinch midpoint anchored.
             Vector2 correction = anchor - ScreenToWorld(screenAnchor);
             WorldCamera.transform.position += new Vector3(correction.x, correction.y, 0);
@@ -397,13 +443,14 @@ namespace RailwayAnimals
         {
             if (WorldCamera == null || viewport.width <= 0 || viewport.height <= 0) return;
             WorldCamera.rect = viewport;
-            // HUD layout runs every frame; retain the user's zoom and refit an
-            // overview when the safe area or tutorial panel changes its aspect.
+            // HUD layout runs every frame; retain the requested zoom and keep
+            // the maximum terrain-filling view when the safe area changes.
             ApplyZoomSize();
             ClampCamera();
         }
         public void Pan(Vector2 screenDelta)
         {
+            if (game == null || !game.CanAcceptPlayerCommands || WorldCamera == null) return;
             float units = WorldCamera.orthographicSize * 2 / Mathf.Max(1, WorldCamera.pixelHeight);
             WorldCamera.transform.position -= new Vector3(screenDelta.x * units, screenDelta.y * units, 0);
             ClampCamera();
@@ -418,6 +465,7 @@ namespace RailwayAnimals
         }
         void OnDestroy()
         {
+            if (backgroundCamera != null) Destroy(backgroundCamera.gameObject);
             if (square != null) Destroy(square);
             if (circle != null) Destroy(circle);
             if (diamond != null) Destroy(diamond);

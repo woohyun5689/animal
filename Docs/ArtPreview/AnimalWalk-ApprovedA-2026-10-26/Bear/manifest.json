@@ -1,0 +1,367 @@
+{
+  "animal": "Bear",
+  "name": "곰",
+  "status": "Revision preview; user acceptance pending",
+  "identity": "A: approved five-frame work art",
+  "columns": 4,
+  "rows": 3,
+  "cellWidth": 400,
+  "cellHeight": 330,
+  "normalCycleMs": 1200,
+  "slowCycleMs": 2400,
+  "encodedPages": 12,
+  "delay": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+  ],
+  "changes": "Two separately authored six-frame foot swings; bear far-half frame 2 repaired; raccoon far frames ordered by lift/landing pose.",
+  "preparation": "Full-sprite crop, uniform scale, horizontal nose registration, atlas/GIF assembly. No body-part painting or warping.",
+  "frames": [
+    {
+      "frame": 1,
+      "half": "far-foot swing / near-foot support",
+      "source": "exec-4a56fd3d-ea75-4028-808d-ed302017529a.png",
+      "sourceIndex": 1,
+      "crop": {
+        "left": 163,
+        "top": 39,
+        "width": 298,
+        "height": 379
+      },
+      "sourceCell": {
+        "x": 0,
+        "y": 0,
+        "width": 563,
+        "height": 466
+      },
+      "registration": {
+        "height": 260,
+        "width": 204,
+        "left": 108,
+        "top": 30,
+        "nose": {
+          "x": 225.30375437330324,
+          "y": 109.61085049969397
+        }
+      }
+    },
+    {
+      "frame": 2,
+      "half": "far-foot swing / near-foot support",
+      "source": "exec-3ff8fba4-53bc-4233-80d6-16852657ea8d.png",
+      "sourceIndex": 2,
+      "crop": {
+        "left": 119,
+        "top": 40,
+        "width": 299,
+        "height": 377
+      },
+      "sourceCell": {
+        "x": 563,
+        "y": 0,
+        "width": 564,
+        "height": 466
+      },
+      "registration": {
+        "height": 260,
+        "width": 206,
+        "left": 107,
+        "top": 30,
+        "nose": {
+          "x": 225.61862824643336,
+          "y": 108.44212151527793
+        }
+      }
+    },
+    {
+      "frame": 3,
+      "half": "far-foot swing / near-foot support",
+      "source": "exec-4a56fd3d-ea75-4028-808d-ed302017529a.png",
+      "sourceIndex": 3,
+      "crop": {
+        "left": 78,
+        "top": 40,
+        "width": 295,
+        "height": 378
+      },
+      "sourceCell": {
+        "x": 1127,
+        "y": 0,
+        "width": 563,
+        "height": 466
+      },
+      "registration": {
+        "height": 260,
+        "width": 203,
+        "left": 109,
+        "top": 30,
+        "nose": {
+          "x": 223.5094023796238,
+          "y": 108.92702788291874
+        }
+      }
+    },
+    {
+      "frame": 4,
+      "half": "far-foot swing / near-foot support",
+      "source": "exec-4a56fd3d-ea75-4028-808d-ed302017529a.png",
+      "sourceIndex": 4,
+      "crop": {
+        "left": 160,
+        "top": 27,
+        "width": 300,
+        "height": 377
+      },
+      "sourceCell": {
+        "x": 0,
+        "y": 466,
+        "width": 563,
+        "height": 465
+      },
+      "registration": {
+        "height": 260,
+        "width": 207,
+        "left": 106,
+        "top": 30,
+        "nose": {
+          "x": 227.39590934298477,
+          "y": 108.52457604856835
+        }
+      }
+    },
+    {
+      "frame": 5,
+      "half": "far-foot swing / near-foot support",
+      "source": "exec-4a56fd3d-ea75-4028-808d-ed302017529a.png",
+      "sourceIndex": 5,
+      "crop": {
+        "left": 123,
+        "top": 26,
+        "width": 316,
+        "height": 378
+      },
+      "sourceCell": {
+        "x": 563,
+        "y": 466,
+        "width": 564,
+        "height": 465
+      },
+      "registration": {
+        "height": 260,
+        "width": 217,
+        "left": 102,
+        "top": 30,
+        "nose": {
+          "x": 233.7287296210453,
+          "y": 108.98729555014097
+        }
+      }
+    },
+    {
+      "frame": 6,
+      "half": "far-foot swing / near-foot support",
+      "source": "exec-4a56fd3d-ea75-4028-808d-ed302017529a.png",
+      "sourceIndex": 6,
+      "crop": {
+        "left": 76,
+        "top": 26,
+        "width": 318,
+        "height": 377
+      },
+      "sourceCell": {
+        "x": 1127,
+        "y": 466,
+        "width": 563,
+        "height": 465
+      },
+      "registration": {
+        "height": 260,
+        "width": 219,
+        "left": 97,
+        "top": 30,
+        "nose": {
+          "x": 240.38801241680636,
+          "y": 109.85321470088536
+        }
+      }
+    },
+    {
+      "frame": 7,
+      "half": "near-foot swing / far-foot support",
+      "source": "exec-82102364-5d1a-4447-a6a1-45025d159dcf.png",
+      "sourceIndex": 1,
+      "crop": {
+        "left": 167,
+        "top": 35,
+        "width": 348,
+        "height": 396
+      },
+      "sourceCell": {
+        "x": 0,
+        "y": 0,
+        "width": 564,
+        "height": 465
+      },
+      "registration": {
+        "height": 260,
+        "width": 228,
+        "left": 93,
+        "top": 30,
+        "nose": {
+          "x": 259.62812318777947,
+          "y": 114.98768615741483
+        }
+      }
+    },
+    {
+      "frame": 8,
+      "half": "near-foot swing / far-foot support",
+      "source": "exec-82102364-5d1a-4447-a6a1-45025d159dcf.png",
+      "sourceIndex": 2,
+      "crop": {
+        "left": 113,
+        "top": 35,
+        "width": 343,
+        "height": 396
+      },
+      "sourceCell": {
+        "x": 564,
+        "y": 0,
+        "width": 563,
+        "height": 465
+      },
+      "registration": {
+        "height": 260,
+        "width": 225,
+        "left": 95,
+        "top": 30,
+        "nose": {
+          "x": 255.82244587448912,
+          "y": 114.87183228574294
+        }
+      }
+    },
+    {
+      "frame": 9,
+      "half": "near-foot swing / far-foot support",
+      "source": "exec-82102364-5d1a-4447-a6a1-45025d159dcf.png",
+      "sourceIndex": 3,
+      "crop": {
+        "left": 61,
+        "top": 37,
+        "width": 341,
+        "height": 393
+      },
+      "sourceCell": {
+        "x": 1127,
+        "y": 0,
+        "width": 564,
+        "height": 465
+      },
+      "registration": {
+        "height": 260,
+        "width": 226,
+        "left": 94,
+        "top": 30,
+        "nose": {
+          "x": 255.04258986513008,
+          "y": 113.61077416823719
+        }
+      }
+    },
+    {
+      "frame": 10,
+      "half": "near-foot swing / far-foot support",
+      "source": "exec-82102364-5d1a-4447-a6a1-45025d159dcf.png",
+      "sourceIndex": 4,
+      "crop": {
+        "left": 167,
+        "top": 13,
+        "width": 348,
+        "height": 392
+      },
+      "sourceCell": {
+        "x": 0,
+        "y": 465,
+        "width": 564,
+        "height": 465
+      },
+      "registration": {
+        "height": 260,
+        "width": 231,
+        "left": 90,
+        "top": 30,
+        "nose": {
+          "x": 261.03284205145695,
+          "y": 114.98036292383716
+        }
+      }
+    },
+    {
+      "frame": 11,
+      "half": "near-foot swing / far-foot support",
+      "source": "exec-82102364-5d1a-4447-a6a1-45025d159dcf.png",
+      "sourceIndex": 5,
+      "crop": {
+        "left": 124,
+        "top": 18,
+        "width": 347,
+        "height": 382
+      },
+      "sourceCell": {
+        "x": 564,
+        "y": 465,
+        "width": 563,
+        "height": 465
+      },
+      "registration": {
+        "height": 260,
+        "width": 236,
+        "left": 86,
+        "top": 30,
+        "nose": {
+          "x": 260.46580628564084,
+          "y": 110.59879732452922
+        }
+      }
+    },
+    {
+      "frame": 12,
+      "half": "near-foot swing / far-foot support",
+      "source": "exec-82102364-5d1a-4447-a6a1-45025d159dcf.png",
+      "sourceIndex": 6,
+      "crop": {
+        "left": 69,
+        "top": 18,
+        "width": 347,
+        "height": 402
+      },
+      "sourceCell": {
+        "x": 1127,
+        "y": 465,
+        "width": 564,
+        "height": 465
+      },
+      "registration": {
+        "height": 260,
+        "width": 224,
+        "left": 96,
+        "top": 30,
+        "nose": {
+          "x": 258.6151636990237,
+          "y": 116.17359246972784
+        }
+      }
+    }
+  ]
+}
