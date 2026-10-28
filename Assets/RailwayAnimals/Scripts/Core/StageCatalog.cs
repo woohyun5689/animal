@@ -94,7 +94,10 @@ namespace RailwayAnimals
         static readonly float[] StopAllowances = { 90f, 80f, 70f, 62f, 56f, 50f, 46f };
 
         public static string Chapter(int stage) => stage == 1 ? "첫 출발 · 튜토리얼" : Chapters[(Mathf.Clamp(stage, 1, Count) - 1) / 10];
-        public static string Tip(int stage) => stage == 1 ? "안내를 따라 배워요. 정차 시간으로 실패하지 않습니다." : Tips[(Mathf.Clamp(stage, 1, Count) - 1) / 10];
+        public static string Tip(int stage) => stage == 1 ? "안내를 따라 배워요. 정차 시간으로 실패하지 않습니다." :
+            stage == 2 ? "제작기 이상 예고가 뜨면 동물 한 마리를 선택해 보내세요. 미리 정비할 수 있어요." :
+            stage == 3 ? "바위 옆 선로의 낙석 예고를 살피고 정리하거나 우회하세요." :
+            Tips[(Mathf.Clamp(stage, 1, Count) - 1) / 10];
 
         static CampaignStageCollection layouts;
 

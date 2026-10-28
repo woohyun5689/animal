@@ -1,3 +1,5 @@
+using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -12,7 +14,7 @@ namespace RailwayAnimals
         public WorldView View { get; private set; }
         public GameHud Hud { get; private set; }
         public WorkshopProgress Workshop { get; private set; }
-        public StageClearReward LastClearReward { get; private set; } = StageClearReward.None;
+        public StageReward LastStageReward { get; private set; } = StageReward.None;
         public float BaseCraftSeconds { get; private set; }
         public int BaseRailStockTarget { get; private set; }
         public float BaseSupplyDistance { get; private set; }
@@ -21,7 +23,10 @@ namespace RailwayAnimals
         public bool HasEnteredStage { get; private set; }
         public float CountdownElapsed { get; private set; } = -1f;
         public bool CountingDown => CountdownElapsed >= 0;
-        public bool CanUseGameplayControls => Game.CanAcceptPlayerCommands && !CountingDown;
+        public bool CanUseGameplayControls => Game.CanAcceptPlayerCommands && !CountingDown && !ScreenTransitionActive;
+        public bool ScreenTransitionActive => screenTransitionActive || Time.frameCount <= transitionFinishedFrame;
+        bool screenTransitionActive;
+        int transitionFinishedFrame = -1;
         bool stageEntryPending, countdownForTutorial;
         bool applicationFocused = true, applicationPaused;
         DepartureAudio departureAudio;
@@ -43,9 +48,21 @@ namespace RailwayAnimals
         const string CurrentStageKey = "RailwayAnimals.Campaign.v1.Current";
         GameConfig stageConfig;
         int appliedWorkshopRevision;
-        bool recordedWin;
-        bool pointerActive, pointerDragged, pointerOnUI;
+        bool recordedResult;
+        enum WorldTapKind { Ground, Animal, Resource, Blueprint, Train, Incident, Plan }
+        struct WorldTapTarget
+        {
+            public WorldTapKind kind;
+            public Vector2Int cell;
+            public int animalId;
+            public ResourceNode resource;
+            public RailCell rail;
+            public JourneyIncident incident;
+        }
+        bool pointerActive, pointerDragged, pointerOnUI, pointerIsTouch;
         Vector2 pointerStart, pointerLast;
+        WorldTapTarget pressedTarget;
+        float pointerDragThreshold;
         int trackedFinger = -1;
         bool pinchActive, pinchBlocked, suppressTouchUntilRelease;
         int pinchFingerA = -1, pinchFingerB = -1;
@@ -79,6 +96,9 @@ namespace RailwayAnimals
 
         void Update()
         {
+            // No world ticks, countdown beats, Back shortcuts or gameplay input
+            // can pass through a transition, including its final release frame.
+            if (ScreenTransitionActive) { Hud.Render(); return; }
             if (!Game.CanEditRailPlan && Planning) ClosePlanning();
             if (Hud.MenuOpen)
             {
@@ -130,7 +150,7 @@ namespace RailwayAnimals
                 Planning = false; pointerActive = false;
                 View.HidePlanCursor();
             }
-            RecordStageWin();
+            RecordStageResult();
             gameAudio.Observe(Game);
             float interpolation = Game.Finished ? 1f : Mathf.Clamp01(accumulator / Step);
             View.ClampCamera(); View.Render(Selected, Planning, interpolation); Hud.Render();
@@ -138,7 +158,7 @@ namespace RailwayAnimals
 
         public void Restart()
         {
-            LoadStage(StageNumber);
+            StartFreshStage(StageNumber);
         }
 
         void CreateStage()
@@ -156,16 +176,19 @@ namespace RailwayAnimals
             HasEnteredStage = false;
             CountdownElapsed = -1f;
             stageEntryPending = true;
-            recordedWin = false;
-            LastClearReward = StageClearReward.None;
+            recordedResult = false;
+            LastStageReward = StageReward.None;
         }
 
-        void RecordStageWin()
+        void RecordStageResult()
         {
-            if (recordedWin || Game.Phase != GamePhase.Won) return;
-            recordedWin = true;
-            LastClearReward = Workshop.AwardStageClear(StageNumber);
+            if (recordedResult || Game == null || !Game.Finished) return;
+            recordedResult = true;
+            bool won = Game.Phase == GamePhase.Won;
+            LastStageReward = won ? Workshop.AwardStageClear(StageNumber) :
+                Workshop.AwardStageFailure(StageNumber, Game.NewRailsBuilt);
             WorkshopSave.Save(Workshop);
+            if (!won) return;
             campaign.RecordClear(StageNumber);
             PlayerPrefs.SetInt(CurrentStageKey, Mathf.Min(StageNumber + 1, StageCatalog.Count));
             CampaignSave.Save(campaign);
@@ -173,42 +196,32 @@ namespace RailwayAnimals
 
         public void NextStage()
         {
-            if (Game.Phase != GamePhase.Won || !HasNextStage) return;
-            RecordStageWin();
-            LoadStage(StageNumber + 1);
+            if (ScreenTransitionActive || Game.Phase != GamePhase.Won || !HasNextStage) return;
+            RecordStageResult();
+            StartFreshStage(StageNumber + 1);
         }
 
         public void BrowseStage(int direction)
         {
-            if (Game.Phase != GamePhase.Ready) return;
-            LoadStage(Mathf.Clamp(StageNumber + direction, 1, HighestUnlockedStage));
+            if (ScreenTransitionActive || Game.Phase != GamePhase.Ready) return;
+            StartFreshStage(Mathf.Clamp(StageNumber + direction, 1, HighestUnlockedStage));
         }
 
         public void ShowStageSelection()
         {
-            departureAudio.Stop();
-            gameAudio.StopWorld();
-            RecordStageWin();
-            PauseSimulation();
-            ResetPointerInput();
-            View.HidePlanCursor();
-            Hud.ShowStageSelection();
+            if (ScreenTransitionActive || Hud.StageSelectionOpen) return;
+            BeginScreenTransition("여행 지도로 가는 중", new Action[] { Hud.ShowStageSelection });
         }
 
         public void ShowWorkshop()
         {
-            departureAudio.Stop();
-            gameAudio.StopWorld();
-            RecordStageWin();
-            PauseSimulation();
-            ResetPointerInput();
-            View.HidePlanCursor();
-            Hud.ShowWorkshop();
+            if (ScreenTransitionActive || Hud.WorkshopOpen) return;
+            BeginScreenTransition("정비소로 가는 중", new Action[] { Hud.ShowWorkshop });
         }
 
         public void ShowGameplayMenu()
         {
-            if (CountingDown || Game.Finished || Hud.MenuOpen) return;
+            if (ScreenTransitionActive || CountingDown || Game.Finished || Hud.MenuOpen) return;
             departureAudio.Stop();
             gameAudio.StopWorld();
             PauseSimulation();
@@ -219,7 +232,7 @@ namespace RailwayAnimals
 
         public void ContinueGameplayFromMenu()
         {
-            if (!Hud.GameplayMenuOpen || Hud.MenuOpen || CountingDown || Game.Finished) return;
+            if (ScreenTransitionActive || !Hud.GameplayMenuOpen || Hud.MenuOpen || CountingDown || Game.Finished) return;
             Hud.CloseGameplayMenu();
             ResetPointerInput();
             if (Game.Phase == GamePhase.Ready) BeginCountdown(false);
@@ -229,7 +242,7 @@ namespace RailwayAnimals
 
         public void DismissGameplayMenu()
         {
-            if (!Hud.GameplayMenuOpen) return;
+            if (ScreenTransitionActive || !Hud.GameplayMenuOpen) return;
             // Closing a paused menu resumes play. During tutorial preparation,
             // closing it returns to editing; only the explicit Start action departs.
             if (Game.Phase == GamePhase.Paused) ContinueGameplayFromMenu();
@@ -243,6 +256,7 @@ namespace RailwayAnimals
 
         public bool UpgradeAnimal(int animal)
         {
+            if (ScreenTransitionActive) return false;
             if (!Hud.WorkshopOpen || !Workshop.Upgrade(animal)) { gameAudio.Play(GameSound.Reject); return false; }
             WorkshopSave.Save(Workshop);
             gameAudio.Play(GameSound.Upgrade);
@@ -251,6 +265,7 @@ namespace RailwayAnimals
 
         public bool UpgradeTrain(TrainUpgrade upgrade)
         {
+            if (ScreenTransitionActive) return false;
             if (!Hud.WorkshopOpen || !Workshop.UpgradeTrain(upgrade)) { gameAudio.Play(GameSound.Reject); return false; }
             WorkshopSave.Save(Workshop);
             gameAudio.Play(GameSound.Upgrade);
@@ -259,6 +274,7 @@ namespace RailwayAnimals
 
         public bool EquipAnimal(int animal, int item)
         {
+            if (ScreenTransitionActive) return false;
             if (!Hud.WorkshopOpen || !Workshop.Equip(animal, item)) { gameAudio.Play(GameSound.Reject); return false; }
             WorkshopSave.Save(Workshop);
             gameAudio.Play(GameSound.Confirm);
@@ -269,6 +285,7 @@ namespace RailwayAnimals
 
         public bool RemoveAnimalEquipment(int animal, EquipmentSlot slot)
         {
+            if (ScreenTransitionActive) return false;
             if (!Hud.WorkshopOpen || !Workshop.RemoveEquipment(animal, slot)) { gameAudio.Play(GameSound.Reject); return false; }
             WorkshopSave.Save(Workshop);
             gameAudio.Play(GameSound.Undo);
@@ -277,6 +294,7 @@ namespace RailwayAnimals
 
         public bool ClaimAnimalGift(int animal)
         {
+            if (ScreenTransitionActive) return false;
             if (!Hud.WorkshopOpen || !Workshop.Claim(animal, System.DateTime.Now)) { gameAudio.Play(GameSound.Reject); return false; }
             WorkshopSave.Save(Workshop);
             gameAudio.Play(GameSound.Gift);
@@ -286,32 +304,91 @@ namespace RailwayAnimals
         public void EnterStage(int stage)
         {
             // Use the same access limit as the stage map, including test access.
-            if (stage < 1 || stage > HighestUnlockedStage) return;
-            if (stage != StageNumber || Game.Finished || (!HasEnteredStage && WorkshopChangesPending)) LoadStage(stage);
-            HasEnteredStage = true;
-            Hud.ShowGameplay();
-            BeginStageEntry();
+            if (ScreenTransitionActive || stage < 1 || stage > HighestUnlockedStage) return;
+            if (stage != StageNumber || Game.Finished || (!HasEnteredStage && WorkshopChangesPending))
+            {
+                StartFreshStage(stage);
+                return;
+            }
+            BeginScreenTransition($"{stage}단계로 가는 중", new Action[] {
+                () => { HasEnteredStage = true; Hud.ShowGameplay(); }
+            }, true);
         }
 
         public void StartFreshStage(int stage)
         {
-            if (stage < 1 || stage > HighestUnlockedStage) return;
-            LoadStage(stage);
-            EnterStage(stage);
+            if (ScreenTransitionActive || stage < 1 || stage > HighestUnlockedStage) return;
+            // Yield between actual preparation stages so the overlay is visible
+            // before the synchronous simulation/world construction starts.
+            BeginScreenTransition($"{stage}단계로 가는 중", new Action[] {
+                () => PrepareStage(stage),
+                () => View.Initialize(Game),
+                () => { Hud.ResetView(); Hud.ShowGameplay(); View.Render(Selected, Planning, 0); }
+            }, true);
         }
 
-        void LoadStage(int stage)
+        void PrepareStage(int stage)
         {
+            // Settle a finished run before changing its stage number or clearing it.
+            // Restarting an unfinished run does not qualify as a failure reward.
+            RecordStageResult();
             StageNumber = Mathf.Clamp(stage, 1, HighestUnlockedStage);
             CreateStage();
-            // Restart and NextStage also enter gameplay without going through EnterStage.
             HasEnteredStage = true;
             accumulator = 0; Selected.Clear(); Planning = false;
             ResetPointerInput();
             PlayerPrefs.SetInt(CurrentStageKey, StageNumber);
             PlayerPrefs.Save();
-            View.Initialize(Game); Hud.ResetView();
-            if (!Hud.MenuOpen) BeginStageEntry();
+        }
+
+        void BeginScreenTransition(string destination, Action[] preparation, bool enterStage = false)
+        {
+            if (ScreenTransitionActive) return;
+            screenTransitionActive = true;
+            departureAudio.Stop();
+            gameAudio.StopWorld();
+            RecordStageResult();
+            PauseSimulation();
+            ResetPointerInput();
+            View.HidePlanCursor();
+            Hud.BeginLoading(destination);
+            StartCoroutine(PrepareScreen(preparation, enterStage));
+        }
+
+        IEnumerator PrepareScreen(Action[] preparation, bool enterStage)
+        {
+            bool prepared = false;
+            try
+            {
+                // Keep the source screen visible throughout the fade-in. Wait
+                // for a fully covered frame before hiding it or preparing data.
+                while (!Hud.LoadingCoverComplete || !applicationFocused || applicationPaused) yield return null;
+                yield return null;
+                for (int i = 0; i < preparation.Length; i++)
+                {
+                    while (!applicationFocused || applicationPaused) yield return null;
+                    preparation[i]();
+                    Hud.SetLoadingProgress((i + 1f) / preparation.Length);
+                    yield return null;
+                }
+                while (!Hud.LoadingReadyToReveal || !applicationFocused || applicationPaused) yield return null;
+                Hud.RevealAfterLoading();
+                while (!Hud.LoadingRevealComplete) yield return null;
+                // Keep the now-transparent raycast blocker until every held input
+                // has been released. The next screen only accepts a fresh action.
+                while (!applicationFocused || applicationPaused || Input.touchCount > 0 || Input.anyKey)
+                    yield return null;
+                prepared = true;
+            }
+            finally
+            {
+                // Also release the input gate if a preparation callback throws.
+                if (Hud != null) Hud.EndLoading();
+                ResetPointerInput();
+                transitionFinishedFrame = Time.frameCount;
+                screenTransitionActive = false;
+            }
+            if (prepared && enterStage) BeginStageEntry();
         }
 
         void BeginStageEntry()
@@ -342,7 +419,7 @@ namespace RailwayAnimals
 
         public void TogglePause()
         {
-            if (CountingDown || Game.Finished || Hud.MenuOpen) return;
+            if (ScreenTransitionActive || CountingDown || Game.Finished || Hud.MenuOpen) return;
             if (Hud.GameplayMenuOpen) { ContinueGameplayFromMenu(); return; }
             if (Game.Phase == GamePhase.Ready) BeginCountdown(false);
             else if (Game.Phase == GamePhase.Running) ShowGameplayMenu();
@@ -381,6 +458,43 @@ namespace RailwayAnimals
             if (!CanUseGameplayControls) return;
             View.FocusTrain();
         }
+        public void FocusIncident()
+        {
+            if (!CanUseGameplayControls || Game.Incidents.Current == null) return;
+            View.FocusPoint(Game.Incidents.Current.Target(Game));
+        }
+        public AnimalAgent SelectedIncidentResponder()
+        {
+            var incident = Game.Incidents.Current;
+            if (incident == null) return null;
+            AnimalAgent chosen = null;
+            float nearest = float.PositiveInfinity;
+            // Single-card selection is the normal touch flow. For a keyboard group,
+            // send only its nearest available member, with stable crew-order ties.
+            foreach (var animal in Game.Animals)
+            {
+                if (!Selected.Contains(animal.Id) || animal.IsStunned) continue;
+                float distance = (animal.Position - incident.Target(Game)).sqrMagnitude;
+                if (distance >= nearest) continue;
+                chosen = animal; nearest = distance;
+            }
+            return chosen;
+        }
+        public void RespondToIncident()
+        {
+            if (!CanUseGameplayControls || Game.Incidents.Current == null) return;
+            var animal = SelectedIncidentResponder();
+            if (animal == null)
+            {
+                Hud.ShowToast("아래에서 회복 중이지 않은 동물을 선택한 뒤 보내 주세요");
+                gameAudio.Play(GameSound.Reject);
+                return;
+            }
+            bool accepted = Game.RespondToIncident(animal, out string reason);
+            if (accepted) ClosePlanning();
+            Hud.ShowToast(reason);
+            gameAudio.Play(accepted ? GameSound.Confirm : GameSound.Reject);
+        }
         public void ToggleTrainSpeed()
         {
             if (!CanUseGameplayControls || !Game.ToggleTrainSpeed()) return;
@@ -408,7 +522,7 @@ namespace RailwayAnimals
         }
         public void TogglePlanning()
         {
-            if (CountingDown || Game.Finished || Game.RouteComplete) return;
+            if (ScreenTransitionActive || CountingDown || Game.Finished || Game.RouteComplete) return;
             if (!Planning && RailPlanningBlocked) { Hud.ShowToast(RailPlanningBlockReason); gameAudio.Play(GameSound.Reject); return; }
             Planning = !Planning; pointerActive = false;
             View.HidePlanCursor();
@@ -417,7 +531,7 @@ namespace RailwayAnimals
         }
         public void CancelPlan(bool all)
         {
-            if (CountingDown) return;
+            if (ScreenTransitionActive || CountingDown) return;
             if (!Game.CanEditRailPlan) { Hud.ShowToast(RailPlanningBlockReason); gameAudio.Play(GameSound.Reject); return; }
             int previous = Game.PendingCount;
             Game.CancelPlan(all);
@@ -462,7 +576,8 @@ namespace RailwayAnimals
 
         void ResetPointerInput()
         {
-            pointerActive = pointerDragged = pointerOnUI = false;
+            pointerActive = pointerDragged = pointerOnUI = pointerIsTouch = false;
+            pressedTarget = default;
             trackedFinger = pinchFingerA = pinchFingerB = -1;
             pinchActive = pinchBlocked = suppressTouchUntilRelease = false;
             pinchDistance = 0;
@@ -485,53 +600,72 @@ namespace RailwayAnimals
             if (View != null) View.HidePlanCursor();
         }
 
-        bool HandleCameraGesture()
+        // Match the portrait UI scale even on devices that report missing or
+        // incorrect DPI. Mouse drag sensitivity retains its existing setting.
+        float TouchScale => Mathf.Max(1f, Mathf.Min(Screen.width, Screen.height) / 360f);
+
+        void HandleTouchPointer()
         {
-            if (Input.touchCount >= 2)
+            int activeCount = 0;
+            bool allBegan = true;
+            Touch a = default, b = default;
+            for (int i = 0; i < Input.touchCount; i++)
+            {
+                Touch touch = Input.GetTouch(i);
+                if (touch.phase == TouchPhase.Ended || touch.phase == TouchPhase.Canceled) continue;
+                if (activeCount == 0) a = touch;
+                else if (activeCount == 1) b = touch;
+                activeCount++;
+                allBegan &= touch.phase == TouchPhase.Began;
+            }
+            // Ended contacts remain in Input.touchCount for their release frame.
+            // Fresh taps need no intervening frame with touchCount == 0.
+            if (suppressTouchUntilRelease && (activeCount == 0 || allBegan)) ResetPointerInput();
+            if (activeCount >= 2)
             {
                 if (pointerActive && pointerOnUI) pinchBlocked = true;
                 pointerActive = false; trackedFinger = -1;
                 suppressTouchUntilRelease = true;
                 View.HidePlanCursor();
                 // Wait for a fresh two-finger gesture after extra fingers or UI.
-                if (Input.touchCount != 2) pinchBlocked = true;
-                if (pinchBlocked) { pinchActive = false; return true; }
-                Touch a = Input.GetTouch(0), b = Input.GetTouch(1);
+                if (activeCount != 2) pinchBlocked = true;
+                if (pinchBlocked) { pinchActive = false; return; }
                 if (a.fingerId > b.fingerId) { Touch swap = a; a = b; b = swap; }
-                if (a.phase == TouchPhase.Ended || a.phase == TouchPhase.Canceled ||
-                    b.phase == TouchPhase.Ended || b.phase == TouchPhase.Canceled)
-                { pinchActive = false; return true; }
                 if (!OverWorld(a.position) || !OverWorld(b.position))
-                { pinchBlocked = true; pinchActive = false; return true; }
+                { pinchBlocked = true; pinchActive = false; return; }
                 float distance = Vector2.Distance(a.position, b.position);
                 Vector2 midpoint = (a.position + b.position) * 0.5f;
-                if (distance < 10f) { pinchActive = false; return true; }
+                if (distance < 10f) { pinchActive = false; return; }
                 if (pinchActive && pinchFingerA == a.fingerId && pinchFingerB == b.fingerId)
                     View.ZoomAt(pinchDistance / distance, pinchMidpoint, midpoint);
                 pinchActive = true; pinchFingerA = a.fingerId; pinchFingerB = b.fingerId;
                 pinchDistance = distance; pinchMidpoint = midpoint;
-                return true;
+                return;
             }
             // A leftover finger must not turn the pinch into a world tap or drag.
-            if (suppressTouchUntilRelease)
+            if (suppressTouchUntilRelease) { pinchActive = false; return; }
+
+            // Finish the tracked contact before accepting another Began in the
+            // same frame, regardless of the order returned by GetTouch.
+            bool trackedFound = false;
+            for (int i = 0; i < Input.touchCount && trackedFinger >= 0; i++)
             {
-                pinchActive = false;
-                if (Input.touchCount == 0) ResetPointerInput();
-                return true;
+                Touch touch = Input.GetTouch(i);
+                if (touch.fingerId != trackedFinger || touch.phase == TouchPhase.Began) continue;
+                trackedFound = true;
+                if (touch.phase == TouchPhase.Ended) { EndPointer(touch.position); trackedFinger = -1; }
+                else if (touch.phase == TouchPhase.Canceled)
+                { pointerActive = false; trackedFinger = -1; View.HidePlanCursor(); }
+                else MovePointer(touch.position);
+                break;
             }
-            if (Input.touchCount == 0)
+            if (!trackedFound) { pointerActive = false; trackedFinger = -1; }
+            if (activeCount == 1 && a.phase == TouchPhase.Began)
             {
-                float wheel = Input.mouseScrollDelta.y;
-                Vector2 mouse = Input.mousePosition;
-                if (Mathf.Abs(wheel) > 0.001f && OverWorld(mouse))
-                {
-                    pointerActive = false;
-                    View.HidePlanCursor();
-                    View.ZoomAt(Mathf.Exp(-Mathf.Clamp(wheel, -20f, 20f) * 0.15f), mouse, mouse);
-                    return true;
-                }
+                trackedFinger = a.fingerId;
+                BeginPointer(a.position, true);
             }
-            return false;
+            if (activeCount == 0) { ResetPointerInput(); View.HidePlanCursor(); }
         }
 
         void HandlePointer()
@@ -544,47 +678,99 @@ namespace RailwayAnimals
                 View.HidePlanCursor();
                 return;
             }
-            if (HandleCameraGesture()) return;
-            if (Input.touchCount == 1)
+            if (Input.touchCount > 0 || trackedFinger >= 0 || suppressTouchUntilRelease)
             {
-                Touch t = Input.GetTouch(0);
-                if (t.phase == TouchPhase.Began) { trackedFinger = t.fingerId; BeginPointer(t.position); }
-                if (trackedFinger != t.fingerId) return;
-                if (t.phase == TouchPhase.Moved || t.phase == TouchPhase.Stationary) MovePointer(t.position);
-                if (t.phase == TouchPhase.Ended) { EndPointer(t.position); trackedFinger = -1; }
-                if (t.phase == TouchPhase.Canceled) { pointerActive = false; trackedFinger = -1; }
+                HandleTouchPointer();
                 return;
             }
-            if (Input.GetMouseButtonDown(0)) BeginPointer(Input.mousePosition);
+            float wheel = Input.mouseScrollDelta.y;
+            Vector2 mouse = Input.mousePosition;
+            if (Mathf.Abs(wheel) > 0.001f && OverWorld(mouse))
+            {
+                pointerActive = false;
+                View.HidePlanCursor();
+                View.ZoomAt(Mathf.Exp(-Mathf.Clamp(wheel, -20f, 20f) * 0.15f), mouse, mouse);
+                return;
+            }
+            if (Input.GetMouseButtonDown(0)) BeginPointer(Input.mousePosition, false);
             if (Input.GetMouseButton(0)) MovePointer(Input.mousePosition);
             if (Input.GetMouseButtonUp(0)) EndPointer(Input.mousePosition);
             if (Planning && OverWorld(Input.mousePosition)) View.ShowPlanCursor(WorldMap.Cell(View.ScreenToWorld(Input.mousePosition)));
             else View.HidePlanCursor();
         }
 
-        void BeginPointer(Vector2 point)
-        { pointerActive = true; pointerDragged = false; pointerOnUI = !OverWorld(point); pointerStart = pointerLast = point; }
+        void BeginPointer(Vector2 point, bool touch)
+        {
+            pointerActive = true; pointerDragged = false; pointerOnUI = !OverWorld(point);
+            pointerIsTouch = touch; pointerStart = pointerLast = point;
+            float mouseDensity = Screen.dpi > 0 ? Mathf.Max(1, Screen.dpi / 160f) : 1f;
+            pointerDragThreshold = touch ? Mathf.Max(18f, config.dragThreshold) * TouchScale : config.dragThreshold * mouseDensity;
+            // Resolve against what was displayed at finger-down. Moving animals,
+            // lifting jitter and viewport changes must not replace that target.
+            pressedTarget = pointerOnUI ? default : ResolveWorldTap(point, touch);
+        }
         void MovePointer(Vector2 point)
         {
             if (!pointerActive || pointerOnUI) return;
-            float density = Screen.dpi > 0 ? Mathf.Max(1, Screen.dpi / 160f) : 1;
-            if ((point - pointerStart).magnitude > config.dragThreshold * density) pointerDragged = true;
+            if ((point - pointerStart).sqrMagnitude > pointerDragThreshold * pointerDragThreshold) pointerDragged = true;
             if (pointerDragged) View.Pan(point - pointerLast);
-            if (Planning) View.ShowPlanCursor(WorldMap.Cell(View.ScreenToWorld(point)));
+            if (Planning) View.ShowPlanCursor(pointerIsTouch && !pointerDragged ? pressedTarget.cell : WorldMap.Cell(View.ScreenToWorld(point)));
             pointerLast = point;
         }
         void EndPointer(Vector2 point)
         {
             if (!pointerActive) return;
+            // A short swipe can report its final movement only on Ended.
+            MovePointer(point);
             pointerActive = false;
             if (pointerOnUI || pointerDragged || !OverWorld(point)) return;
-            TapWorld(View.ScreenToWorld(point));
+            TapWorld(pointerIsTouch ? pressedTarget : ResolveWorldTap(point, false));
         }
 
-        void TapWorld(Vector2 point)
+        WorldTapTarget ResolveWorldTap(Vector2 screen, bool touch)
+        {
+            Vector2 point = View.ScreenToWorld(screen);
+            var target = new WorldTapTarget { cell = WorldMap.Cell(point) };
+            if (Planning) { target.kind = WorldTapKind.Plan; return target; }
+            float padding = touch ? Mathf.Min(0.25f, View.ScreenDistanceToWorld(8f * TouchScale)) : 0f;
+            if (Game.Incidents.Current != null && Vector2.Distance(View.IncidentMarkerPosition, point) < 0.6f)
+            { target.kind = WorldTapKind.Incident; target.incident = Game.Incidents.Current; return target; }
+            int animalId = View.PickAnimal(point, 0f);
+            if (animalId >= 0) { target.kind = WorldTapKind.Animal; target.animalId = animalId; return target; }
+            target.resource = Game.Map.NodeAt(target.cell);
+            target.rail = Game.RailAt(target.cell);
+            if (target.resource != null) { target.kind = WorldTapKind.Resource; return target; }
+            if (target.rail != null && !target.rail.complete) { target.kind = WorldTapKind.Blueprint; return target; }
+            if (View.ContainsTrain(point, padding)) { target.kind = WorldTapKind.Train; return target; }
+            // Exact work cells win over enlarged animal targets. Padding is only
+            // a fallback, capped at a quarter-cell so it cannot reach far away.
+            if (!touch) return target;
+            animalId = View.PickAnimal(point, padding);
+            if (animalId >= 0) { target.kind = WorldTapKind.Animal; target.animalId = animalId; return target; }
+            if (!Game.Map.Walkable(target.cell) || target.rail != null) return target;
+            float nearest = float.PositiveInfinity;
+            for (int y = -1; y <= 1; y++)
+                for (int x = -1; x <= 1; x++)
+                {
+                    Vector2Int cell = WorldMap.Cell(point) + new Vector2Int(x, y);
+                    ResourceNode node = Game.Map.NodeAt(cell);
+                    RailCell rail = Game.RailAt(cell);
+                    if (node == null && (rail == null || rail.complete)) continue;
+                    Vector2 delta = point - (Vector2)cell;
+                    Vector2 edge = new Vector2(Mathf.Max(0, Mathf.Abs(delta.x) - 0.5f), Mathf.Max(0, Mathf.Abs(delta.y) - 0.5f));
+                    if (edge.sqrMagnitude > padding * padding || delta.sqrMagnitude >= nearest) continue;
+                    nearest = delta.sqrMagnitude;
+                    target.cell = cell; target.resource = node; target.rail = rail;
+                    target.kind = node != null ? WorldTapKind.Resource : WorldTapKind.Blueprint;
+                }
+            return target;
+        }
+
+        void TapWorld(WorldTapTarget target)
         {
             if (!CanUseGameplayControls) return;
-            Vector2Int cell = WorldMap.Cell(point);
+            if ((target.kind == WorldTapKind.Plan) != Planning) return;
+            Vector2Int cell = target.cell;
             if (Planning)
             {
                 // Keep the mode and existing blueprints, but never append rails
@@ -594,36 +780,40 @@ namespace RailwayAnimals
                 gameAudio.Play(accepted ? GameSound.Plan : GameSound.Reject);
                 Hud.ShowToast(reason); return;
             }
-            AnimalAgent closest = null; float nearest = 0.62f;
-            foreach (var animal in Game.Animals)
+            if (target.kind == WorldTapKind.Incident)
             {
-                float distance = Vector2.Distance(animal.Position, point);
-                if (distance < nearest) { nearest = distance; closest = animal; }
+                if (target.incident == Game.Incidents.Current) RespondToIncident();
+                return;
             }
-            if (closest != null) { SelectOne(closest.Id); return; }
+            if (target.kind == WorldTapKind.Animal) { SelectOne(target.animalId); return; }
             if (Selected.Count == 0) { Hud.ShowToast("동물을 먼저 선택해 주세요"); gameAudio.Play(GameSound.Reject); return; }
             OrderKind command = OrderKind.Move;
             int region = -1; Item kind = Item.None;
-            if (Vector2.Distance(Game.TrainPosition, point) < 0.95f) command = OrderKind.Deposit;
-            else
+            if (target.kind == WorldTapKind.Train) command = OrderKind.Deposit;
+            else if (target.kind == WorldTapKind.Resource)
             {
-                ResourceNode node = Game.Map.NodeAt(cell);
-                RailCell rail = Game.RailAt(cell);
-                if (node != null) { command = OrderKind.Gather; region = node.region; kind = node.kind; }
-                else if (rail != null && !rail.complete) command = OrderKind.Build;
+                if (Game.Map.NodeAt(cell) != target.resource)
+                { Hud.ShowToast("이 지점의 자원이 고갈되었습니다"); gameAudio.Play(GameSound.Reject); return; }
+                command = OrderKind.Gather; region = target.resource.region; kind = target.resource.kind;
+            }
+            else if (target.kind == WorldTapKind.Blueprint)
+            {
+                if (Game.RailAt(cell) != target.rail || target.rail.complete)
+                { Hud.ShowToast("해당 청사진이 이미 완성되었거나 취소되었습니다"); gameAudio.Play(GameSound.Reject); return; }
+                command = OrderKind.Build;
             }
             var ordered = new List<int>(Selected); ordered.Sort();
             var assigned = new HashSet<Vector2Int>();
             int acceptedCount = 0; string failure = "";
             foreach (int id in ordered)
             {
-                var animal = Game.Animals[id]; Vector2Int target = cell;
+                var animal = Game.Animals[id]; Vector2Int moveTarget = cell;
                 if (command == OrderKind.Move)
                 {
                     if (!Game.Map.Walkable(cell)) { failure = "장애물이 있는 칸으로 이동할 수 없습니다"; continue; }
-                    if (!ChooseMoveTarget(animal, cell, assigned, out target)) { failure = "주변에 도달 가능한 이동 자리가 없습니다"; continue; }
+                    if (!ChooseMoveTarget(animal, cell, assigned, out moveTarget)) { failure = "주변에 도달 가능한 이동 자리가 없습니다"; continue; }
                 }
-                if (Game.GiveOrder(animal, command, target, region, kind, out string reason)) { acceptedCount++; if (command == OrderKind.Move) assigned.Add(target); }
+                if (Game.GiveOrder(animal, command, moveTarget, region, kind, out string reason)) { acceptedCount++; if (command == OrderKind.Move) assigned.Add(moveTarget); }
                 else failure = reason;
             }
             string label = command == OrderKind.Move ? "이동" : command == OrderKind.Gather ? Labels.ItemName(kind) + " 자동 채집" : command == OrderKind.Build ? "경로 자동 시공" : "소지품 반납 후 대기";

@@ -14,6 +14,7 @@ namespace RailwayAnimals
         int nextBurst;
         bool paused;
         bool effectsEnabled;
+        bool acceptsNewTouches;
 
         public static TouchImpactView Create(Transform parent)
         {
@@ -38,10 +39,14 @@ namespace RailwayAnimals
 
         public void SetEffectsEnabled(bool value)
         {
-            effectsEnabled = value;
+            effectsEnabled = acceptsNewTouches = value;
             // A menu tap must not leave a ripple over the newly opened game.
             if (!value) ClearBursts();
         }
+
+        // Let the accepted title/menu tap finish under the fading loading layer,
+        // while ignoring all further touches until the destination is ready.
+        public void FinishCurrentEffects() => acceptsNewTouches = false;
 
         void Update()
         {
@@ -57,7 +62,7 @@ namespace RailwayAnimals
             }
             // Touch events take precedence over mouse emulation. A drag or held
             // finger makes just one burst; two-finger camera gestures remain intact.
-            if (Input.touchCount > 0)
+            if (acceptsNewTouches && Input.touchCount > 0)
             {
                 for (int i = 0; i < Input.touchCount; i++)
                 {
@@ -65,7 +70,7 @@ namespace RailwayAnimals
                     if (touch.phase == TouchPhase.Began) dirty |= Emit(touch.position);
                 }
             }
-            else if (Input.GetMouseButtonDown(0)) dirty |= Emit(Input.mousePosition);
+            else if (acceptsNewTouches && Input.GetMouseButtonDown(0)) dirty |= Emit(Input.mousePosition);
             if (dirty) SetVerticesDirty();
         }
 

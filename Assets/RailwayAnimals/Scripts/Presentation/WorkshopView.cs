@@ -15,6 +15,9 @@ namespace RailwayAnimals
         Font font;
         NightHudTheme theme;
         WorkshopSkin skin;
+        MenuAtmosphereView detailAtmosphere;
+        readonly RectTransform[] giftIcons = new RectTransform[3];
+        readonly RectTransform[] equipmentAnimalIcons = new RectTransform[3];
         RectTransform safe, page;
         GameObject modal, noticePanel;
         WorkshopMenu currentMenu;
@@ -67,6 +70,8 @@ namespace RailwayAnimals
             background.texture = Resources.Load<Texture2D>("Art/Workshop-Home-v4");
             background.color = background.texture != null ? Color.white : NightHudTheme.Backdrop;
             background.raycastTarget = false;
+            MenuAtmosphereView.Create(page, MenuAtmosphere.Workshop);
+            MenuRevealView.Attach(page.gameObject);
             LoadEquipmentArt();
             BuildHeader(); BuildFooter(); BuildNavigation();
             Show();
@@ -149,7 +154,7 @@ namespace RailwayAnimals
             {
                 int animal = i;
                 var row = Panel("Daily gift " + i, card, new Rect(28, 208 + i * 136, 584, 128), HudSurface.Card).transform;
-                Icon(row, skin.Gifts[i], new Rect(12, 8, 112, 112));
+                giftIcons[i] = Icon(row, skin.Gifts[i], new Rect(12, 8, 112, 112)).rectTransform;
                 Heading(row, WorkshopProgress.AnimalName(i), new Rect(140, 18, 224, 38), 28);
                 Label(row, WorkshopProgress.GiftLabel(i), new Rect(140, 64, 224, 36), 26).alignment = TextAnchor.MiddleLeft;
                 gifts[i] = Action(row, "받기", new Rect(384, 20, 176, 88), () => Claim(animal), out giftLabels[i]);
@@ -238,7 +243,7 @@ namespace RailwayAnimals
             bool maxLevel = level >= TrainUpgradeRules.MaxLevel;
             bool canUpgrade = Progress.CanUpgradeTrain(upgrade);
             TrainUpgradeCost cost = TrainUpgradeRules.Cost(level);
-            Icon(card, TrainIcon(upgrade), new Rect(28, 112, 116, 108), true);
+            var upgradeIcon = Icon(card, TrainIcon(upgrade), new Rect(28, 112, 116, 108), true);
             Heading(card, maxLevel ? $"Lv.{level} · 최고 레벨" : $"Lv.{level} → Lv.{level + 1}", new Rect(164, 112, 448, 44), 32);
             Label(card, TrainUpgradeRules.Description(upgrade), new Rect(164, 164, 448, 64), 23).alignment = TextAnchor.MiddleLeft;
             var comparison = Panel("Train performance", card, new Rect(28, 240, 584, 144), HudSurface.Card);
@@ -273,6 +278,7 @@ namespace RailwayAnimals
                 if (canUpgrade || maxLevel) BackFromModal();
                 else host.ShowStageSelection();
             }, out _);
+            if (feedback != null) detailAtmosphere.Celebrate(upgradeIcon.rectTransform, NightHudTheme.Amber);
         }
 
         void BuildFooter()
@@ -453,6 +459,7 @@ namespace RailwayAnimals
         void Claim(int animal)
         {
             if (!host.ClaimAnimalGift(animal)) { Refresh(); return; }
+            detailAtmosphere.Celebrate(giftIcons[animal], NightHudTheme.Amber);
             Notify(WorkshopProgress.AnimalName(animal) + "에게서 " + WorkshopProgress.GiftLabel(animal) + " 받았어요!");
             Refresh();
         }
@@ -462,7 +469,11 @@ namespace RailwayAnimals
             int claimed = 0;
             DateTime now = DateTime.Now;
             for (int animal = 0; animal < WorkshopProgress.CrewCount; animal++)
-                if (Progress.CanClaim(animal, now) && host.ClaimAnimalGift(animal)) claimed++;
+                if (Progress.CanClaim(animal, now) && host.ClaimAnimalGift(animal))
+                {
+                    claimed++;
+                    detailAtmosphere.Celebrate(giftIcons[animal], NightHudTheme.Amber);
+                }
             if (claimed > 0) Notify($"오늘 선물 {claimed}개를 받았어요!");
             Refresh();
         }
@@ -470,7 +481,7 @@ namespace RailwayAnimals
         void OpenUpgrade(int animal, string feedback = null)
         {
             var card = Dialog(WorkshopProgress.AnimalName(animal) + " 업그레이드", 940, WorkshopMenu.Crew, OpenCrewMenu);
-            Icon(card, GameArt.Animal(animal), new Rect(28, 112, 136, 136));
+            var upgradeIcon = Icon(card, GameArt.Animal(animal), new Rect(28, 112, 136, 136));
             int level = Progress.levels[animal];
             bool maxLevel = level >= WorkshopProgress.MaxLevel;
             int efficiency = Mathf.RoundToInt((Progress.WorkFactor(animal) - 1) * 100);
@@ -510,6 +521,7 @@ namespace RailwayAnimals
                 if (canUpgrade || maxLevel) BackFromModal();
                 else host.ShowStageSelection();
             }, out _);
+            if (feedback != null) detailAtmosphere.Celebrate(upgradeIcon.rectTransform, NightHudTheme.Mint);
         }
 
         void UpgradeCostRow(Transform parent, string resource, int owned, int required, float y)
@@ -539,7 +551,7 @@ namespace RailwayAnimals
                 }, out _);
                 animalSurfaces[i] = button.GetComponent<Image>();
                 animalSelection[i] = theme.Border(animalSurfaces[i], NightHudTheme.Mint, 1);
-                Icon(button.transform, GameArt.Animal(i), new Rect(12, 12, 56, 64));
+                equipmentAnimalIcons[i] = Icon(button.transform, GameArt.Animal(i), new Rect(12, 12, 56, 64)).rectTransform;
                 Label(button.transform, WorkshopProgress.AnimalName(i), new Rect(76, 12, 100, 32), 24);
                 animalSelectionLabels[i] = Label(button.transform, "", new Rect(76, 49, 100, 28), 20);
                 for (int slot = 0; slot < WorkshopProgress.SlotCount; slot++)
@@ -679,6 +691,7 @@ namespace RailwayAnimals
         void ApplyEquipment()
         {
             if (!host.EquipAnimal(equipmentAnimal, equipmentItem)) return;
+            detailAtmosphere.Celebrate(equipmentAnimalIcons[equipmentAnimal], NightHudTheme.Mint);
             equipmentFeedback = WorkshopProgress.AnimalName(equipmentAnimal) + " · " + WorkshopProgress.EquipmentName(equipmentItem) + " 장착 완료!";
             Notify(equipmentFeedback);
             Refresh();
@@ -689,6 +702,7 @@ namespace RailwayAnimals
             EquipmentSlot slot = WorkshopProgress.SlotFor(equipmentItem);
             string previous = WorkshopProgress.EquipmentName(Progress.EquippedItem(equipmentAnimal, slot));
             if (!host.RemoveAnimalEquipment(equipmentAnimal, slot)) return;
+            detailAtmosphere.Celebrate(equipmentAnimalIcons[equipmentAnimal], NightHudTheme.Mint);
             equipmentFeedback = WorkshopProgress.AnimalName(equipmentAnimal) + " · " + previous + " 해제 완료!";
             Notify(equipmentFeedback);
             Refresh();
@@ -706,6 +720,9 @@ namespace RailwayAnimals
             shade.raycastTarget = true;
             modal = shade.gameObject;
             var card = Panel("Workshop detail", shade.transform, new Rect(40, (Height - height) * 0.5f, 640, height));
+            MenuRevealView.Attach(card.gameObject);
+            detailAtmosphere = MenuAtmosphereView.Create(card.transform, MenuAtmosphere.Frame,
+                activeMenu == WorkshopMenu.Crew || activeMenu == WorkshopMenu.Equipment ? NightHudTheme.Mint : NightHudTheme.Amber);
             Heading(card.transform, title, new Rect(28, 20, 480, 56), 30);
             if (back != null)
                 Action(card.transform, "뒤로", new Rect(524, 12, 88, 80), BackFromModal, out _);
@@ -743,6 +760,7 @@ namespace RailwayAnimals
         {
             if (modal != null) { modal.SetActive(false); Destroy(modal); }
             modal = null; modalBack = null; currentMenu = WorkshopMenu.Home;
+            detailAtmosphere = null;
             equipmentDialog = null;
             crewWallet = trainWallet = resetLabel = giftNotice = claimAllCaption = null;
             claimAll = null;
@@ -750,6 +768,7 @@ namespace RailwayAnimals
             {
                 crewLabels[i] = crewLevels[i] = crewStatus[i] = giftLabels[i] = null;
                 crewGrowth[i] = null; gifts[i] = null;
+                giftIcons[i] = equipmentAnimalIcons[i] = null;
             }
             for (int i = 0; i < TrainUpgradeRules.Count; i++)
             {

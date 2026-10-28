@@ -67,6 +67,11 @@ namespace RailwayAnimals
                     next = AnimalMotion.Build;
                     facing = (Vector2)game.Frontier.cell - animal.Position;
                 }
+                else if (animal.State == WorkState.Responding && game.Incidents.Current != null)
+                {
+                    next = game.Incidents.Current.IsRockfall ? AnimalMotion.Mine : AnimalMotion.Build;
+                    facing = game.Incidents.Current.Target(game) - animal.Position;
+                }
                 // Five poses use the selected GIF's timing proportions, scaled
                 // to actual work progress rather than a separate playback clock.
                 // Pauses, speed multipliers and interrupted orders cannot drift.

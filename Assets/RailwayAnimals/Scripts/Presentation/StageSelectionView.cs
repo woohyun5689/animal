@@ -21,6 +21,7 @@ namespace RailwayAnimals
         GameBootstrap host;
         Font font;
         NightHudTheme theme;
+        MenuAtmosphereView atmosphere;
         RectTransform safe, page;
         Text chapterTitle, chapterCount, selectionTitle, selectionState, selectionTip, startCaption;
         Button previous, next, start, freshStart;
@@ -48,6 +49,8 @@ namespace RailwayAnimals
             art.texture = Resources.Load<Texture2D>("Art/StageSelection-NightRailway-v1");
             art.color = art.texture != null ? Color.white : NightHudTheme.Backdrop;
             art.raycastTarget = false;
+            atmosphere = MenuAtmosphereView.Create(page, MenuAtmosphere.StageMap);
+            MenuRevealView.Attach(page.gameObject);
             BuildNavigation();
             BuildStops();
             BuildSelection();
@@ -89,6 +92,7 @@ namespace RailwayAnimals
         void BuildSelection()
         {
             var card = Panel("Selected station", page, new Rect(24, 962, 672, 294));
+            MenuAtmosphereView.Create(card.transform, MenuAtmosphere.Frame, NightHudTheme.Mint);
             var emblem = MakeRect("Train emblem", card.transform).gameObject.AddComponent<Image>();
             At(emblem.rectTransform, new Rect(24, 24, 112, 74));
             emblem.sprite = GameArt.Get(GameSprite.Locomotive);
@@ -131,12 +135,14 @@ namespace RailwayAnimals
             selected = StageCatalog.UnlockAllStagesForTesting ? first :
                 Mathf.Clamp(host.HighestUnlockedStage, first, Mathf.Min(first + 9, StageCatalog.Count));
             Refresh();
+            atmosphere.SelectStation(Stops[selected - first], true);
         }
 
         void SelectStop(int index)
         {
             selected = chapter * StopsPerChapter + index + 1;
             Refresh();
+            atmosphere.SelectStation(Stops[index], true);
         }
 
         void Refresh()
@@ -178,6 +184,7 @@ namespace RailwayAnimals
             theme.ButtonFace(start.GetComponent<Image>(), startCaption, available ? HudSurface.Primary : HudSurface.Card);
             if (!available) startCaption.color = NightHudTheme.Muted;
             startCaption.text = !available ? "이전 단계를 먼저 완료해 주세요" : currentGame ? "플레이 화면으로" : selected == 1 ? "튜토리얼 시작  ▶" : "출발 준비  ▶";
+            atmosphere.SelectStation(Stops[selected - first], false);
         }
 
         void LateUpdate() { Layout(); }

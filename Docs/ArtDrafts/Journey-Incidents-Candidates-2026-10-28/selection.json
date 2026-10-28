@@ -1,0 +1,15 @@
+{
+  "date": "2026-10-28",
+  "request": "예고된 선로에 이미 떨어진 낙석을 표시하고 게임 메시지로 낙석 발생을 알린다.",
+  "source": "01-Woodland-Equipment.png",
+  "sourceChoice": "기존 게임 그림체에 맞춰 후보 1번의 착지 후 잔해를 사용",
+  "runtimeTexture": "Assets/RailwayAnimals/Resources/Art/Journey-Incidents-v1.png",
+  "sourceSize": [1254, 1254],
+  "sourceRectTopLeft": [627, 780, 627, 410],
+  "originalPixelsUnchanged": true,
+  "display": "예고 종료 후 대상 칸에 잔해를 고정 표시",
+  "message": "낙석이 떨어졌습니다 · 예고된 선로를 확인하세요",
+  "unusedCandidates": "제작기 시안 및 낙하 중 그림은 아직 게임에 연결하지 않음",
+  "generationTool": "built-in image_gen",
+  "prompts": "prompts.json"
+}

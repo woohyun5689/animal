@@ -13,6 +13,8 @@ namespace RailwayAnimals
         readonly float[] nextSound = new float[14];
         RailwaySimulation observed;
         int delivered, crafted, built, actionFrame = -1;
+        int incidentSerial, resolvedIncidents;
+        bool incidentActive;
         GamePhase phase;
         bool stopped;
         float nextWorkSound;
@@ -86,7 +88,9 @@ namespace RailwayAnimals
             }
             else if (game.Phase == GamePhase.Running)
             {
-                if (!game.Config.IsTutorial && game.TrainStopped && !stopped && !game.RouteComplete && Allow(GameSound.Warning, 5f))
+                bool incidentWarning = game.Incidents.StartedCount > incidentSerial ||
+                    (game.Incidents.Current != null && game.Incidents.Current.Active && !incidentActive);
+                if ((incidentWarning || (!game.Config.IsTutorial && game.TrainStopped && !stopped && !game.RouteComplete)) && Allow(GameSound.Warning, 5f))
                 {
                     worldSource.Stop();
                     worldSource.PlayOneShot(clips[(int)GameSound.Warning]);
@@ -95,7 +99,8 @@ namespace RailwayAnimals
                 else if (Time.unscaledTime >= nextWorkSound)
                 {
                     // Coalesce simultaneous completions into one quiet cue.
-                    GameSound? sound = game.NewRailsBuilt > built ? GameSound.Build :
+                    GameSound? sound = game.Incidents.HandledCount > resolvedIncidents ? GameSound.Confirm :
+                        game.NewRailsBuilt > built ? GameSound.Build :
                         game.CraftedRailCount > crafted ? GameSound.Craft :
                         game.DeliveredWood + game.DeliveredOre > delivered ? GameSound.Deposit : (GameSound?)null;
                     if (sound.HasValue)
@@ -114,6 +119,9 @@ namespace RailwayAnimals
             delivered = game.DeliveredWood + game.DeliveredOre;
             crafted = game.CraftedRailCount; built = game.NewRailsBuilt;
             phase = game.Phase; stopped = game.TrainStopped;
+            incidentSerial = game.Incidents.StartedCount;
+            incidentActive = game.Incidents.Current != null && game.Incidents.Current.Active;
+            resolvedIncidents = game.Incidents.HandledCount;
         }
 
         public void StopWorld() { worldSource.Stop(); }

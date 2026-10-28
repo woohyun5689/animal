@@ -5,12 +5,12 @@ namespace RailwayAnimals
     public enum EquipmentSlot { Tool, Bag, Boots }
 
     // Actual additions to the workshop wallet and inventory for one completed run.
-    public readonly struct StageClearReward
+    public readonly struct StageReward
     {
-        public static readonly StageClearReward None = new StageClearReward(0, 0, 0, -1, 0);
+        public static readonly StageReward None = new StageReward(0, 0, 0, -1, 0);
         public readonly int Coins, Wood, Ore, Equipment, EquipmentCopies;
 
-        public StageClearReward(int coins, int wood, int ore, int equipment, int equipmentCopies)
+        public StageReward(int coins, int wood, int ore, int equipment, int equipmentCopies)
         {
             Coins = coins; Wood = wood; Ore = ore;
             Equipment = equipment; EquipmentCopies = equipmentCopies;
@@ -185,9 +185,12 @@ namespace RailwayAnimals
 
         public int NextEquipmentReward => ClearItems[equipmentRewardSequence % ClearItems.Length];
         public static int StageClearCoinReward(int stageNumber) => 100 + (Clamp(stageNumber, 1, StageCatalog.Count) - 1) / 10 * 20;
+        // Completed new rails reward effort without using a prescribed reference route.
+        // Initial track, unbuilt blueprints and elapsed idle time add no extra bonus.
+        public static int StageFailureRewardPercent(int newRailsBuilt) => 10 + Clamp(newRailsBuilt, 0, 20);
 
         // Called once per won run by the host, including repeat clears.
-        public StageClearReward AwardStageClear(int stageNumber)
+        public StageReward AwardStageClear(int stageNumber)
         {
             int baseCoins = StageClearCoinReward(stageNumber);
             int coinReward = Math.Min(baseCoins, 999999 - coins);
@@ -198,7 +201,20 @@ namespace RailwayAnimals
             coins += coinReward; wood += woodReward; ore += oreReward;
             ownedEquipment[item] += copies;
             equipmentRewardSequence = (equipmentRewardSequence + 1) % ClearItems.Length;
-            return new StageClearReward(coinReward, woodReward, oreReward, item, copies);
+            return new StageReward(coinReward, woodReward, oreReward, item, copies);
+        }
+
+        // Called once after a real loss. This grants workshop currency, not cargo,
+        // equipment, a clear mark or progress in the rotating equipment reward.
+        public StageReward AwardStageFailure(int stageNumber, int newRailsBuilt)
+        {
+            int baseCoins = StageClearCoinReward(stageNumber);
+            int percent = StageFailureRewardPercent(newRailsBuilt);
+            int coinReward = Math.Min(baseCoins * percent / 100, 999999 - coins);
+            int woodReward = Math.Min(Math.Max(1, (baseCoins / 10) * percent / 100), 999999 - wood);
+            int oreReward = Math.Min(Math.Max(1, (baseCoins / 20) * percent / 100), 999999 - ore);
+            coins += coinReward; wood += woodReward; ore += oreReward;
+            return new StageReward(coinReward, woodReward, oreReward, -1, 0);
         }
 
         public bool CanClaim(int animal, DateTime localTime) => ValidAnimal(animal) && DayKey(localTime) > claimedDays[animal];

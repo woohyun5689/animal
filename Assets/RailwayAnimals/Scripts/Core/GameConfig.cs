@@ -71,6 +71,21 @@ namespace RailwayAnimals
         [Min(0f)] public float trainCollisionFrontOffset = 0.8f;
         [Tooltip("앞 범퍼 충돌 판정의 좌우 반폭입니다. 뒤와 옆면은 스턴을 주지 않습니다.")]
         [Range(0.1f, 0.75f)] public float trainCollisionRadius = 0.5f;
+        [Header("Journey incidents (campaign stage 2+)")]
+        public bool journeyIncidentsEnabled = true;
+        [Tooltip("첫 제작기 이상 예고가 가능해지는 운행 시간입니다. 낙석은 별도 시작 시간을 사용합니다.")]
+        [Min(1f)] public float firstIncidentSeconds = 60f;
+        [Min(6f)] public float incidentWarningSeconds = 12f;
+        [Tooltip("모든 돌발 상황이 끝난 뒤 다음 상황까지 확보하는 최소 휴식 시간입니다.")]
+        [Min(10f)] public float incidentIntervalSeconds = 32f;
+        [Min(0.5f)] public float incidentWorkSeconds = 5f;
+        [Tooltip("제작기 예방 정비 또는 수리 완료 후 다음 제작기 이상 예고까지의 최소 간격입니다.")]
+        [Min(30f)] public float craftJamIntervalSeconds = 120f;
+        [Header("Rockfalls beside existing rocks (campaign stage 3+)")]
+        [Min(0)] public int maxRockfallsPerStage = 2;
+        [Min(1f)] public float firstRockfallSeconds = 60f;
+        [Tooltip("낙석을 정리하거나 우회한 뒤 다음 낙석 예고까지의 최소 간격입니다.")]
+        [Min(30f)] public float rockfallIntervalSeconds = 90f;
         [Header("Input")]
         public float dragThreshold = 12f;
         public float cameraSize = 8.5f;

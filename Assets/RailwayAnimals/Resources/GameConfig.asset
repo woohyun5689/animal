@@ -38,6 +38,15 @@ MonoBehaviour:
   trainCollisionStunSeconds: 5
   trainCollisionFrontOffset: 0.8
   trainCollisionRadius: 0.5
+  journeyIncidentsEnabled: 1
+  firstIncidentSeconds: 60
+  incidentWarningSeconds: 12
+  incidentIntervalSeconds: 32
+  incidentWorkSeconds: 5
+  craftJamIntervalSeconds: 120
+  maxRockfallsPerStage: 2
+  firstRockfallSeconds: 60
+  rockfallIntervalSeconds: 90
   dragThreshold: 12
   cameraSize: 8.5
   portraitVisibleColumns: 14

@@ -7,6 +7,7 @@ namespace RailwayAnimals
     {
         public readonly GameConfig Config;
         public readonly WorldMap Map;
+        public readonly JourneyIncidents Incidents;
         public readonly List<AnimalAgent> Animals = new List<AnimalAgent>();
         public readonly List<RailCell> Rails = new List<RailCell>();
         public GamePhase Phase { get; private set; } = GamePhase.Ready;
@@ -55,7 +56,7 @@ namespace RailwayAnimals
         public float CompletedRouteSpeedMultiplier => Mathf.Max(1f, Config.completedRouteSpeedMultiplier);
         public float CurrentTrainSpeed => Mathf.Max(0.01f, Config.trainSpeed) * (FastTrainEnabled && RouteComplete ? CompletedRouteSpeedMultiplier : 1f);
         public bool TrainStopped => ForwardDistance < 0.001f;
-        public float ForwardDistance => Mathf.Max(0, CompletedCount - 1 - TrainDistance);
+        public float ForwardDistance => Mathf.Min(Mathf.Max(0, CompletedCount - 1 - TrainDistance), Incidents.ClearTrackDistance(this));
         public float SafeSeconds => ForwardDistance / CurrentTrainSpeed;
         public RailCell Frontier => CompletedCount < Rails.Count ? Rails[CompletedCount] : null;
         readonly int initialComplete;
@@ -67,6 +68,7 @@ namespace RailwayAnimals
         {
             Config = config;
             Map = new WorldMap(config);
+            Incidents = new JourneyIncidents(config);
             Wood = Mathf.Max(0, config.initialWood);
             Ore = Mathf.Max(0, config.initialOre);
             RailStock = Mathf.Max(0, config.initialRails);
@@ -171,6 +173,7 @@ namespace RailwayAnimals
         {
             get
             {
+                if (Incidents.CraftBlocked) return "제작기 고장 · 동물을 보내 수리하세요";
                 if (Crafting) return $"레일 제작 중 {Mathf.CeilToInt(CraftProgress * 100)}%";
                 if (RailStock >= Config.railStockTarget) return $"재고 {RailStock}/{Config.railStockTarget} · 동물이 수령하면 제작 재개";
                 int missingWood = Mathf.Max(0, Config.woodPerRail - Wood);
@@ -210,7 +213,7 @@ namespace RailwayAnimals
 
         public bool ToggleTrainSpeed()
         {
-            if (!RouteComplete || Phase != GamePhase.Running) return false;
+            if (!RouteComplete || Phase != GamePhase.Running || Incidents.Current != null) return false;
             FastTrainEnabled = !FastTrainEnabled;
             return true;
         }
@@ -219,16 +222,18 @@ namespace RailwayAnimals
         {
             if (Phase != GamePhase.Running || dt <= 0) return;
             Elapsed += dt;
+            Incidents.Tick(this, dt);
             TickCraft(dt);
             foreach (var animal in Animals) animal.Tick(this, dt);
             // Issue the new orders after every worker has finished its current tick,
             // so the final builder cannot clear a newly assigned movement path.
-            if (RouteComplete && !StationAssemblyStarted) BeginStationAssembly();
+            if (RouteComplete) Incidents.OnRouteComplete(this);
+            if (RouteComplete && Incidents.Current == null && !StationAssemblyStarted) BeginStationAssembly();
             float speed = CurrentTrainSpeed;
             float available = ForwardDistance;
             float travelTime = Mathf.Min(dt, available / speed);
             float previousTrainDistance = TrainDistance;
-            TrainDistance = Mathf.Min(CompletedCount - 1, TrainDistance + speed * dt);
+            TrainDistance += Mathf.Min(available, speed * dt);
             ResolveTrainCollisions(previousTrainDistance, speed * dt);
             if (TrainArrived)
             {
@@ -314,6 +319,8 @@ namespace RailwayAnimals
 
         void TickCraft(float dt)
         {
+            // Preserve already paid materials and progress until the machine is repaired.
+            if (Incidents.CraftBlocked) return;
             if (!Crafting)
             {
                 if (RailStock >= Config.railStockTarget || Wood < Config.woodPerRail || Ore < Config.orePerRail) return;
@@ -354,6 +361,7 @@ namespace RailwayAnimals
                 return false;
             }
             if (!Map.Inside(p)) { reason = "지도 밖입니다"; return false; }
+            if (Incidents.BlocksRail(p)) { reason = "낙석을 치우거나 바위에서 떨어진 칸으로 우회해 주세요"; return false; }
             if (Config.IsStationPlatform(p)) { reason = "승강장은 동물들이 나란히 모이는 자리입니다"; return false; }
             if (Rails[Rails.Count - 1].cell == Config.destination) { reason = "목적지까지 계획했습니다"; return false; }
             if (RailAt(p) != null) { reason = "이미 경로에 포함된 칸입니다"; return false; }
@@ -389,7 +397,7 @@ namespace RailwayAnimals
 
         public bool CompleteRail(RailCell rail, AnimalAgent animal)
         {
-            if (Phase != GamePhase.Running || animal.IsStunned || rail != Frontier || rail.complete || rail.owner != animal.Id || animal.CargoKind != Item.Rail || animal.CargoCount < 1) return false;
+            if (Phase != GamePhase.Running || animal.IsStunned || rail != Frontier || rail.complete || rail.owner != animal.Id || animal.CargoKind != Item.Rail || animal.CargoCount < 1 || Incidents.BlocksRail(rail.cell)) return false;
             if (!animal.ConsumeRail()) return false;
             rail.complete = true;
             rail.owner = -1;
@@ -424,6 +432,7 @@ namespace RailwayAnimals
 
         public bool GiveOrder(AnimalAgent animal, OrderKind kind, Vector2Int target, int region, Item resource, out string reason)
         {
+            if (kind == OrderKind.Respond) return RespondToIncident(animal, out reason);
             reason = "명령 접수";
             if (!CanAcceptPlayerCommands)
             {
@@ -440,6 +449,26 @@ namespace RailwayAnimals
                 if (!exists) { reason = "이 지점의 자원이 고갈되었습니다"; return false; }
             }
             animal.Assign(this, kind, target, region, resource);
+            return true;
+        }
+
+        public bool RespondToIncident(AnimalAgent animal, out string reason)
+        {
+            reason = "운행 중인 돌발 상황에만 대응할 수 있습니다";
+            var incident = Incidents.Current;
+            if (Phase != GamePhase.Running || incident == null || StationAssemblyStarted || !Animals.Contains(animal)) return false;
+            if (animal.IsStunned) { reason = "회복 중인 동물입니다 · 다른 친구를 선택해 주세요"; return false; }
+            if (incident.ResponderId == animal.Id && animal.Order == OrderKind.Respond)
+            { reason = animal.Definition.displayName + " · 이미 대응 중입니다"; return true; }
+            if (!animal.CanReachIncident(this, incident))
+            { reason = "대응 위치로 이동할 수 없습니다 · 다른 친구를 선택해 주세요"; return false; }
+            // Validate the new worker before releasing the old one. Partial incident
+            // work belongs to the incident and survives worker changes and stuns.
+            foreach (var previous in Animals)
+                if (previous.Id == incident.ResponderId) { previous.ResumeInterruptedOrder(this); break; }
+            animal.BeginIncidentResponse(this, incident);
+            incident.ResponderId = animal.Id;
+            reason = animal.Definition.displayName + " · " + incident.Action + " 후 이전 작업 복귀";
             return true;
         }
     }

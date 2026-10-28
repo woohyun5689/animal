@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>기찻길 동물들 · 걸어가는 로딩 화면</title>
+<style>
+@font-face{font-family:RailwayKorean;src:url("../../../Assets/RailwayAnimals/Resources/Fonts/NotoSansCJKkr-Regular.otf") format("opentype")}
+*{box-sizing:border-box}body{margin:0;background:#0d1d20;color:#f6eacf;font-family:RailwayKorean,"Malgun Gothic",sans-serif}
+main{display:flex;align-items:center;justify-content:center;gap:40px;min-height:100vh;padding:28px}
+.screen{width:min(440px,calc(88vh * 9 / 16));aspect-ratio:9/16;flex-shrink:0;overflow:hidden;background:#0d1d20;box-shadow:0 20px 80px #0006}
+canvas{display:block;width:100%;height:100%}aside{max-width:350px}small{color:#e7be77;letter-spacing:1px}
+h1{font-size:28px;line-height:1.5;margin:12px 0 20px}p{font-size:14px;line-height:1.9;color:#b0c3ba}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0}button{font:inherit;font-size:14px;padding:12px 16px;min-height:44px;border-radius:9px;border:1px solid #58705d;background:#244139;color:#f6eacf;cursor:pointer}
+button:hover{border-color:#e7be77}button:focus-visible{outline:2px solid #e7be77;outline-offset:3px}
+.note{margin-top:24px;border-top:1px solid #344a43;padding-top:18px;font-size:12px}
+@media(max-width:760px){main{flex-direction:column;gap:24px;padding:20px}.screen{width:min(440px,92vw)}aside{max-width:440px}h1{font-size:25px}}
+</style>
+</head>
+<body><main>
+<div class="screen"><canvas width="720" height="1280" role="img" aria-label="별빛 배경과 철도 모양 로딩바, 그 위를 오른쪽으로 걸어가는 비버와 곰, 너구리">비버와 곰, 너구리가 로딩바 위를 걸어가는 로딩 화면입니다.</canvas></div>
+<aside>
+<small>기찻길 동물들 · 화면 전환</small>
+<h1>다음 역까지,<br>함께 걸어가요</h1>
+<p>금빛 테두리의 로딩바가 민트색으로 채워지고, 세 친구가 그 위를 나란히 걸어갑니다. 기존 게임의 걷기 스프라이트를 그대로 사용했습니다.</p>
+<div class="controls"><button id="motion" type="button" aria-pressed="false">움직임 멈추기</button><button id="restart" type="button">처음부터 보기</button></div>
+<p id="playback" aria-live="polite">걷는 모습을 볼 수 있도록 천천히 반복합니다.</p>
+<p class="note">로딩 화면의 캐릭터·크기·배치를 살펴보는 반복 미리보기입니다. 게임에는 타이틀의 배경과 터치 파동을 이어받는 0.42초 페이드, 완료 후 0.4초 페이드를 연결했습니다. 이 페이지는 화면 전환을 재현하지 않으며 진행률도 예시입니다. 실제 Unity 실행 화면이 아니며 테스트·Play 모드·컴파일·빌드는 실행하지 않았습니다.</p>
+</aside>
+</main>
+<script>
+(() => {
+  "use strict";
+  const canvas = document.querySelector("canvas"), ctx = canvas.getContext("2d");
+  const motion = document.getElementById("motion"), restart = document.getElementById("restart");
+  const playback = document.getElementById("playback");
+  const artRoot = "../../../Assets/RailwayAnimals/Resources/Art/";
+  const sheets = [
+    { name: "BeaverActions-v1", ppu: 240, frames: [[35,71,258,225,195,295],[346,64,251,232,510,295],[651,72,254,226,820,295],[965,63,243,234,1140,295]] },
+    { name: "BearActions-v2", ppu: 255, frames: [[87,55,209,248,190,302],[404,52,195,251,510,302],[705,56,205,250,820,302],[1024,53,188,252,1140,302]] },
+    { name: "RaccoonActions-v2", ppu: 270, frames: [[22,30,285,266,195,294],[336,30,272,265,510,294],[646,33,284,266,820,294],[963,30,274,266,1140,294]] }
+  ];
+  const tau = Math.PI * 2, smooth = n => n*n*(3-2*n);
+  let elapsed = 0, previous = 0, paused = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let ready = false;
+  const background = new Image();
+  function loadImage(image, name) {
+    return new Promise((resolve, reject) => {
+      image.onload = resolve;
+      image.onerror = () => reject(new Error(name));
+      image.src = artRoot + name + ".png";
+    });
+  }
+  function capsule(x, y, w, h, color) {
+    if (w <= 0) return;
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.roundRect(x, y, w, h, Math.min(w, h) * .5); ctx.fill();
+  }
+  function text(value, y, size, color, bold = false) {
+    ctx.font = `${bold ? 700 : 400} ${size}px RailwayKorean, 'Malgun Gothic', sans-serif`;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillStyle = color; ctx.fillText(value, 360, y);
+  }
+  function atmosphere(t) {
+    for (let i = 0; i < 28; i++) {
+      const seed = ((i * 37 + 17) % 101) / 100;
+      const x = 24 + ((i * 137) % 672) + Math.sin(t * .65 + i) * 12;
+      const y = 60 + ((i * 181) % 1100) - Math.sin(t * .45 + i * 1.7) * 22;
+      const alpha = .15 + .38 * (.5 + .5 * Math.sin(t * 1.7 + i));
+      const color = i % 3 ? "231,190,119" : "168,216,184";
+      const radius = 9 + seed * 9;
+      const glow = ctx.createRadialGradient(x, y, 0, x, y, radius);
+      glow.addColorStop(0, `rgba(${color},${alpha*.45})`); glow.addColorStop(1, `rgba(${color},0)`);
+      ctx.fillStyle = glow; ctx.fillRect(x-radius, y-radius, radius*2, radius*2);
+      ctx.fillStyle = `rgba(${color},${alpha})`;
+      ctx.beginPath(); ctx.arc(x, y, 1.2 + seed, 0, tau); ctx.fill();
+    }
+  }
+  function render() {
+    ctx.fillStyle = "#0d1d20"; ctx.fillRect(0, 0, 720, 1280);
+    if (!ready) { text("미리보기 준비 중", 640, 28, "#f6eacf"); return; }
+    const cover = Math.max(720 / background.naturalWidth, 1280 / background.naturalHeight);
+    const width = background.naturalWidth * cover, height = background.naturalHeight * cover;
+    ctx.drawImage(background, (720-width)*.5, (1280-height)*.5, width, height);
+    ctx.globalCompositeOperation = "multiply"; ctx.fillStyle = "rgb(77,99,102)"; ctx.fillRect(0, 0, 720, 1280);
+    ctx.globalCompositeOperation = "source-over";
+    atmosphere(elapsed);
+    const cycle = elapsed % 5.2;
+    const progress = Math.min(1, cycle / 4.2);
+    text("정비소로 가는 중", 640-202, 34, "#f6eacf", true);
+    text("동물 친구들과 함께 가요", 640-151, 23, "#b0c3ba");
+    for (let i = 0; i < 17; i++) capsule(360-256+i*32-6, 640+19-22.5, 12, 45, "#644f33");
+    capsule(360-284, 640+14-16, 568, 32, "#b8955b");
+    capsule(360-280, 640+14-12, 560, 24, "#0d1d20");
+    ctx.save(); ctx.beginPath(); ctx.rect(360-274, 640+14-8, 548*progress, 16); ctx.clip();
+    capsule(360-274, 640+14-8, 548, 16, "#a8d8b8");
+    capsule(360-274+(elapsed*180)%628-40-19, 640+14-8, 38, 16, "rgba(255,232,173,.75)"); ctx.restore();
+    if (progress > .015) capsule(360-274+548*progress-10, 640+14-8, 10, 16, "#e7be77");
+    sheets.forEach((sheet, i) => {
+      const x = 360 - 210 + 160 * smooth(progress) + i*118;
+      capsule(x-33, 640-2-3.5, 66, 7, "rgba(5,10,10,.48)");
+      const [sx,sy,sw,sh,ax,ay] = sheet.frames[Math.floor(elapsed*8+i*1.3) % 4];
+      const scale = 106 / sheet.ppu;
+      ctx.drawImage(sheet.image, sx,sy,sw,sh, x-(ax-sx)*scale, 640-3-(ay-sy)*scale, sw*scale,sh*scale);
+    });
+    text(progress >= 1 ? "준비가 끝났어요" : "불러오는 중" + ".".repeat(Math.floor(elapsed*2.8)%4), 640+85, 25, "#f6eacf");
+    text("잠시만 기다려 주세요", 640+128, 20, "#b0c3ba");
+  }
+  function updateButton() {
+    motion.textContent = paused ? "움직임 재생" : "움직임 멈추기";
+    motion.setAttribute("aria-pressed", String(paused));
+  }
+  motion.addEventListener("click", () => { paused = !paused; updateButton(); playback.textContent = paused ? "멈춘 상태입니다." : "걷는 모습을 볼 수 있도록 천천히 반복합니다."; });
+  restart.addEventListener("click", () => { elapsed = 0; render(); });
+  document.addEventListener("visibilitychange", () => { previous = 0; });
+  function frame(time) {
+    if (ready && !paused && !document.hidden && previous) elapsed += Math.min((time-previous)/1000, .1);
+    previous = time; render(); requestAnimationFrame(frame);
+  }
+  updateButton(); requestAnimationFrame(frame);
+  Promise.all([
+    loadImage(background, "Title-Starlight-Background-v1"),
+    ...sheets.map(sheet => { sheet.image = new Image(); return loadImage(sheet.image, sheet.name); }),
+    document.fonts.load("34px RailwayKorean")
+  ]).then(() => { ready = true; render(); }).catch(() => {
+    playback.textContent = "이미지를 열지 못했습니다. 프로젝트 안의 원래 위치에서 미리보기를 열어 주세요.";
+    playback.setAttribute("role", "alert");
+  });
+})();
+</script>
+</body>
+</html>

@@ -11,6 +11,7 @@ namespace RailwayAnimals
         Transform world, trackRoot, gridRoot, train;
         LandscapeArtView landscape;
         readonly List<Transform> animals = new List<Transform>();
+        readonly List<SpriteRenderer> animalBodies = new List<SpriteRenderer>();
         readonly List<AnimalSpriteAnimator> animalAnimators = new List<AnimalSpriteAnimator>();
         readonly List<SpriteRenderer> selections = new List<SpriteRenderer>();
         readonly List<Transform> cargos = new List<Transform>();
@@ -23,6 +24,10 @@ namespace RailwayAnimals
         readonly List<Texture2D> textures = new List<Texture2D>();
         SpriteRenderer ghost;
         Transform endpoint;
+        Transform incidentMarker, incidentWorkFill;
+        SpriteRenderer incidentGlow, incidentRock, incidentSourceGlow;
+        public Vector2 IncidentMarkerPosition => game.Incidents.Current == null ? Vector2.zero :
+            game.Incidents.Current.Target(game) + (game.Incidents.Current.IsRockfall ? Vector2.zero : Vector2.up * 1.25f);
         int previousRailCount = -1, previousComplete = -1;
         float zoomScale = 1f;
         bool atMaximumZoom;
@@ -38,6 +43,7 @@ namespace RailwayAnimals
             if (world != null) { world.gameObject.SetActive(false); Destroy(world.gameObject); }
             animals.Clear(); selections.Clear(); cargos.Clear(); progressBars.Clear(); resources.Clear(); resourceRings.Clear(); resourceBars.Clear();
             animalAnimators.Clear();
+            animalBodies.Clear();
             stunMarkers.Clear();
             previousRailCount = previousComplete = -1;
             if (square == null) { square = MakeSprite(0); circle = MakeSprite(1); diamond = MakeSprite(2); }
@@ -61,6 +67,7 @@ namespace RailwayAnimals
             foreach (var node in game.Map.Nodes) DrawResource(node);
             foreach (var animal in game.Animals) DrawAnimal(animal);
             DrawStation(); DrawTrain();
+            DrawIncidentMarker();
             ghost = Shape(world, "Plan cursor", square, Vector2.zero, Vector2.one * 0.88f, Blueprint, 2);
             ghost.gameObject.SetActive(false);
             endpoint = Shape(world, "Path tip", diamond, Vector2.zero, Vector2.one * 0.32f, Gold, 8).transform;
@@ -200,19 +207,67 @@ namespace RailwayAnimals
             resourceBars.Add(bar.transform);
         }
 
+        void DrawIncidentMarker()
+        {
+            incidentMarker = Group(world, "Journey incident", Vector2.zero);
+            incidentGlow = Shape(incidentMarker, "Warning area", diamond, Vector2.zero,
+                Vector2.one * 1.25f, new Color(1, 0.7f, 0.2f, 0.4f), 18);
+            incidentSourceGlow = Shape(incidentMarker, "Source rock warning", square, Vector2.zero,
+                Vector2.one * 0.98f, new Color(1, 0.7f, 0.2f, 0.18f), 18);
+            var rock = JourneyIncidentArt.RockfallRubble ?? GameArt.Get(GameSprite.Boulder);
+            incidentRock = Shape(incidentMarker, "Landed rockfall rubble", rock != null ? rock : diamond, Vector2.zero,
+                rock != null ? GameArt.Fit(rock, new Vector2(0.94f, 0.65f)) : Vector2.one * 0.65f, Color.white, 19);
+            Shape(incidentMarker, "Warning badge", circle, new Vector2(0, 0.55f), Vector2.one * 0.48f, Ink, 20);
+            Shape(incidentMarker, "Warning stroke", square, new Vector2(0, 0.61f), new Vector2(0.08f, 0.22f), Gold, 21);
+            Shape(incidentMarker, "Warning dot", circle, new Vector2(0, 0.42f), Vector2.one * 0.08f, Gold, 21);
+            Shape(incidentMarker, "Response track", square, new Vector2(0, -0.5f), new Vector2(0.9f, 0.08f), Ink, 20);
+            incidentWorkFill = Shape(incidentMarker, "Response progress", square, new Vector2(0, -0.5f),
+                new Vector2(0, 0.06f), NightHudTheme.Mint, 21).transform;
+            incidentMarker.gameObject.SetActive(false);
+        }
+
+        void RenderIncident()
+        {
+            var incident = game.Incidents.Current;
+            incidentMarker.gameObject.SetActive(incident != null && !game.Finished);
+            if (incident == null) return;
+            incidentMarker.position = IncidentMarkerPosition;
+            Color tint = incident.Active ? NightHudTheme.Danger : Gold;
+            tint.a = 0.35f + 0.12f * Mathf.Sin(game.Elapsed * 5);
+            incidentGlow.color = tint;
+            incidentSourceGlow.enabled = incident.IsRockfall && !incident.Active;
+            incidentRock.enabled = incident.IsRockfall && incident.Active;
+            if (incident.IsRockfall)
+            {
+                Vector2 sourceOffset = incident.SourceRock - incident.Cell;
+                incidentSourceGlow.transform.localPosition = sourceOffset;
+                incidentSourceGlow.color = new Color(1, 0.7f, 0.2f, tint.a * 0.5f);
+                // The warning marks the destination. Once blocked, show settled
+                // rubble there; the incident message announces that the rock fell.
+                incidentRock.transform.localPosition = Vector2.zero;
+                incidentRock.transform.localRotation = Quaternion.identity;
+            }
+            incidentWorkFill.localScale = new Vector3(0.9f * incident.Progress, 0.06f, 1);
+        }
+
         void DrawAnimal(AnimalAgent animal)
         {
             var root = Group(world, animal.Definition.displayName, animal.Position); animals.Add(root);
             var ring = Shape(root, "Selection", circle, new Vector2(0, -0.12f), new Vector2(1.02f, 0.67f), Gold, 10); selections.Add(ring);
             Shape(root, "Shadow", circle, new Vector2(0.03f, -0.15f), new Vector2(0.8f, 0.45f), new Color(0, 0, 0, 0.35f), 11);
             Sprite animatedBody = AnimalAnimationArt.Get(animal.Id, AnimalMotion.Idle, 0);
+            SpriteRenderer body = null;
             if (animatedBody != null)
             {
-                var body = Shape(root, "Animated animal", animatedBody, new Vector2(0, -0.40f), Vector2.one, Color.white, 18);
+                body = Shape(root, "Animated animal", animatedBody, new Vector2(0, -0.40f), Vector2.one, Color.white, 18);
                 animalAnimators.Add(new AnimalSpriteAnimator(body, animal, game));
             }
             else animalAnimators.Add(null);
-            if (animatedBody == null && !DrawArt(root, GameArt.Animal(animal.Id), new Vector2(0, 0.09f), new Vector2(0.94f, 1.02f), 18))
+            Sprite stillBody = animatedBody == null ? GameArt.Animal(animal.Id) : null;
+            if (stillBody != null)
+                body = Shape(root, stillBody.name, stillBody, new Vector2(0, 0.09f), GameArt.Fit(stillBody, new Vector2(0.94f, 1.02f)), Color.white, 18);
+            animalBodies.Add(body);
+            if (body == null)
             {
                 Color coat = animal.Definition.color;
                 if (animal.Id == 0)
@@ -327,6 +382,7 @@ namespace RailwayAnimals
         public void Render(HashSet<int> selected, bool planning, float interpolation)
         {
             if (game == null) return;
+            RenderIncident();
             if (game.Rails.Count != previousRailCount || game.CompletedCount != previousComplete) RebuildRails();
             planning = planning && game.CanEditRailPlan;
             gridRoot.gameObject.SetActive(planning);
@@ -382,6 +438,32 @@ namespace RailwayAnimals
         }
         public void HidePlanCursor() { if (ghost != null) ghost.gameObject.SetActive(false); }
         public Vector2 ScreenToWorld(Vector2 screen) => WorldCamera.ScreenToWorldPoint(new Vector3(screen.x, screen.y, 10));
+        public float ScreenDistanceToWorld(float pixels) => pixels * WorldCamera.orthographicSize * 2f / Mathf.Max(1, WorldCamera.pixelHeight);
+
+        // Hit the displayed sprite, including its foot pivot and interpolated
+        // position. Simulation coordinates remain untouched by input assistance.
+        public int PickAnimal(Vector2 point, float padding)
+        {
+            int chosen = -1;
+            float nearest = float.PositiveInfinity;
+            for (int i = 0; i < animals.Count; i++)
+            {
+                Bounds bounds = animalBodies[i] != null ? animalBodies[i].bounds :
+                    new Bounds(animals[i].position + Vector3.up * 0.1f, new Vector3(1f, 1.1f, 0));
+                Vector2 delta = point - (Vector2)bounds.center;
+                if (Mathf.Abs(delta.x) > bounds.extents.x + padding || Mathf.Abs(delta.y) > bounds.extents.y + padding) continue;
+                float distance = delta.sqrMagnitude;
+                if (distance >= nearest) continue;
+                nearest = distance; chosen = game.Animals[i].Id;
+            }
+            return chosen;
+        }
+
+        public bool ContainsTrain(Vector2 point, float padding)
+        {
+            Vector3 local = train.InverseTransformPoint(new Vector3(point.x, point.y, train.position.z));
+            return Mathf.Abs(local.x) <= 0.975f + padding && Mathf.Abs(local.y) <= 0.48f + padding;
+        }
         float CameraAspect => Mathf.Max(0.01f, WorldCamera.pixelWidth / (float)Mathf.Max(1, WorldCamera.pixelHeight));
         // A matching viewport aspect can still show the whole map. Keep that
         // overview read-only, even though portrait zoom normally shows a slice.

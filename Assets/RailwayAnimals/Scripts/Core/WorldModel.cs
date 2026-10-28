@@ -5,8 +5,8 @@ namespace RailwayAnimals
 {
     public enum Item { None, Wood, Ore, Rail }
     public enum GamePhase { Ready, Running, Paused, Won, Lost }
-    public enum OrderKind { Idle, Move, Gather, Deposit, Build, Assemble }
-    public enum WorkState { Idle, Moving, Gathering, Depositing, Fetching, Building, Exhausted, NoRails, WaitingResource, WaitingBuild, WaitingPlan, Blocked, Stunned, StationBound = 14, AtStation }
+    public enum OrderKind { Idle, Move, Gather, Deposit, Build, Assemble, Respond }
+    public enum WorkState { Idle, Moving, Gathering, Depositing, Fetching, Building, Exhausted, NoRails, WaitingResource, WaitingBuild, WaitingPlan, Blocked, Stunned, StationBound = 14, AtStation, Responding, WaitingIncident }
 
     public sealed class ResourceNode
     {
@@ -363,6 +363,8 @@ namespace RailwayAnimals
                 case WorkState.Stunned: return "스턴";
                 case WorkState.StationBound: return "정거장 이동";
                 case WorkState.AtStation: return "집결 완료";
+                case WorkState.Responding: return "돌발 대응";
+                case WorkState.WaitingIncident: return "낙석 대기";
                 default: return "대기";
             }
         }

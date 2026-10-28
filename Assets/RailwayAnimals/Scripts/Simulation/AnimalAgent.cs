@@ -32,6 +32,11 @@ namespace RailwayAnimals
         int supplySide;
         int lastMapRevision;
         float stunDuration;
+        bool hasInterruptedOrder, interruptedReturning;
+        OrderKind interruptedOrder;
+        Vector2Int interruptedDestination;
+        int interruptedRegion, respondingTo = -1;
+        Item interruptedResource;
 
         public AnimalAgent(int id, AnimalDefinition definition, Vector2 start)
         { Id = id; Definition = definition; Position = PreviousPosition = start; }
@@ -47,6 +52,9 @@ namespace RailwayAnimals
                 retryDelay = 0;
                 return;
             }
+            if (Order == OrderKind.Respond) game.Incidents.ReleaseResponder(Id);
+            hasInterruptedOrder = false;
+            respondingTo = -1;
             Release(game);
             CommandVersion++;
             Order = order;
@@ -57,6 +65,50 @@ namespace RailwayAnimals
             supplySide = 0;
             retryDelay = 0;
             SetState(WorkState.Idle, "명령 접수");
+        }
+
+        public bool CanReachIncident(RailwaySimulation game, JourneyIncident incident)
+        {
+            bool atTrain = !incident.IsRockfall;
+            float radius = atTrain ? game.Config.interactionDistance : 1.01f;
+            if (ApproachWork(game, incident.Target(game), radius, out _, out _, atTrain)) return true;
+            // A handoff can reuse the old responder's sole access cell. This is a
+            // read-only reachability check; the old reservation is released on accept.
+            return incident.ResponderId >= 0 && GridPathfinder.Approach(game.Map, Position, incident.Target(game),
+                radius, incident.ResponderId, out _, out _, cell => TravelCost(game, cell), null,
+                cell => !atTrain || game.CanSupplyAt(cell));
+        }
+
+        public void BeginIncidentResponse(RailwaySimulation game, JourneyIncident incident)
+        {
+            if (Order == OrderKind.Respond) ResumeInterruptedOrder(game);
+            var previousOrder = Order;
+            var previousDestination = Destination;
+            int previousRegion = Region;
+            var previousResource = gatherKind;
+            bool previousReturning = returning;
+            Assign(game, OrderKind.Respond, WorldMap.Cell(incident.Target(game)), -1, Item.None);
+            hasInterruptedOrder = true;
+            interruptedOrder = previousOrder;
+            interruptedDestination = previousDestination;
+            interruptedRegion = previousRegion;
+            interruptedResource = previousResource;
+            interruptedReturning = previousReturning;
+            respondingTo = incident.Id;
+        }
+
+        public void ResumeInterruptedOrder(RailwaySimulation game)
+        {
+            if (Order != OrderKind.Respond) return;
+            var previousOrder = hasInterruptedOrder ? interruptedOrder : OrderKind.Idle;
+            var previousDestination = interruptedDestination;
+            int previousRegion = interruptedRegion;
+            var previousResource = interruptedResource;
+            bool previousReturning = hasInterruptedOrder && interruptedReturning;
+            // Assign releases only reservations. Carried items are never moved, cloned
+            // or deleted when starting, replacing or finishing an incident response.
+            Assign(game, previousOrder, previousDestination, previousRegion, previousResource);
+            returning = previousReturning;
         }
 
         void SetState(WorkState state, string reason = "")
@@ -103,6 +155,9 @@ namespace RailwayAnimals
                 if (IsStunned || dt <= 0) return;
             }
             if (lastMapRevision != game.Map.Revision) { retryDelay = 0; lastMapRevision = game.Map.Revision; }
+            if (Order == OrderKind.Respond && (game.Incidents.Current == null ||
+                game.Incidents.Current.Id != respondingTo || game.Incidents.Current.ResponderId != Id))
+                ResumeInterruptedOrder(game);
             if (retryDelay > 0) { retryDelay -= dt; return; }
             switch (Order)
             {
@@ -118,6 +173,7 @@ namespace RailwayAnimals
                     break;
                 case OrderKind.Gather: TickGather(game, dt); break;
                 case OrderKind.Build: TickBuild(game, dt); break;
+                case OrderKind.Respond: TickIncidentResponse(game, dt); break;
                 default: SetState(WorkState.Idle); break;
             }
         }
@@ -206,6 +262,8 @@ namespace RailwayAnimals
             }
             if (game.PendingCount == 0)
             { Release(game); SetState(WorkState.WaitingPlan); retryDelay = 0.3f; return; }
+            if (game.Incidents.BlocksRail(game.Frontier.cell))
+            { Release(game); SetState(WorkState.WaitingIncident, "낙석 정리 또는 경로 우회가 필요합니다"); retryDelay = 0.25f; return; }
             if (CargoCount == 0)
             {
                 if (game.RailDemand == 0)
@@ -239,6 +297,44 @@ namespace RailwayAnimals
             if (Progress < 1) return;
             game.CompleteRail(rail, this);
             Release(game);
+        }
+
+        void TickIncidentResponse(RailwaySimulation game, float dt)
+        {
+            var incident = game.Incidents.Current;
+            if (incident == null || incident.Id != respondingTo || incident.ResponderId != Id)
+            { ResumeInterruptedOrder(game); return; }
+            if (incident.IsRockfall)
+            {
+                if (path == null)
+                {
+                    if (!ApproachWork(game, incident.Cell, 1.01f, out var point, out var route))
+                    { Block(game, "낙석 주변에 접근할 수 없습니다"); return; }
+                    if (!game.Map.ReserveAccess(point, Id)) return;
+                    access = point;
+                    if (!SetPath(game, route)) { Block(game, "낙석 대응 경로를 다시 찾습니다"); return; }
+                }
+                if (!Walk(game, dt)) { SetState(WorkState.Moving, "낙석 정리하러 이동"); return; }
+            }
+            else if (!game.CanSupplyAt(Position))
+            {
+                if (!KeepSupplyRoute(game))
+                {
+                    game.Map.ReleaseAccess(Id);
+                    if (!ApproachWork(game, game.TrainPosition, game.Config.interactionDistance, out var point, out var route, true))
+                    { Block(game, "제작기 정비 위치에 접근할 수 없습니다"); return; }
+                    if (!game.Map.ReserveAccess(point, Id)) return;
+                    access = point;
+                    if (!SetPath(game, route)) { Block(game, "정비 이동 경로를 다시 찾습니다"); return; }
+                    supplySide = SupplySide(game, point);
+                }
+                SetState(WorkState.Moving, "제작기 정비하러 이동");
+                Walk(game, dt);
+                return;
+            }
+            SetState(WorkState.Responding, incident.Action);
+            if (game.Incidents.Work(game, this, dt)) { ResumeInterruptedOrder(game); return; }
+            Progress = incident.Progress;
         }
 
         bool Supply(RailwaySimulation game, float dt, bool fetch)
