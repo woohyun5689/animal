@@ -52,18 +52,21 @@ MonoBehaviour:
   portraitVisibleColumns: 14
   animals:
   - displayName: 비버
+    specialty: 1
     color: {r: 0.72, g: 0.43, b: 0.23, a: 1}
     speed: 3
     workMultiplier: 1
     resourceCapacity: 6
     railCapacity: 3
   - displayName: 곰
+    specialty: 2
     color: {r: 0.87, g: 0.66, b: 0.37, a: 1}
     speed: 3
     workMultiplier: 1
     resourceCapacity: 6
     railCapacity: 3
   - displayName: 너구리
+    specialty: 3
     color: {r: 0.57, g: 0.66, b: 0.72, a: 1}
     speed: 3
     workMultiplier: 1

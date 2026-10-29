@@ -34,6 +34,7 @@ namespace RailwayAnimals
         }
 
         public void Begin() { Stop(); PlayBeat(0); }
+        public void SetVolume(float level) { source.volume = 0.65f * Mathf.Clamp01(level); }
 
         public void PlayBeat(int beat)
         {

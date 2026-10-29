@@ -53,6 +53,9 @@ namespace RailwayAnimals
             if (actionFrame != Time.frameCount) Play(GameSound.Click);
         }
 
+        public void SetVolume(float level)
+        { uiSource.volume = 0.48f * Mathf.Clamp01(level); worldSource.volume = 0.38f * Mathf.Clamp01(level); }
+
         public void Play(GameSound sound)
         {
             actionFrame = Time.frameCount;
@@ -88,8 +91,12 @@ namespace RailwayAnimals
             }
             else if (game.Phase == GamePhase.Running)
             {
-                bool incidentWarning = game.Incidents.StartedCount > incidentSerial ||
-                    (game.Incidents.Current != null && game.Incidents.Current.Active && !incidentActive);
+                var incident = game.Incidents.Current;
+                // No advance rockfall cue: the existing event sound is allowed
+                // only at impact. Crafting machines retain their own warning.
+                bool incidentWarning = incident != null &&
+                    ((!incident.IsRockfall && game.Incidents.StartedCount > incidentSerial) ||
+                    (incident.Active && !incidentActive));
                 if ((incidentWarning || (!game.Config.IsTutorial && game.TrainStopped && !stopped && !game.RouteComplete)) && Allow(GameSound.Warning, 5f))
                 {
                     worldSource.Stop();

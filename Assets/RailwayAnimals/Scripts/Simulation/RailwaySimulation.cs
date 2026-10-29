@@ -8,6 +8,7 @@ namespace RailwayAnimals
         public readonly GameConfig Config;
         public readonly WorldMap Map;
         public readonly JourneyIncidents Incidents;
+        public readonly JourneyPacing Pacing = new JourneyPacing();
         public readonly List<AnimalAgent> Animals = new List<AnimalAgent>();
         public readonly List<RailCell> Rails = new List<RailCell>();
         public GamePhase Phase { get; private set; } = GamePhase.Ready;
@@ -18,6 +19,7 @@ namespace RailwayAnimals
         public int DeliveredOre { get; private set; }
         public int CraftedRailCount { get; private set; }
         public int BonusRailCount { get; private set; }
+        public int CollisionCount { get; private set; }
         public float RecyclingProgress => recyclingPoints / (float)TrainUpgradeRules.RecyclingThreshold;
         public int CraftingRailOutput => Crafting ? 1 +
             (recyclingPoints + Mathf.Clamp(Config.railBonusPerCraft, 0, TrainUpgradeRules.RecyclingThreshold)) / TrainUpgradeRules.RecyclingThreshold : 0;
@@ -58,6 +60,16 @@ namespace RailwayAnimals
         public bool TrainStopped => ForwardDistance < 0.001f;
         public float ForwardDistance => Mathf.Min(Mathf.Max(0, CompletedCount - 1 - TrainDistance), Incidents.ClearTrackDistance(this));
         public float SafeSeconds => ForwardDistance / CurrentTrainSpeed;
+        public int PlannedRocksideCells
+        {
+            get
+            {
+                int count = 0;
+                for (int i = CompletedCount; i < Rails.Count; i++)
+                    if (Incidents.IsRocksideCell(Map, Rails[i].cell)) count++;
+                return count;
+            }
+        }
         public RailCell Frontier => CompletedCount < Rails.Count ? Rails[CompletedCount] : null;
         readonly int initialComplete;
         readonly HashSet<int> trainContacts = new HashSet<int>();
@@ -222,6 +234,7 @@ namespace RailwayAnimals
         {
             if (Phase != GamePhase.Running || dt <= 0) return;
             Elapsed += dt;
+            Pacing.Tick(this, dt);
             Incidents.Tick(this, dt);
             TickCraft(dt);
             foreach (var animal in Animals) animal.Tick(this, dt);
@@ -277,6 +290,7 @@ namespace RailwayAnimals
                     TrainFrontHit(animal, previousDistance, tickTravel, frontOffset, halfWidth))
                 {
                     trainContacts.Add(animal.Id);
+                    CollisionCount++;
                     animal.ApplyTrainStun(this);
                 }
                 if ((animal.Position - front).sqrMagnitude > halfWidth * halfWidth)
@@ -457,6 +471,7 @@ namespace RailwayAnimals
             reason = "운행 중인 돌발 상황에만 대응할 수 있습니다";
             var incident = Incidents.Current;
             if (Phase != GamePhase.Running || incident == null || StationAssemblyStarted || !Animals.Contains(animal)) return false;
+            if (!incident.CanRespond) { reason = "돌이 떨어진 뒤 정리할 수 있습니다"; return false; }
             if (animal.IsStunned) { reason = "회복 중인 동물입니다 · 다른 친구를 선택해 주세요"; return false; }
             if (incident.ResponderId == animal.Id && animal.Order == OrderKind.Respond)
             { reason = animal.Definition.displayName + " · 이미 대응 중입니다"; return true; }

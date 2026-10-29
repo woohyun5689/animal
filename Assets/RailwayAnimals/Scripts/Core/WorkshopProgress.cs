@@ -22,7 +22,9 @@ namespace RailwayAnimals
     public sealed class WorkshopProgress
     {
         public const int CrewCount = 3, MaxLevel = 10, EquipmentCount = 5, SlotCount = 3;
-        public const int CurrentVersion = 4;
+        public const int CurrentVersion = 5;
+        public const int GrowthReplayClears = 3;
+        public const int DailyGiftCoins = 300, DailyGiftWood = DailyGiftCoins / 10, DailyGiftOre = DailyGiftCoins / 20;
         static readonly int[] ClearItems = { 4, 1, 2, 3 };
         public int version = CurrentVersion;
         public int coins = 300, wood = 60, ore = 30;
@@ -37,6 +39,9 @@ namespace RailwayAnimals
         public int[] ownedEquipment = { CrewCount, 0, 0, 0, 0 };
         // Wallet, reward order and inventory share one save record.
         public int equipmentRewardSequence;
+        // One explicitly selected next upgrade: crew 0..2, train facilities 3..5.
+        // A goal changes reward support only, never the running simulation's stats.
+        public int growthGoal = -1;
         public int[] claimedDays = { 0, 0, 0 };
         public int revision;
 
@@ -50,7 +55,8 @@ namespace RailwayAnimals
         public static int ItemInSlot(EquipmentSlot slot, int choice) => (int)slot * 2 + choice;
         public static int SlotChoiceCount(EquipmentSlot slot) => slot == EquipmentSlot.Boots ? 1 : 2;
         public static float MovementBonus(int item) => item == 4 ? 0.1f : 0f;
-        public static string GiftLabel(int animal) => animal == 0 ? "목재 50" : animal == 1 ? "광석 30" : "코인 150";
+        public static string GiftLabel(int animal) => animal == 0 ? $"목재 {DailyGiftWood}" :
+            animal == 1 ? $"광석 {DailyGiftOre}" : $"코인 {DailyGiftCoins}";
         public static int DayKey(DateTime localTime) => localTime.Year * 10000 + localTime.Month * 100 + localTime.Day;
         static bool ValidAnimal(int animal) => animal >= 0 && animal < CrewCount;
         static bool ValidItem(int item) => item >= 0 && item < EquipmentCount;
@@ -100,6 +106,7 @@ namespace RailwayAnimals
                 claimedDays[i] = Math.Max(0, claimedDays[i]);
             }
             equipmentRewardSequence = Math.Max(0, equipmentRewardSequence) % ClearItems.Length;
+            if (version < 5 || GrowthGoalCoinCost(growthGoal) == 0) growthGoal = -1;
             version = Math.Max(version, CurrentVersion);
         }
 
@@ -119,6 +126,7 @@ namespace RailwayAnimals
             int level = levels[animal];
             coins -= level * 100; wood -= level * 10; ore -= level * 5;
             levels[animal]++; revision++;
+            if (growthGoal == AnimalGrowthGoal(animal)) growthGoal = -1;
             return true;
         }
 
@@ -137,6 +145,7 @@ namespace RailwayAnimals
             TrainUpgradeCost cost = TrainUpgradeRules.Cost(TrainLevel(upgrade));
             coins -= cost.Coins; wood -= cost.Wood; ore -= cost.Ore;
             trainLevels[(int)upgrade]++; revision++;
+            if (growthGoal == TrainGrowthGoal(upgrade)) growthGoal = -1;
             return true;
         }
 
@@ -184,24 +193,91 @@ namespace RailwayAnimals
         }
 
         public int NextEquipmentReward => ClearItems[equipmentRewardSequence % ClearItems.Length];
-        public static int StageClearCoinReward(int stageNumber) => 100 + (Clamp(stageNumber, 1, StageCatalog.Count) - 1) / 10 * 20;
+        // Smoothly increase 100 -> 400 in balanced 20:2:1 bundles. The final
+        // train upgrade costs 1200:120:60, or three late-game clears from zero.
+        public static int StageClearCoinReward(int stageNumber)
+        {
+            int span = StageCatalog.Count - 1;
+            int steps = (Clamp(stageNumber, 1, StageCatalog.Count) - 1) * 15;
+            return 100 + (steps + span / 2) / span * 20;
+        }
+
+        public static int AnimalGrowthGoal(int animal) => ValidAnimal(animal) ? animal : -1;
+        public static int TrainGrowthGoal(TrainUpgrade upgrade) => TrainUpgradeRules.Valid(upgrade) ? CrewCount + (int)upgrade : -1;
+
+        public int GrowthGoalCoinCost(int goal)
+        {
+            if (goal >= 0 && goal < CrewCount)
+                return levels[goal] < MaxLevel ? levels[goal] * 100 : 0;
+            int train = goal - CrewCount;
+            return train >= 0 && train < TrainUpgradeRules.Count ? TrainUpgradeRules.Cost(trainLevels[train]).Coins : 0;
+        }
+
+        public string GrowthGoalLabel(int goal)
+        {
+            if (GrowthGoalCoinCost(goal) == 0) return "";
+            return goal < CrewCount ? $"{AnimalName(goal)} Lv.{levels[goal] + 1}" :
+                $"{TrainUpgradeRules.Name((TrainUpgrade)(goal - CrewCount))} Lv.{trainLevels[goal - CrewCount] + 1}";
+        }
+
+        public bool SelectGrowthGoal(int goal)
+        {
+            if (GrowthGoalCoinCost(goal) == 0) return false;
+            growthGoal = goal;
+            return true;
+        }
+
+        int GrowthRewardRate(int stageNumber, bool supportGrowth, int goal)
+        {
+            int baseCoins = StageClearCoinReward(stageNumber);
+            if (!supportGrowth) return baseCoins;
+            // Use the full next-upgrade cost, not a third of the shrinking
+            // deficit: otherwise the promised three clears would keep receding.
+            int bundle = GrowthReplayClears * 20;
+            int supportedCoins = (GrowthGoalCoinCost(goal) + bundle - 1) / bundle * 20;
+            return Math.Max(baseCoins, supportedCoins);
+        }
+
+        static int FundedMaterial(int baseline, int supported, int required, int owned) =>
+            Math.Min(999999 - owned, Math.Max(baseline, Math.Min(supported, Math.Max(0, required - owned))));
+
+        // A read-only quote, shared by the map and actual payout. Only resources
+        // still missing for the selected upgrade get a top-up above the baseline.
+        public StageReward PreviewStageClear(int stageNumber, bool supportGrowth)
+        {
+            int baseline = StageClearCoinReward(stageNumber);
+            int rate = GrowthRewardRate(stageNumber, supportGrowth, growthGoal);
+            int cost = GrowthGoalCoinCost(growthGoal);
+            return new StageReward(FundedMaterial(baseline, rate, cost, coins),
+                FundedMaterial(baseline / 10, rate / 10, cost / 10, wood),
+                FundedMaterial(baseline / 20, rate / 20, cost / 20, ore), -1, 0);
+        }
+
+        public int ClearsForGrowthGoal(int goal, int stageNumber, bool supportGrowth)
+        {
+            int cost = GrowthGoalCoinCost(goal);
+            if (cost == 0) return 0;
+            int rate = GrowthRewardRate(stageNumber, supportGrowth, goal);
+            int coinClears = (Math.Max(0, cost - coins) + rate - 1) / rate;
+            int woodClears = (Math.Max(0, cost / 10 - wood) + rate / 10 - 1) / (rate / 10);
+            int oreClears = (Math.Max(0, cost / 20 - ore) + rate / 20 - 1) / (rate / 20);
+            return Math.Max(coinClears, Math.Max(woodClears, oreClears));
+        }
+
         // Completed new rails reward effort without using a prescribed reference route.
         // Initial track, unbuilt blueprints and elapsed idle time add no extra bonus.
         public static int StageFailureRewardPercent(int newRailsBuilt) => 10 + Clamp(newRailsBuilt, 0, 20);
 
         // Called once per won run by the host, including repeat clears.
-        public StageReward AwardStageClear(int stageNumber)
+        public StageReward AwardStageClear(int stageNumber, bool supportGrowth = false)
         {
-            int baseCoins = StageClearCoinReward(stageNumber);
-            int coinReward = Math.Min(baseCoins, 999999 - coins);
-            int woodReward = Math.Min(baseCoins / 10, 999999 - wood);
-            int oreReward = Math.Min(baseCoins / 20, 999999 - ore);
+            StageReward materials = PreviewStageClear(stageNumber, supportGrowth);
             int item = NextEquipmentReward;
             int copies = Math.Min(1, 999999 - ownedEquipment[item]);
-            coins += coinReward; wood += woodReward; ore += oreReward;
+            coins += materials.Coins; wood += materials.Wood; ore += materials.Ore;
             ownedEquipment[item] += copies;
             equipmentRewardSequence = (equipmentRewardSequence + 1) % ClearItems.Length;
-            return new StageReward(coinReward, woodReward, oreReward, item, copies);
+            return new StageReward(materials.Coins, materials.Wood, materials.Ore, item, copies);
         }
 
         // Called once after a real loss. This grants workshop currency, not cargo,
@@ -223,9 +299,9 @@ namespace RailwayAnimals
         {
             if (!CanClaim(animal, localTime)) return false;
             claimedDays[animal] = DayKey(localTime);
-            if (animal == 0) wood = Math.Min(999999, wood + 50);
-            else if (animal == 1) ore = Math.Min(999999, ore + 30);
-            else coins = Math.Min(999999, coins + 150);
+            if (animal == 0) wood = Math.Min(999999, wood + DailyGiftWood);
+            else if (animal == 1) ore = Math.Min(999999, ore + DailyGiftOre);
+            else coins = Math.Min(999999, coins + DailyGiftCoins);
             return true;
         }
 
@@ -240,7 +316,7 @@ namespace RailwayAnimals
             {
                 var original = config.animals[i];
                 bool supported = i < CrewCount;
-                definitions[i] = new AnimalDefinition(original.displayName, original.color) {
+                definitions[i] = new AnimalDefinition(original.displayName, original.color, original.specialty) {
                     speed = original.speed * (supported ? MoveFactor(i) : 1f),
                     workMultiplier = original.workMultiplier * (supported ? WorkFactor(i) : 1f),
                     resourceCapacity = original.resourceCapacity + (supported && bagEquipment[i] == 2 ? 2 : 0),

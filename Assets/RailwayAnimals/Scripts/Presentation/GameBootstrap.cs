@@ -14,7 +14,13 @@ namespace RailwayAnimals
         public WorldView View { get; private set; }
         public GameHud Hud { get; private set; }
         public WorkshopProgress Workshop { get; private set; }
+        public AudioPreferences AudioSettings { get; private set; }
         public StageReward LastStageReward { get; private set; } = StageReward.None;
+        public RunRecordUpdate LastRecordUpdate { get; private set; }
+        public bool LastCompletedCampaign { get; private set; }
+        public bool LastCompletedChapter { get; private set; }
+        public StageRecord StageRecord(int stage) => campaign.Record(stage);
+        public AnimalDefinition BaseAnimal(int animal) => config.animals[animal];
         public float BaseCraftSeconds { get; private set; }
         public int BaseRailStockTarget { get; private set; }
         public float BaseSupplyDistance { get; private set; }
@@ -31,6 +37,7 @@ namespace RailwayAnimals
         bool applicationFocused = true, applicationPaused;
         DepartureAudio departureAudio;
         GameAudio gameAudio;
+        JourneySoundscape soundscape;
         public readonly HashSet<int> Selected = new HashSet<int>();
         public bool Planning { get; private set; }
         public bool RailPlanningBlocked => !Game.CanEditRailPlan || (View != null && View.IsWholeMapVisible);
@@ -42,6 +49,12 @@ namespace RailwayAnimals
         public int ClearedStages => campaign.ClearedCount;
         public bool CampaignComplete => ClearedStages == StageCatalog.Count;
         public bool IsStageCleared(int stage) => campaign.IsCleared(stage);
+        public bool IsChapterComplete(int stage) => campaign.ChapterComplete(stage);
+        public int GrowthReplayStage => Mathf.Max(1, campaign.HighestClearedStage);
+        public bool SupportsGrowthReplay(int stage) => campaign.SupportsGrowthReplay(stage);
+        public StageReward PreviewStageReward(int stage) => Workshop.PreviewStageClear(stage, SupportsGrowthReplay(stage));
+        public int GrowthClearsNeeded(int goal) => Workshop.ClearsForGrowthGoal(goal, GrowthReplayStage,
+            SupportsGrowthReplay(GrowthReplayStage));
         public int HighestUnlockedStage => StageCatalog.UnlockAllStagesForTesting ?
             StageCatalog.Count : campaign.NextUnclearedStage;
         public bool HasNextStage => StageNumber < StageCatalog.Count;
@@ -86,16 +99,23 @@ namespace RailwayAnimals
             campaign = CampaignSave.Load();
             StageNumber = Mathf.Clamp(PlayerPrefs.GetInt(CurrentStageKey, campaign.NextUnclearedStage), 1, HighestUnlockedStage);
             Workshop = WorkshopSave.Load();
+            AudioSettings = new AudioPreferences();
             CreateStage();
             View = new GameObject("World Presentation").AddComponent<WorldView>(); View.transform.SetParent(transform, false); View.Initialize(Game);
             departureAudio = new DepartureAudio(gameObject, View.WorldCamera);
             gameAudio = new GameAudio(gameObject);
             gameAudio.Reset(Game);
+            soundscape = new JourneySoundscape(gameObject);
+            ApplyAudioLevels();
             Hud = new GameObject("Game HUD", typeof(RectTransform)).AddComponent<GameHud>(); Hud.transform.SetParent(transform, false); Hud.Initialize(this);
         }
 
         void Update()
         {
+            soundscape.Update(AudioSettings, applicationFocused && !applicationPaused,
+                Hud.MenuOpen || Game.Finished, Game.Phase != GamePhase.Running,
+                Game.Phase == GamePhase.Running && !CountingDown && !Game.TrainStopped && !ScreenTransitionActive,
+                ScreenTransitionActive, CountingDown ? 0 : Game.Pacing.Intensity);
             // No world ticks, countdown beats, Back shortcuts or gameplay input
             // can pass through a transition, including its final release frame.
             if (ScreenTransitionActive) { Hud.Render(); return; }
@@ -109,7 +129,16 @@ namespace RailwayAnimals
                 Hud.Render();
                 return;
             }
+            // A focus loss can pause the simulation while a loading overlay or
+            // another screen prevents showing the menu. Reconcile it before any
+            // gameplay/shortcut input on the first available gameplay frame.
+            if (ShowPausedGameplayMenu()) return;
             if (!applicationFocused || applicationPaused) { Hud.Render(); return; }
+            if (Hud.AudioSettingsOpen)
+            {
+                if (Input.GetKeyDown(KeyCode.Escape)) Hud.CloseSoundSettings();
+                Hud.Render(); return;
+            }
             if (Hud.GameplayMenuOpen)
             {
                 if (Input.GetKeyDown(KeyCode.Escape)) DismissGameplayMenu();
@@ -178,6 +207,8 @@ namespace RailwayAnimals
             stageEntryPending = true;
             recordedResult = false;
             LastStageReward = StageReward.None;
+            LastRecordUpdate = default;
+            LastCompletedCampaign = LastCompletedChapter = false;
         }
 
         void RecordStageResult()
@@ -185,11 +216,15 @@ namespace RailwayAnimals
             if (recordedResult || Game == null || !Game.Finished) return;
             recordedResult = true;
             bool won = Game.Phase == GamePhase.Won;
-            LastStageReward = won ? Workshop.AwardStageClear(StageNumber) :
+            LastStageReward = won ? Workshop.AwardStageClear(StageNumber, SupportsGrowthReplay(StageNumber)) :
                 Workshop.AwardStageFailure(StageNumber, Game.NewRailsBuilt);
             WorkshopSave.Save(Workshop);
             if (!won) return;
-            campaign.RecordClear(StageNumber);
+            bool wasComplete = CampaignComplete, chapterComplete = campaign.ChapterComplete(StageNumber);
+            LastRecordUpdate = campaign.RecordRun(StageNumber, Game.StopRemaining, Game.Config.stopAllowance,
+                Game.NewRailsBuilt, Game.CollisionCount);
+            LastCompletedCampaign = !wasComplete && CampaignComplete;
+            LastCompletedChapter = !chapterComplete && campaign.ChapterComplete(StageNumber);
             PlayerPrefs.SetInt(CurrentStageKey, Mathf.Min(StageNumber + 1, StageCatalog.Count));
             CampaignSave.Save(campaign);
         }
@@ -213,6 +248,17 @@ namespace RailwayAnimals
             BeginScreenTransition("여행 지도로 가는 중", new Action[] { Hud.ShowStageSelection });
         }
 
+        public void PlanGrowthReplay(int goal)
+        {
+            if (ScreenTransitionActive || !Hud.WorkshopOpen) return;
+            // Finish any outstanding payout before selecting a new reward goal.
+            RecordStageResult();
+            if (!Workshop.SelectGrowthGoal(goal)) return;
+            WorkshopSave.Save(Workshop);
+            int stage = GrowthReplayStage;
+            BeginScreenTransition("재료를 모을 역으로 가는 중", new Action[] { () => Hud.ShowStageSelection(stage) });
+        }
+
         public void ShowWorkshop()
         {
             if (ScreenTransitionActive || Hud.WorkshopOpen) return;
@@ -228,6 +274,14 @@ namespace RailwayAnimals
             ResetPointerInput();
             View.HidePlanCursor();
             Hud.ShowGameplayMenu();
+        }
+
+        bool ShowPausedGameplayMenu()
+        {
+            if (Game == null || Hud == null || Game.Phase != GamePhase.Paused ||
+                ScreenTransitionActive || CountingDown || Hud.MenuOpen || Hud.GameplayMenuOpen) return false;
+            Hud.ShowGameplayMenu();
+            return true;
         }
 
         public void ContinueGameplayFromMenu()
@@ -412,6 +466,7 @@ namespace RailwayAnimals
 
         void OnDestroy()
         {
+            soundscape?.Dispose();
             departureAudio?.Dispose();
             gameAudio?.Dispose();
             if (stageConfig != null) Destroy(stageConfig);
@@ -446,6 +501,19 @@ namespace RailwayAnimals
         public void PlayUiClick()
         {
             if (!CountingDown || Hud.MenuOpen) gameAudio.Click();
+        }
+
+        public void SetAudioLevel(SoundChannel channel, float level)
+        { AudioSettings.Set(channel, level); ApplyAudioLevels(); }
+
+        public void ToggleAudioMute()
+        { AudioSettings.ToggleMute(); ApplyAudioLevels(); }
+
+        void ApplyAudioLevels()
+        {
+            float effects = AudioSettings.Audible(SoundChannel.Effects);
+            gameAudio?.SetVolume(effects); departureAudio?.SetVolume(effects);
+            soundscape?.ApplyMute(AudioSettings.Muted);
         }
         public void FocusTutorialTarget()
         {
@@ -592,12 +660,16 @@ namespace RailwayAnimals
 
         void SuspendGameplay()
         {
+            soundscape?.Suspend();
             departureAudio?.Stop();
             gameAudio?.Stop();
             if (Game != null) PauseSimulation();
             if (CountingDown) CountdownElapsed = 0;
             ResetPointerInput();
             if (View != null) View.HidePlanCursor();
+            // Pause state alone does not display the overlay. Both focus loss
+            // and mobile backgrounding must expose the same resume/menu path.
+            ShowPausedGameplayMenu();
         }
 
         // Match the portrait UI scale even on devices that report missing or
@@ -733,7 +805,7 @@ namespace RailwayAnimals
             var target = new WorldTapTarget { cell = WorldMap.Cell(point) };
             if (Planning) { target.kind = WorldTapKind.Plan; return target; }
             float padding = touch ? Mathf.Min(0.25f, View.ScreenDistanceToWorld(8f * TouchScale)) : 0f;
-            if (Game.Incidents.Current != null && Vector2.Distance(View.IncidentMarkerPosition, point) < 0.6f)
+            if (View.ContainsIncident(point, padding))
             { target.kind = WorldTapKind.Incident; target.incident = Game.Incidents.Current; return target; }
             int animalId = View.PickAnimal(point, 0f);
             if (animalId >= 0) { target.kind = WorldTapKind.Animal; target.animalId = animalId; return target; }

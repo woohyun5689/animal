@@ -241,7 +241,7 @@ namespace RailwayAnimals
             if (!Walk(game, dt)) { SetState(WorkState.Moving, "채집 지점으로 이동"); return; }
             SetState(WorkState.Gathering);
             float duration = gatherKind == Item.Wood ? game.Config.woodGatherSeconds : game.Config.oreGatherSeconds;
-            Progress += dt * Mathf.Max(0.1f, Definition.workMultiplier) / Mathf.Max(0.05f, duration);
+            Progress += dt * Mathf.Max(0.1f, Definition.GatherMultiplier(gatherKind)) / Mathf.Max(0.05f, duration);
             if (Progress < 1) return;
             // This synchronous transaction is only reachable through the current command and reservation.
             node.amount--;
@@ -293,7 +293,7 @@ namespace RailwayAnimals
             }
             if (!Walk(game, dt)) { SetState(WorkState.Moving, "시공 위치로 이동"); return; }
             SetState(WorkState.Building);
-            Progress += dt * Mathf.Max(0.1f, Definition.workMultiplier) / Mathf.Max(0.05f, game.Config.buildSeconds);
+            Progress += dt * Mathf.Max(0.1f, Definition.BuildMultiplier) / Mathf.Max(0.05f, game.Config.buildSeconds);
             if (Progress < 1) return;
             game.CompleteRail(rail, this);
             Release(game);

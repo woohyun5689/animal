@@ -100,6 +100,7 @@ namespace RailwayAnimals
             oreWallet = Wallet(page, "광석", GameArt.Get(GameSprite.Ore), new Rect(480, 24, 216, 48));
             Label(page, "숲속 정비소", new Rect(144, 94, 432, 56), 38).fontStyle = FontStyle.Bold;
             Label(page, "친구들과 떠나는 다음 여행", new Rect(144, 154, 432, 32), 20).color = NightHudTheme.Cream;
+            Action(page, "소리", new Rect(608, 96, 88, 88), host.Hud.ShowSoundSettings, out _);
         }
 
         Text Wallet(Transform parent, string name, Sprite icon, Rect bounds)
@@ -131,7 +132,7 @@ namespace RailwayAnimals
                 crewLevels[i] = Label(button.transform, "", new Rect(428, 16, 132, 34), 24);
                 crewLevels[i].alignment = TextAnchor.MiddleRight;
                 crewLevels[i].color = NightHudTheme.Muted;
-                crewStatus[i] = Label(button.transform, "", new Rect(132, 62, 428, 34), 24);
+                crewStatus[i] = Label(button.transform, "", new Rect(132, 56, 428, 58), 21);
                 crewStatus[i].alignment = TextAnchor.MiddleLeft;
                 var track = MakeRect("Level track", button.transform).gameObject.AddComponent<Image>();
                 At(track.rectTransform, new Rect(132, 118, 428, 8));
@@ -227,17 +228,14 @@ namespace RailwayAnimals
             return $"레일 비축 목표 {host.BaseRailStockTarget + TrainUpgradeRules.StockBonus(level)}개 → {host.BaseRailStockTarget + TrainUpgradeRules.StockBonus(level + 1)}개\n보급 거리 {TrainUpgradeRules.SupplyDistance(host.BaseSupplyDistance, level):0.##}칸 → {TrainUpgradeRules.SupplyDistance(host.BaseSupplyDistance, level + 1):0.##}칸";
         }
 
-        int ClearsNeeded(TrainUpgradeCost cost)
+        string GrowthReplayHint(int goal)
         {
-            int reward = WorkshopProgress.StageClearCoinReward(host.StageNumber);
-            int coins = (Mathf.Max(0, cost.Coins - Progress.coins) + reward - 1) / reward;
-            int wood = (Mathf.Max(0, cost.Wood - Progress.wood) + reward / 10 - 1) / (reward / 10);
-            int ore = (Mathf.Max(0, cost.Ore - Progress.ore) + reward / 20 - 1) / (reward / 20);
-            return Mathf.Max(coins, Mathf.Max(wood, ore));
+            return $"이 강화를 목표로 재료를 모으면\n{host.GrowthReplayStage}단계 {host.GrowthClearsNeeded(goal)}회 더 클리어 후 강화 가능";
         }
 
         void OpenTrainUpgrade(TrainUpgrade upgrade, string feedback = null)
         {
+            int goal = WorkshopProgress.TrainGrowthGoal(upgrade);
             var card = Dialog(TrainUpgradeRules.Name(upgrade), 1080, WorkshopMenu.Train, OpenTrainMenu);
             int level = Progress.TrainLevel(upgrade);
             bool maxLevel = level >= TrainUpgradeRules.MaxLevel;
@@ -262,7 +260,7 @@ namespace RailwayAnimals
             }
             var status = Label(card, feedback ?? (maxLevel ? "최고 레벨 달성!" : canUpgrade ?
                 "재료가 준비됐어요. 한 단계 강화할 수 있어요." :
-                $"현재 {host.StageNumber}단계 클리어 {ClearsNeeded(cost)}회분이 더 필요해요.\n같은 스테이지에 다시 도전해도 재료를 받아요."), new Rect(28, 670, 584, 72), 23);
+                GrowthReplayHint(goal)), new Rect(28, 670, 584, 72), 23);
             status.color = feedback != null || canUpgrade || maxLevel ? NightHudTheme.Mint : NightHudTheme.Amber;
             var button = Action(card, maxLevel ? "최고 레벨 달성" : canUpgrade ? "업그레이드" : "재료 부족",
                 new Rect(28, 760, 584, 88), () => {
@@ -274,9 +272,9 @@ namespace RailwayAnimals
             theme.ButtonFace(button.GetComponent<Image>(), caption, canUpgrade ? HudSurface.Primary : HudSurface.Card);
             if (!canUpgrade) caption.color = NightHudTheme.Muted;
             Label(card, $"현재 선택한 {host.StageNumber}단계 기준 · 새 여행부터 적용\n새 성능으로 출발하려면 난이도 선택 → 새로 시작", new Rect(28, 864, 584, 64), 22).color = NightHudTheme.Muted;
-            Action(card, canUpgrade || maxLevel ? "설비 목록으로" : "스테이지에서 재료 모으기", new Rect(28, 964, 584, 88), () => {
+            Action(card, canUpgrade || maxLevel ? "설비 목록으로" : "이 강화를 목표로 재료 모으기", new Rect(28, 964, 584, 88), () => {
                 if (canUpgrade || maxLevel) BackFromModal();
-                else host.ShowStageSelection();
+                else host.PlanGrowthReplay(goal);
             }, out _);
             if (feedback != null) detailAtmosphere.Celebrate(upgradeIcon.rectTransform, NightHudTheme.Amber);
         }
@@ -393,7 +391,8 @@ namespace RailwayAnimals
                 {
                     crewLabels[i].text = WorkshopProgress.AnimalName(i);
                     crewLevels[i].text = $"Lv.{Progress.levels[i]}";
-                    crewStatus[i].text = maxLevel ? "최고 레벨 ✓" : canUpgrade ? "성장 가능 ↑" : "재료 확인 ›";
+                    crewStatus[i].text = AnimalSpecialties.Description(host.BaseAnimal(i).specialty) + "\n" +
+                        (maxLevel ? "최고 레벨 ✓" : canUpgrade ? "성장 가능 ↑" : "재료 확인 ›");
                     crewStatus[i].color = maxLevel ? NightHudTheme.Amber : canUpgrade ? NightHudTheme.Mint : NightHudTheme.Cream;
                     crewGrowth[i].fillAmount = (Progress.levels[i] - 1f) / (WorkshopProgress.MaxLevel - 1f);
                 }
@@ -480,6 +479,7 @@ namespace RailwayAnimals
 
         void OpenUpgrade(int animal, string feedback = null)
         {
+            int goal = WorkshopProgress.AnimalGrowthGoal(animal);
             var card = Dialog(WorkshopProgress.AnimalName(animal) + " 업그레이드", 940, WorkshopMenu.Crew, OpenCrewMenu);
             var upgradeIcon = Icon(card, GameArt.Animal(animal), new Rect(28, 112, 136, 136));
             int level = Progress.levels[animal];
@@ -502,7 +502,7 @@ namespace RailwayAnimals
             }
             bool canUpgrade = Progress.CanUpgrade(animal);
             var status = Label(card, feedback ?? (maxLevel ? "최고 레벨 달성!" : canUpgrade ?
-                "재료가 준비됐어요. 한 단계 성장시킬 수 있어요." : "클리어할 때마다 성장 재료를 받아요.\n같은 스테이지에 다시 도전해도 받을 수 있어요."), new Rect(28, 532, 584, 64), 24);
+                "재료가 준비됐어요. 한 단계 성장시킬 수 있어요." : GrowthReplayHint(goal)), new Rect(28, 532, 584, 64), 24);
             status.color = feedback != null || canUpgrade || maxLevel ? NightHudTheme.Mint : NightHudTheme.Amber;
             var upgrade = Action(card, maxLevel ? "최고 레벨 달성" : canUpgrade ? "업그레이드" : "재료 부족",
                 new Rect(28, 614, 584, 88), () => {
@@ -516,10 +516,11 @@ namespace RailwayAnimals
             upgrade.interactable = canUpgrade;
             theme.ButtonFace(upgrade.GetComponent<Image>(), upgradeCaption, canUpgrade ? HudSurface.Primary : HudSurface.Card);
             if (!canUpgrade) upgradeCaption.color = NightHudTheme.Muted;
-            Label(card, "새 여행부터 적용됩니다.\n진행 중인 판에 적용하려면 난이도 선택 → 새로 시작", new Rect(28, 718, 584, 70), 22).color = NightHudTheme.Muted;
-            Action(card, canUpgrade || maxLevel ? "친구 목록으로" : "스테이지에서 재료 모으기", new Rect(28, 820, 584, 88), () => {
+            Label(card, "고유 특기: " + AnimalSpecialties.Description(host.BaseAnimal(animal).specialty) +
+                "\n작업 특기는 성장·도구 효율에 곱해집니다. 모두 모든 작업 가능\n성장·장비 변경은 새 여행부터 적용", new Rect(28, 712, 584, 96), 20).color = NightHudTheme.Muted;
+            Action(card, canUpgrade || maxLevel ? "친구 목록으로" : "이 강화를 목표로 재료 모으기", new Rect(28, 820, 584, 88), () => {
                 if (canUpgrade || maxLevel) BackFromModal();
-                else host.ShowStageSelection();
+                else host.PlanGrowthReplay(goal);
             }, out _);
             if (feedback != null) detailAtmosphere.Celebrate(upgradeIcon.rectTransform, NightHudTheme.Mint);
         }
@@ -662,6 +663,13 @@ namespace RailwayAnimals
             {
                 float speed = host.BaseAnimalSpeed(equipmentAnimal);
                 equipmentEffect.text = $"이동 속도 {speed * Progress.MoveFactor(equipmentAnimal):0.00} → {speed * (1f + WorkshopProgress.MovementBonus(equipmentItem)):0.00}칸/초";
+            }
+            if (selected && slot == EquipmentSlot.Bag)
+            {
+                var definition = host.BaseAnimal(equipmentAnimal);
+                int capacity = definition.resourceCapacity;
+                equipmentEffect.text = $"자원 {capacity + (current == 2 ? 2 : 0)} → {capacity + (equipmentItem == 2 ? 2 : 0)}개 · " +
+                    $"레일 {definition.railCapacity + (current == 3 ? 1 : 0)} → {definition.railCapacity + (equipmentItem == 3 ? 1 : 0)}개";
             }
             string retained = "";
             if (selected)

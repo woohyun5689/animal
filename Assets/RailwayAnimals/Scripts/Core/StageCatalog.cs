@@ -95,8 +95,8 @@ namespace RailwayAnimals
 
         public static string Chapter(int stage) => stage == 1 ? "첫 출발 · 튜토리얼" : Chapters[(Mathf.Clamp(stage, 1, Count) - 1) / 10];
         public static string Tip(int stage) => stage == 1 ? "안내를 따라 배워요. 정차 시간으로 실패하지 않습니다." :
-            stage == 2 ? "제작기 이상 예고가 뜨면 동물 한 마리를 선택해 보내세요. 미리 정비할 수 있어요." :
-            stage == 3 ? "바위 옆 선로의 낙석 예고를 살피고 정리하거나 우회하세요." :
+            stage == 2 ? "동물 선택 → 기차의 연기 나는 제작기를 터치해 정비해요.\n너구리는 시공·정비가 빠릅니다. 모든 친구가 도울 수 있어요." :
+            stage == 3 ? "레일 계획의 ‘바위 옆’ 칸 수로 경로를 비교해요.\n낙석은 동물 선택 → 돌더미 터치. 미완성 계획은 우회할 수 있어요." :
             Tips[(Mathf.Clamp(stage, 1, Count) - 1) / 10];
 
         static CampaignStageCollection layouts;

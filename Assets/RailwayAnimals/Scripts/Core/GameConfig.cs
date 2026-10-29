@@ -3,16 +3,34 @@ using UnityEngine;
 
 namespace RailwayAnimals
 {
+    public enum AnimalSpecialty { None = 0, Lumberjack = 1, Miner = 2, Engineer = 3 }
+
+    public static class AnimalSpecialties
+    {
+        public const float GatheringBonus = 0.20f, EngineeringBonus = 0.15f;
+        public static string Description(AnimalSpecialty specialty) => specialty == AnimalSpecialty.Lumberjack ?
+            "벌목 효율 +20%" : specialty == AnimalSpecialty.Miner ? "광석 채집 효율 +20%" :
+            specialty == AnimalSpecialty.Engineer ? "시공·정비 효율 +15%" : "모든 작업 가능";
+    }
+
     [Serializable]
     public sealed class AnimalDefinition
     {
         public string displayName;
+        public AnimalSpecialty specialty;
         public Color color;
         public float speed = 3f;
         public float workMultiplier = 1f;
         public int resourceCapacity = 6;
         public int railCapacity = 3;
-        public AnimalDefinition(string name, Color tint) { displayName = name; color = tint; }
+        public float GatherMultiplier(Item item) => workMultiplier *
+            ((specialty == AnimalSpecialty.Lumberjack && item == Item.Wood) ||
+             (specialty == AnimalSpecialty.Miner && item == Item.Ore) ? 1f + AnimalSpecialties.GatheringBonus : 1f);
+        public float BuildMultiplier => workMultiplier *
+            (specialty == AnimalSpecialty.Engineer ? 1f + AnimalSpecialties.EngineeringBonus : 1f);
+        public float RepairMultiplier => BuildMultiplier;
+        public AnimalDefinition(string name, Color tint, AnimalSpecialty trait = AnimalSpecialty.None)
+        { displayName = name; color = tint; specialty = trait; }
     }
 
     [CreateAssetMenu(menuName = "Railway Animals/Game Config")]
@@ -75,6 +93,7 @@ namespace RailwayAnimals
         public bool journeyIncidentsEnabled = true;
         [Tooltip("첫 제작기 이상 예고가 가능해지는 운행 시간입니다. 낙석은 별도 시작 시간을 사용합니다.")]
         [Min(1f)] public float firstIncidentSeconds = 60f;
+        [Tooltip("제작기 이상에만 적용하는 예고 시간입니다. 낙석은 사전 예고 없이 바로 떨어집니다.")]
         [Min(6f)] public float incidentWarningSeconds = 12f;
         [Tooltip("모든 돌발 상황이 끝난 뒤 다음 상황까지 확보하는 최소 휴식 시간입니다.")]
         [Min(10f)] public float incidentIntervalSeconds = 32f;
@@ -84,7 +103,7 @@ namespace RailwayAnimals
         [Header("Rockfalls beside existing rocks (campaign stage 3+)")]
         [Min(0)] public int maxRockfallsPerStage = 2;
         [Min(1f)] public float firstRockfallSeconds = 60f;
-        [Tooltip("낙석을 정리하거나 우회한 뒤 다음 낙석 예고까지의 최소 간격입니다.")]
+        [Tooltip("낙석을 정리하거나 우회한 뒤 다음 낙석 발생까지의 최소 간격입니다.")]
         [Min(30f)] public float rockfallIntervalSeconds = 90f;
         [Header("Input")]
         public float dragThreshold = 12f;
@@ -92,9 +111,9 @@ namespace RailwayAnimals
         [Min(8f)] public float portraitVisibleColumns = 14f;
         [Header("Crew (up to four)")]
         public AnimalDefinition[] animals = {
-            new AnimalDefinition("비버", new Color(0.72f, 0.43f, 0.23f)),
-            new AnimalDefinition("곰", new Color(0.87f, 0.66f, 0.37f)),
-            new AnimalDefinition("너구리", new Color(0.57f, 0.66f, 0.72f))
+            new AnimalDefinition("비버", new Color(0.72f, 0.43f, 0.23f), AnimalSpecialty.Lumberjack),
+            new AnimalDefinition("곰", new Color(0.87f, 0.66f, 0.37f), AnimalSpecialty.Miner),
+            new AnimalDefinition("너구리", new Color(0.57f, 0.66f, 0.72f), AnimalSpecialty.Engineer)
         };
     }
 }

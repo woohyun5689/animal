@@ -14,6 +14,8 @@ namespace RailwayAnimals
         WorkshopView workshop;
         TitleScreenView titleScreen;
         LoadingScreenView loadingScreen;
+        SoundSettingsView soundSettings;
+        public bool AudioSettingsOpen => soundSettings != null && soundSettings.gameObject.activeSelf;
         DepartureCountdown countdown;
         TouchImpactView touchEffects;
         MenuAtmosphereView resultAtmosphere, resultFrame;
@@ -27,18 +29,14 @@ namespace RailwayAnimals
         CanvasGroup gameplayInteraction;
         Rect lastSafeArea;
         Text woodStock, oreStock, railStock, phase, warning, planInfo, toast, resumeLabel, planLabel;
-        Text resultTitle, resultBody, resultRewards, gameTitle, restartLabel, resultWorkshopCaption;
+        Text resultTitle, resultBody, resultRewards, resultRecords, gameTitle, restartLabel, resultWorkshopCaption;
+        RectTransform resultRewardRect;
+        JourneyArrivalView arrivalView;
+        int arrivalStage;
         GameObject resultRewardPanel;
         const float ResultRewardHeight = 132;
         Text tutorialText;
         GameObject tutorialPanel;
-        GameObject incidentPanel;
-        Text incidentText, incidentRespondLabel;
-        Button incidentRespondButton, incidentFocusButton;
-        Image incidentSurface, incidentResponseSurface, incidentProgress;
-        RailwaySimulation observedIncidentGame;
-        int observedIncidentMessages;
-        float incidentMessageUntil;
         Button nextStageButton, planButton, pauseMenuButton, resumeButton;
         Button undoPlanButton, cancelPlanButton;
         Button tutorialFocusButton;
@@ -62,7 +60,6 @@ namespace RailwayAnimals
         const float HeaderHeight = 104f;
         const float BottomHeight = 112f;
         const float TutorialHeight = 128f, PlanningHeight = 104f, WarningHeight = 44f;
-        const float IncidentHeight = 120f;
         static readonly Color Dark = NightHudTheme.Backdrop;
         static readonly Color Cream = NightHudTheme.Cream;
         static readonly Color Muted = NightHudTheme.Muted;
@@ -91,7 +88,7 @@ namespace RailwayAnimals
             safeRoot = Rect("Safe area", transform);
             gameplayInteraction = safeRoot.gameObject.AddComponent<CanvasGroup>();
             Stretch(safeRoot);
-            BuildHeader(); BuildBottom(); BuildPlanning(); BuildMessages(); BuildTutorial(); BuildIncidentPanel(); BuildGameplayMenu(); BuildResults();
+            BuildHeader(); BuildBottom(); BuildPlanning(); BuildMessages(); BuildTutorial(); BuildGameplayMenu(); BuildResults();
             countdown = new DepartureCountdown(safeRoot, font);
             stageSelection = Rect("Stage selection screen", transform).gameObject.AddComponent<StageSelectionView>();
             stageSelection.Initialize(host, font, theme);
@@ -105,6 +102,8 @@ namespace RailwayAnimals
             touchEffects.SetEffectsEnabled(true);
             loadingScreen = Rect("Screen transition", transform).gameObject.AddComponent<LoadingScreenView>();
             loadingScreen.Initialize(font, theme);
+            soundSettings = Rect("Sound settings", transform).gameObject.AddComponent<SoundSettingsView>();
+            soundSettings.Initialize(host, font, theme);
             safeRoot.gameObject.SetActive(false);
             RefreshSafeArea();
             // Populate the header immediately, including while waiting for departure.
@@ -375,76 +374,6 @@ namespace RailwayAnimals
             tutorialPanel.SetActive(false);
         }
 
-        void BuildIncidentPanel()
-        {
-            incidentSurface = FramedBox("Journey incident", safeRoot, HudSurface.Panel, Gold);
-            incidentPanel = incidentSurface.gameObject;
-            HeaderRect(incidentSurface.rectTransform, 0, 1, HeaderHeight + 8, IncidentHeight, 8);
-            incidentText = Label("Incident instructions", incidentPanel.transform, 22, Cream);
-            HeaderRect(incidentText.rectTransform, 0, 0.64f, 8, 96, 12);
-            FitHeaderText(incidentText, 17, 22);
-            incidentRespondButton = Button("Send responder", incidentPanel.transform, "동물\n선택", host.RespondToIncident,
-                HudSurface.Primary, out incidentRespondLabel);
-            incidentResponseSurface = incidentRespondButton.GetComponent<Image>();
-            HeaderRect(incidentResponseSurface.rectTransform, 0.64f, 0.82f, 12, 88, 4);
-            incidentFocusButton = Button("Incident location", incidentPanel.transform, "위치\n보기", host.FocusIncident,
-                HudSurface.Card, out _);
-            HeaderRect(incidentFocusButton.GetComponent<RectTransform>(), 0.82f, 1, 12, 88, 4);
-            incidentProgress = ProgressBar(incidentPanel.transform, 109, 6, 12);
-            incidentPanel.SetActive(false);
-        }
-
-        void RenderIncident(RailwaySimulation game, bool canUseGameplay)
-        {
-            if (observedIncidentGame != game)
-            {
-                observedIncidentGame = game;
-                observedIncidentMessages = 0;
-                incidentMessageUntil = 0;
-            }
-            // Preserve both messages if a fall and its cleanup share one render frame.
-            // Hidden menu/countdown frames must not consume a player's notification.
-            if (observedIncidentMessages < game.Incidents.Messages.Count &&
-                Time.unscaledTime >= incidentMessageUntil && !game.Finished &&
-                !host.CountingDown && !GameplayMenuOpen)
-            {
-                ShowToast(game.Incidents.Messages[observedIncidentMessages++]);
-                incidentMessageUntil = toastUntil;
-            }
-            var incident = game.Incidents.Current;
-            incidentPanel.SetActive(incident != null && !game.Finished && !host.CountingDown);
-            if (incident == null) return;
-            Color accent = incident.Active ? NightHudTheme.Danger : Gold;
-            trims[incidentSurface].color = accent;
-            string timing = incident.Active ? (incident.IsRockfall ? "떨어짐" : "발생 중") :
-                $"{Mathf.CeilToInt(incident.WarningRemaining)}초 후";
-            bool builtHazard = incident.IsRockfall && game.RailAt(incident.Cell)?.complete == true;
-            string effect = !incident.IsRockfall ?
-                (incident.Active ? "레일 생산 중단 · 수리 필요" : "레일 생산 중단 예고 · 미리 정비 가능") :
-                builtHazard ? (incident.Active ? "기차 통행 불가 · 동물을 보내 정리" : "바위 옆 선로 위험 · 미리 정리 가능") :
-                (incident.Active ? "시공·통행 불가 · 정리 또는 우회" : "바위 옆 선로 위험 · 정리 또는 우회");
-            var selected = host.SelectedIncidentResponder();
-            string response = "동물 선택 → 보내기 · 완료 후 작업 복귀";
-            if (selected != null)
-                response = selected.Definition.displayName + " · " + CardState(selected.State) +
-                    (selected.CargoCount > 0 ? $" · {Labels.ItemName(selected.CargoKind)} {selected.CargoCount}개 보유" : " · 소지품 없음");
-            foreach (var animal in game.Animals)
-                if (animal.Id == incident.ResponderId)
-                {
-                    response = animal.Definition.displayName + " · " + (animal.IsStunned ? "회복 대기" :
-                        animal.State == WorkState.Responding ? $"{incident.Action} {Mathf.CeilToInt(incident.Progress * 100)}%" : "대응 위치로 이동 중");
-                    break;
-                }
-            incidentText.text = $"<b>{incident.Title} · {timing}</b>\n{effect}\n{response}";
-            incidentProgress.fillAmount = incident.Progress;
-            bool assigned = selected != null && selected.Id == incident.ResponderId;
-            incidentRespondLabel.text = selected == null ? "동물\n선택" : selected.Definition.displayName + (assigned ? "\n담당 중" : "\n보내기");
-            incidentRespondButton.interactable = canUseGameplay && game.Phase == GamePhase.Running && !assigned;
-            incidentFocusButton.interactable = canUseGameplay;
-            theme.ButtonFace(incidentResponseSurface, incidentRespondLabel, assigned ? HudSurface.Selected : HudSurface.Primary);
-            if (!incidentRespondButton.interactable) incidentRespondLabel.color = Muted;
-        }
-
         void BuildGameplayMenu()
         {
             var veil = Box("Pause menu overlay", safeRoot, NightHudTheme.Veil);
@@ -463,6 +392,8 @@ namespace RailwayAnimals
             phase = Label("Stage and elapsed time", card.transform, 20, Muted, TextAnchor.MiddleCenter);
             HeaderRect(phase.rectTransform, 0, 1, 76, 28, 28);
             FitHeaderText(phase, 16, 20);
+            var soundButton = Button("Sound settings", card.transform, "소리", ShowSoundSettings, HudSurface.Card, out _);
+            Position(soundButton.GetComponent<RectTransform>(), new Vector2(0, 1), new Vector2(0, 1), new Vector2(12, -12), new Vector2(88, 88));
             var close = Button("Close gameplay menu", card.transform, "", host.DismissGameplayMenu, HudSurface.Card, out var closeCaption);
             closeCaption.gameObject.SetActive(false);
             Position(close.GetComponent<RectTransform>(), Vector2.one, Vector2.one, new Vector2(-12, -12), new Vector2(88, 88));
@@ -510,7 +441,12 @@ namespace RailwayAnimals
             resultBody = Label("Result details", card.transform, 23, Cream);
             HeaderRect(resultBody.rectTransform, 0, 1, 104, 148, 24);
             FitHeaderText(resultBody, 20, 23);
+            resultRecords = Label("Run records and challenges", card.transform, 21, NightHudTheme.Mint);
+            HeaderRect(resultRecords.rectTransform, 0, 1, 264, 100, 24);
+            FitHeaderText(resultRecords, 17, 21);
+            resultRecords.gameObject.SetActive(false);
             var rewards = FramedBox("Clear rewards", card.transform, HudSurface.Card);
+            resultRewardRect = rewards.rectTransform;
             HeaderRect(rewards.rectTransform, 0, 1, 264, ResultRewardHeight, 24);
             resultRewardPanel = rewards.gameObject;
             resultRewards = Label("Earned equipment and materials", rewards.transform, 22, NightHudTheme.Mint);
@@ -544,20 +480,23 @@ namespace RailwayAnimals
             if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
         }
 
-        public void ShowStageSelection()
+        public void ShowStageSelection() => ShowStageSelection(host.StageNumber);
+
+        public void ShowStageSelection(int selectedStage)
         {
             CloseGameplayMenu();
             titleScreen.Hide();
             mapFromWorkshop = WorkshopOpen;
             workshop.Hide();
             safeRoot.gameObject.SetActive(false);
-            stageSelection.Show();
+            stageSelection.Show(selectedStage);
             touchEffects.SetEffectsEnabled(!host.ScreenTransitionActive);
         }
 
         public void CloseStageSelection()
         {
             if (host.ScreenTransitionActive) return;
+            if (stageSelection.CloseDetails()) return;
             if (mapFromWorkshop) host.ShowWorkshop();
             else host.EnterStage(host.StageNumber);
         }
@@ -565,10 +504,19 @@ namespace RailwayAnimals
         public void HandleMenuBack()
         {
             if (host.ScreenTransitionActive) return;
+            if (AudioSettingsOpen) { CloseSoundSettings(); return; }
             if (TitleScreenOpen) return;
             if (StageSelectionOpen) CloseStageSelection();
             else if (WorkshopOpen) workshop.GoBack();
         }
+
+        public void ShowSoundSettings()
+        {
+            if (host.ScreenTransitionActive || (!MenuOpen && !GameplayMenuOpen)) return;
+            soundSettings.Show();
+        }
+
+        public void CloseSoundSettings() { soundSettings.Hide(); }
 
         void ContinueFromTitle()
         {
@@ -601,6 +549,7 @@ namespace RailwayAnimals
 
         public void BeginLoading(string destination)
         {
+            soundSettings.Hide();
             touchEffects.FinishCurrentEffects();
             if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
             loadingScreen.Show(destination, TitleScreenOpen ? titleScreen.PresentationTime : -1f);
@@ -637,10 +586,8 @@ namespace RailwayAnimals
             countdown.Render(host.CountdownElapsed, $"{host.StageNumber}단계 · {StageCatalog.Layout(host.StageNumber).title}", tutorial);
             tutorialPanel.SetActive(tutorial && !g.Finished && !host.CountingDown);
             if (tutorialPanel.activeSelf) tutorialText.text = TutorialGuide.Instruction(g, host.Planning);
-            RenderIncident(g, canUseGameplay);
             HeaderRect(planningBar.GetComponent<RectTransform>(), 0, 1,
-                HeaderHeight + 8 + (tutorialPanel.activeSelf ? TutorialHeight + 8 : 0) +
-                (incidentPanel.activeSelf ? IncidentHeight + 8 : 0), PlanningHeight, 8);
+                HeaderHeight + 8 + (tutorialPanel.activeSelf ? TutorialHeight + 8 : 0), PlanningHeight, 8);
             gameTitle.text = g.Phase == GamePhase.Ready ? "출발 준비" : "일시정지";
             string clock = $"{Mathf.FloorToInt(g.Elapsed / 60):00}:{Mathf.FloorToInt(g.Elapsed % 60):00}";
             phase.text = $"{host.StageNumber}단계 · {clock}";
@@ -669,12 +616,13 @@ namespace RailwayAnimals
             planningBar.SetActive(host.Planning && canUseGameplay && !g.RouteComplete);
             undoPlanButton.interactable = cancelPlanButton.interactable = g.PendingCount > 0 && canUseGameplay;
             planInfo.text = planningBlocked ? "지도를 확대해 주세요\n청사진은 유지됩니다" :
-                $"미완성 {g.PendingCount}칸 · 레일 {Mathf.Max(0, g.RailDemand - g.RailStock - g.CraftingRailOutput)}개 필요\n끝점 옆 칸을 선택하세요";
+                $"미완성 {g.PendingCount}칸 · 레일 {Mathf.Max(0, g.RailDemand - g.RailStock - g.CraftingRailOutput)}개 필요\n" +
+                (planningBar.activeSelf && g.Config.campaignStage >= 3 && g.Config.journeyIncidentsEnabled ?
+                    $"계획 중 바위 옆 {g.PlannedRocksideCells}칸\n" : "") + "끝점 옆 칸을 선택하세요";
             bool alert = !tutorial && g.Phase == GamePhase.Running && (!g.RouteComplete || g.Incidents.Current != null) && g.SafeSeconds <= g.Config.warningSeconds;
             warningBackground.gameObject.SetActive(alert);
             HeaderRect(warningBackground.rectTransform, 0, 1,
                 HeaderHeight + 8 + (tutorialPanel.activeSelf ? TutorialHeight + 8 : 0) +
-                (incidentPanel.activeSelf ? IncidentHeight + 8 : 0) +
                 (planningBar.activeSelf ? PlanningHeight + 8 : 0), WarningHeight, 8);
             if (alert)
             {
@@ -707,16 +655,38 @@ namespace RailwayAnimals
             if (g.Finished)
             {
                 bool won = g.Phase == GamePhase.Won;
-                bool final = won && host.CampaignComplete;
+                bool final = won && host.CampaignComplete && (host.LastCompletedCampaign || host.StageNumber == StageCatalog.Count);
+                bool milestone = won && (final || host.LastCompletedChapter ||
+                    (host.StageNumber % 10 == 0 && host.IsChapterComplete(host.StageNumber)));
+                bool offerNext = won && host.HasNextStage && !final;
                 theme.ButtonFace(restartSurface, restartLabel, won ? HudSurface.Card : HudSurface.Primary);
                 theme.ButtonFace(resultWorkshopSurface, resultWorkshopCaption,
-                    won && !host.HasNextStage ? HudSurface.Primary : HudSurface.Card);
-                nextStageButton.gameObject.SetActive(won && host.HasNextStage);
+                    won && !offerNext ? HudSurface.Primary : HudSurface.Card);
+                nextStageButton.gameObject.SetActive(offerNext);
                 float rewardSpace = ResultRewardHeight + 12;
-                CenterCard(resultCard, (won && host.HasNextStage ? 584 : 484) + rewardSpace);
-                HeaderRect(restartSurface.rectTransform, 0, 1, 276 + rewardSpace, 88, 24);
-                HeaderRect(resultWorkshopSurface.rectTransform, 0, 1, 376 + rewardSpace, 88, 24);
-                HeaderRect(nextStageButton.GetComponent<RectTransform>(), 0, 1, 476 + rewardSpace, 88, 24);
+                float arrivalSpace = milestone ? 112 : 0, recordsSpace = won ? 108 : 0;
+                float height = (offerNext ? 584 : 484) + rewardSpace + arrivalSpace + recordsSpace;
+                CenterCard(resultCard, height);
+                resultCard.localScale = Vector3.one * Mathf.Clamp((safeRoot.rect.height - 32) / height, 0.1f, 1f);
+                HeaderRect(resultBody.rectTransform, 0, 1, 104 + arrivalSpace, 148, 24);
+                HeaderRect(resultRecords.rectTransform, 0, 1, 264 + arrivalSpace, 100, 24);
+                resultRecords.gameObject.SetActive(won);
+                if (won) resultRecords.text = JourneyProgressText.Result(host);
+                HeaderRect(resultRewardRect, 0, 1, 264 + arrivalSpace + recordsSpace, ResultRewardHeight, 24);
+                float buttonOffset = rewardSpace + arrivalSpace + recordsSpace;
+                HeaderRect(restartSurface.rectTransform, 0, 1, 276 + buttonOffset, 88, 24);
+                HeaderRect(resultWorkshopSurface.rectTransform, 0, 1, 376 + buttonOffset, 88, 24);
+                HeaderRect(nextStageButton.GetComponent<RectTransform>(), 0, 1, 476 + buttonOffset, 88, 24);
+                if (milestone && (arrivalView == null || arrivalStage != host.StageNumber))
+                {
+                    if (arrivalView != null) { arrivalView.gameObject.SetActive(false); Destroy(arrivalView.gameObject); }
+                    var arrival = Rect("Chapter arrival celebration", resultCard);
+                    HeaderRect(arrival, 0, 1, 94, 106, 24);
+                    arrivalView = arrival.gameObject.AddComponent<JourneyArrivalView>();
+                    arrivalView.Initialize(JourneyChapterArt.Accent(host.StageNumber));
+                    arrivalStage = host.StageNumber;
+                }
+                if (arrivalView != null) arrivalView.gameObject.SetActive(milestone);
                 resultRewardPanel.SetActive(true);
                 StageReward reward = host.LastStageReward;
                 string earnedMaterials = $"코인 +{reward.Coins:N0} · 목재 +{reward.Wood:N0} · 광석 +{reward.Ore:N0}";
@@ -731,11 +701,12 @@ namespace RailwayAnimals
                 else
                     resultRewards.text = (won ? "클리어 보상" : "이번 도전 보상 · 시공한 레일 반영") + "\n" + earnedMaterials + "\n" +
                         (reward.Coins + reward.Wood + reward.Ore > 0 ? "정비소에 저장했어요" : "재화 보유 한도에 도달했어요");
-                resultTitle.text = final ? "60단계 여행을 모두 마쳤어요!" : tutorial && won ? "튜토리얼 완료!" : won ? $"{host.StageNumber}단계 클리어!" : $"{host.StageNumber}단계 · 다시 도전해요";
+                resultTitle.text = final ? "60개 역, 우리의 철도가 완성됐어요!" : milestone ?
+                    $"{StageCatalog.Chapter((host.StageNumber - 1) / 10 * 10 + 2)} 완주!" : tutorial && won ? "튜토리얼 완료!" : won ? $"{host.StageNumber}단계 클리어!" : $"{host.StageNumber}단계 · 다시 도전해요";
                 resultBody.text = (final ? "동물 친구들과 모든 역에 도착했습니다!\n진행도가 저장되었습니다." : tutorial && won ? "채집·제작·시공을 배웠어요!\n2단계부터 정차 제한과 돌발 상황이 생깁니다." : won ?
                     $"완료한 단계 {host.ClearedStages} / {StageCatalog.Count}\n" + (host.HasNextStage ? "다음 단계에서 새로운 숲길을 만나요." : "정비소의 난이도 선택에서 남은 역을 찾아보세요.") :
                     "누적 정차 여유를 모두 사용했습니다.\n도전 보상을 모아 친구들과 열차를 성장시켜 보세요.") +
-                    $"\n진행 시간  {clock}    새 레일  {g.NewRailsBuilt}칸";
+                    $"\n{clock} · 새 레일 {g.NewRailsBuilt}칸 · 충돌 {g.CollisionCount}회";
                 restartLabel.text = "같은 단계 다시 도전";
             }
             ApplyWorldViewport();
@@ -748,10 +719,9 @@ namespace RailwayAnimals
             float scale = Screen.width / ReferenceWidth;
             float bottom = safe.yMin + BottomHeight * scale;
             float tutorialHeight = tutorialPanel.activeSelf ? TutorialHeight + 8 : 0;
-            float incidentHeight = incidentPanel.activeSelf ? IncidentHeight + 8 : 0;
             float planningHeight = planningBar.activeSelf ? PlanningHeight + 8 : 0;
             float warningHeight = warningBackground.gameObject.activeSelf ? WarningHeight + 8 : 0;
-            float top = safe.yMax - (HeaderHeight + tutorialHeight + incidentHeight + planningHeight + warningHeight) * scale;
+            float top = safe.yMax - (HeaderHeight + tutorialHeight + planningHeight + warningHeight) * scale;
             // Reserve the main HUD bands; never let the camera receive a negative viewport
             // if the user temporarily resizes the Editor Game view to a short landscape panel.
             if (top - bottom < 80 * scale)

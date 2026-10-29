@@ -8,19 +8,29 @@ namespace RailwayAnimals
     // Temporary incidents never rewrite authored terrain or delete the player's rails.
     public sealed class JourneyIncident
     {
+        // Physical falling time, shared with the view. Rockfalls start falling
+        // immediately; this is not a player-facing warning or repair window.
+        public const float RockfallFallSeconds = 0.82f;
         public readonly int Id;
         public readonly JourneyIncidentKind Kind;
         public readonly Vector2Int Cell, SourceRock;
         public readonly int OriginalRouteIndex;
         public float WarningRemaining { get; internal set; }
+        public float FallRemaining { get; internal set; }
         public float Progress { get; internal set; }
         public int ResponderId { get; internal set; } = -1;
-        public bool Active => WarningRemaining <= 0;
+        public bool Active => WarningRemaining <= 0 && FallRemaining <= 0;
         public bool IsRockfall => Kind == JourneyIncidentKind.Rockfall;
+        public bool IsFalling => IsRockfall && FallRemaining > 0;
+        public bool CanRespond => !IsRockfall || Active;
 
         public JourneyIncident(int id, JourneyIncidentKind kind, float warning,
             Vector2Int cell = default, Vector2Int sourceRock = default, int routeIndex = -1)
-        { Id = id; Kind = kind; WarningRemaining = warning; Cell = cell; SourceRock = sourceRock; OriginalRouteIndex = routeIndex; }
+        {
+            Id = id; Kind = kind; Cell = cell; SourceRock = sourceRock; OriginalRouteIndex = routeIndex;
+            WarningRemaining = IsRockfall ? 0 : Mathf.Max(0, warning);
+            FallRemaining = IsRockfall ? RockfallFallSeconds : 0;
+        }
 
         public Vector2 Target(RailwaySimulation game) => IsRockfall ? (Vector2)Cell : game.TrainPosition;
         public string Title => IsRockfall ? "바위 옆 낙석" : "제작기 이상";
@@ -76,44 +86,64 @@ namespace RailwayAnimals
             {
                 bool wasActive = Current.Active;
                 Current.WarningRemaining = Mathf.Max(0, Current.WarningRemaining - dt);
+                Current.FallRemaining = Mathf.Max(0, Current.FallRemaining - dt);
                 if (Current.IsRockfall)
                 {
                     int index = RockfallRouteIndex(game);
-                    // A shorter route may pass the marked cell during its warning.
+                    // A shorter route may pass the target while stones are falling.
                     // Cancelling a blueprint alone must not erase a rockfall.
                     if ((index >= 0 && game.TrainDistance >= index) ||
                         (index < 0 && (game.RouteComplete || game.TrainDistance >= Current.OriginalRouteIndex + 2)))
                     {
-                        Finish(game, "낙석 위험 구간 통과 · 다음 작업을 이어 가세요");
+                        Finish(game, "낙석 구간 통과 · 다음 작업을 이어 가세요");
                         return;
                     }
                     if (!wasActive && Current.Active)
-                        PostMessage("낙석이 떨어졌습니다 · 예고된 선로를 확인하세요");
+                        PostMessage("낙석이 떨어졌습니다 · 선로를 정리해 주세요");
                 }
                 return;
             }
             if (!config.journeyIncidentsEnabled || config.campaignStage < 2 || game.RouteComplete || game.Elapsed < nextAt) return;
 
-            float warning = Mathf.Max(6, config.incidentWarningSeconds);
-            // Use an existing incident slot; rockfalls never add overlapping events.
-            if (TryStartRockfall(game, warning)) return;
-            if (game.Elapsed >= nextCraftJamAt)
+            if (!game.Pacing.CanStartIncident(game))
             {
-                Current = new JourneyIncident(++StartedCount, JourneyIncidentKind.CraftJam, warning);
+                nextAt = game.Elapsed + 2f;
                 return;
+            }
+
+            // Use an existing incident slot; rockfalls never add overlapping events.
+            if (TryStartRockfall(game)) return;
+            if (game.Elapsed >= nextCraftJamAt && (game.Crafting || game.RailDemand > game.RailStock))
+            {
+                var candidate = new JourneyIncident(StartedCount + 1, JourneyIncidentKind.CraftJam,
+                    Mathf.Max(6, config.incidentWarningSeconds));
+                foreach (var animal in game.Animals)
+                    if (!animal.IsStunned && animal.CanReachIncident(game, candidate))
+                    {
+                        StartedCount++;
+                        Current = candidate;
+                        return;
+                    }
             }
             // No eligible fall must not bypass the machine's separate cooldown.
             // Recheck a newly planned rock-side route at most once every two seconds.
-            nextAt = Mathf.Min(nextCraftJamAt, game.Elapsed + 2f);
+            nextAt = game.Elapsed + 2f;
         }
 
-        bool TryStartRockfall(RailwaySimulation game, float warning)
+        bool TryStartRockfall(RailwaySimulation game)
         {
             if (config.campaignStage < 3 || game.Elapsed < nextRockfallAt ||
                 RockfallCount >= Mathf.Max(0, config.maxRockfallsPerStage)) return false;
-            int first = Mathf.CeilToInt(game.TrainDistance + Mathf.Max(0.01f, config.trainSpeed) * warning +
-                Mathf.Max(0, config.trainCollisionFrontOffset) + 2);
-            for (int i = first; i < game.Rails.Count; i++)
+            // A local stretch creates a choice between clearing and detouring.
+            // Remote blueprints do not trigger a fall across the whole map.
+            // The response window is internal: there is no advance warning.
+            float speed = game.CurrentTrainSpeed;
+            float nose = Mathf.Max(0, config.trainCollisionFrontOffset) + 0.2f;
+            int first = Mathf.CeilToInt(game.TrainDistance + nose + Mathf.Max(2f,
+                speed * Mathf.Max(JourneyIncident.RockfallFallSeconds, JourneyPacing.MinimumIncidentLeadSeconds)));
+            int last = Mathf.Min(game.Rails.Count - 1,
+                Mathf.FloorToInt(game.TrainDistance + nose + speed * JourneyPacing.RockfallHorizonSeconds));
+            for (int i = first; i <= last; i++)
             {
                 Vector2Int cell = game.Rails[i].cell;
                 if (config.IsStationApproach(cell) || !FindSourceRock(game.Map, cell, out var source)) continue;
@@ -127,13 +157,19 @@ namespace RailwayAnimals
                     { reachable = true; break; }
                 if (!reachable) continue;
                 // Only authored rocks are sources. No event ever adds to Map.Rocks.
-                Current = new JourneyIncident(++StartedCount, JourneyIncidentKind.Rockfall, warning, cell, source, i);
+                Current = new JourneyIncident(++StartedCount, JourneyIncidentKind.Rockfall, 0, cell, source, i);
                 RockfallCount++;
                 previousRockfalls.Add(cell);
                 return true;
             }
             return false;
         }
+
+        // Terrain information for a player-opened route plan, not a prediction of
+        // when/where an incident will occur. Use exactly the same cardinal rule.
+        public bool IsRocksideCell(WorldMap map, Vector2Int cell) =>
+            config.journeyIncidentsEnabled && config.campaignStage >= 3 &&
+            !config.IsStationApproach(cell) && FindSourceRock(map, cell, out _);
 
         static bool FindSourceRock(WorldMap map, Vector2Int cell, out Vector2Int source)
         {
@@ -160,16 +196,16 @@ namespace RailwayAnimals
         public bool Work(RailwaySimulation game, AnimalAgent animal, float dt)
         {
             var incident = Current;
-            if (game.Phase != GamePhase.Running || dt <= 0 || incident == null || incident.ResponderId != animal.Id ||
+            if (game.Phase != GamePhase.Running || dt <= 0 || incident == null || !incident.CanRespond || incident.ResponderId != animal.Id ||
                 animal.Order != OrderKind.Respond || animal.IsStunned) return false;
             float radius = incident.IsRockfall ? 1.01f : config.interactionDistance;
             if (Vector2.Distance(animal.Position, incident.Target(game)) > radius) return false;
-            incident.Progress = Mathf.Clamp01(incident.Progress + dt * Mathf.Max(0.1f, animal.Definition.workMultiplier) /
+            incident.Progress = Mathf.Clamp01(incident.Progress + dt * Mathf.Max(0.1f, animal.Definition.RepairMultiplier) /
                 Mathf.Max(0.5f, config.incidentWorkSeconds));
             if (incident.Progress < 1) return false;
             HandledCount++;
             Finish(game, incident.IsRockfall ?
-                (incident.Active ? "낙석 정리 완료 · 선로를 사용할 수 있어요" : "위험한 돌 정리 완료 · 낙석을 막았어요") :
+                "낙석 정리 완료 · 선로를 사용할 수 있어요" :
                 (incident.Active ? "제작기 수리 완료 · 레일 생산 재개" : "예방 정비 완료 · 제작기 고장을 막았어요"));
             return true;
         }

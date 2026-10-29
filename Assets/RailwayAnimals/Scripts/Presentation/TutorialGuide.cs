@@ -57,13 +57,13 @@ namespace RailwayAnimals
             switch (step)
             {
                 case TutorialStep.Wood:
-                    return heading + (planning ? "‘계획 완료’를 눌러 주세요.\n" : "") + "비버 카드 → 나무를 눌러 벌목을 맡겨요.";
+                    return heading + (planning ? "‘계획 완료’를 눌러 주세요.\n" : "") + "비버 카드 → 나무를 눌러요. 비버는 벌목 효율 +20%!";
                 case TutorialStep.Ore:
-                    return heading + (planning ? "‘계획 완료’를 눌러 주세요.\n" : "") + "곰 카드 → 푸른 광석을 눌러 채광을 맡겨요.";
+                    return heading + (planning ? "‘계획 완료’를 눌러 주세요.\n" : "") + "곰 카드 → 푸른 광석을 눌러요. 곰은 채광 효율 +20%!";
                 case TutorialStep.Plan:
                     return heading + (planning ? "금색 끝점 오른쪽 칸을 하나씩 눌러 역까지 연결해요.\n드래그로 이동 · 잘못 누르면 ‘한 칸 취소’" : "‘레일 계획’을 누르세요.\n‘목표 보기’로 이어 붙일 칸을 찾을 수 있어요.");
                 case TutorialStep.Builder:
-                    return heading + (planning ? "‘계획 완료’를 누른 다음\n" : "") + "너구리 카드 → 청록색 청사진을 눌러 시공을 맡겨요.";
+                    return heading + (planning ? "‘계획 완료’를 누른 다음\n" : "") + "너구리 카드 → 청사진을 눌러요. 시공·정비 효율 +15%!";
                 case TutorialStep.Depart:
                     return heading + "준비 끝! 오른쪽 위 아이콘 → 메뉴의 ‘출발’.\n채집·제작·시공이 함께 시작됩니다.";
                 case TutorialStep.Supply:

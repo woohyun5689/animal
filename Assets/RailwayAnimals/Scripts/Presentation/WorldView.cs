@@ -24,10 +24,10 @@ namespace RailwayAnimals
         readonly List<Texture2D> textures = new List<Texture2D>();
         SpriteRenderer ghost;
         Transform endpoint;
-        Transform incidentMarker, incidentWorkFill;
-        SpriteRenderer incidentGlow, incidentRock, incidentSourceGlow;
-        public Vector2 IncidentMarkerPosition => game.Incidents.Current == null ? Vector2.zero :
-            game.Incidents.Current.Target(game) + (game.Incidents.Current.IsRockfall ? Vector2.zero : Vector2.up * 1.25f);
+        Transform incidentWorkTrack, incidentWorkFill;
+        JourneyIncidentEffects incidentEffects;
+        bool CanRespondToIncident => game != null && !game.Finished &&
+            game.Incidents.Current != null && game.Incidents.Current.CanRespond;
         int previousRailCount = -1, previousComplete = -1;
         float zoomScale = 1f;
         bool atMaximumZoom;
@@ -67,7 +67,8 @@ namespace RailwayAnimals
             foreach (var node in game.Map.Nodes) DrawResource(node);
             foreach (var animal in game.Animals) DrawAnimal(animal);
             DrawStation(); DrawTrain();
-            DrawIncidentMarker();
+            DrawIncidentProgress();
+            incidentEffects = new JourneyIncidentEffects(world, train, circle, diamond);
             ghost = Shape(world, "Plan cursor", square, Vector2.zero, Vector2.one * 0.88f, Blueprint, 2);
             ghost.gameObject.SetActive(false);
             endpoint = Shape(world, "Path tip", diamond, Vector2.zero, Vector2.one * 0.32f, Gold, 8).transform;
@@ -207,46 +208,26 @@ namespace RailwayAnimals
             resourceBars.Add(bar.transform);
         }
 
-        void DrawIncidentMarker()
+        void DrawIncidentProgress()
         {
-            incidentMarker = Group(world, "Journey incident", Vector2.zero);
-            incidentGlow = Shape(incidentMarker, "Warning area", diamond, Vector2.zero,
-                Vector2.one * 1.25f, new Color(1, 0.7f, 0.2f, 0.4f), 18);
-            incidentSourceGlow = Shape(incidentMarker, "Source rock warning", square, Vector2.zero,
-                Vector2.one * 0.98f, new Color(1, 0.7f, 0.2f, 0.18f), 18);
-            var rock = JourneyIncidentArt.RockfallRubble ?? GameArt.Get(GameSprite.Boulder);
-            incidentRock = Shape(incidentMarker, "Landed rockfall rubble", rock != null ? rock : diamond, Vector2.zero,
-                rock != null ? GameArt.Fit(rock, new Vector2(0.94f, 0.65f)) : Vector2.one * 0.65f, Color.white, 19);
-            Shape(incidentMarker, "Warning badge", circle, new Vector2(0, 0.55f), Vector2.one * 0.48f, Ink, 20);
-            Shape(incidentMarker, "Warning stroke", square, new Vector2(0, 0.61f), new Vector2(0.08f, 0.22f), Gold, 21);
-            Shape(incidentMarker, "Warning dot", circle, new Vector2(0, 0.42f), Vector2.one * 0.08f, Gold, 21);
-            Shape(incidentMarker, "Response track", square, new Vector2(0, -0.5f), new Vector2(0.9f, 0.08f), Ink, 20);
-            incidentWorkFill = Shape(incidentMarker, "Response progress", square, new Vector2(0, -0.5f),
-                new Vector2(0, 0.06f), NightHudTheme.Mint, 21).transform;
-            incidentMarker.gameObject.SetActive(false);
+            incidentWorkTrack = Group(world, "Incident response progress", Vector2.zero);
+            Shape(incidentWorkTrack, "Response track", square, Vector2.zero, new Vector2(0.9f, 0.08f), Ink, 44);
+            incidentWorkFill = Shape(incidentWorkTrack, "Response progress", square, Vector2.zero,
+                new Vector2(0, 0.06f), NightHudTheme.Mint, 45).transform;
+            incidentWorkTrack.gameObject.SetActive(false);
         }
 
         void RenderIncident()
         {
+            // Also render after a repair so already emitted smoke can disperse.
+            incidentEffects.Render(game);
             var incident = game.Incidents.Current;
-            incidentMarker.gameObject.SetActive(incident != null && !game.Finished);
-            if (incident == null) return;
-            incidentMarker.position = IncidentMarkerPosition;
-            Color tint = incident.Active ? NightHudTheme.Danger : Gold;
-            tint.a = 0.35f + 0.12f * Mathf.Sin(game.Elapsed * 5);
-            incidentGlow.color = tint;
-            incidentSourceGlow.enabled = incident.IsRockfall && !incident.Active;
-            incidentRock.enabled = incident.IsRockfall && incident.Active;
-            if (incident.IsRockfall)
-            {
-                Vector2 sourceOffset = incident.SourceRock - incident.Cell;
-                incidentSourceGlow.transform.localPosition = sourceOffset;
-                incidentSourceGlow.color = new Color(1, 0.7f, 0.2f, tint.a * 0.5f);
-                // The warning marks the destination. Once blocked, show settled
-                // rubble there; the incident message announces that the rock fell.
-                incidentRock.transform.localPosition = Vector2.zero;
-                incidentRock.transform.localRotation = Quaternion.identity;
-            }
+            // Smoke and rubble identify the incident. Only show work progress
+            // after the player has assigned an animal; never add a warning badge.
+            bool showProgress = CanRespondToIncident && incident.ResponderId >= 0;
+            incidentWorkTrack.gameObject.SetActive(showProgress);
+            if (!showProgress) return;
+            incidentWorkTrack.position = incident.Target(game) + Vector2.up * (incident.IsRockfall ? -0.5f : 0.75f);
             incidentWorkFill.localScale = new Vector3(0.9f * incident.Progress, 0.06f, 1);
         }
 
@@ -322,6 +303,15 @@ namespace RailwayAnimals
             }
             else Shape(world, "Platform", square, game.Config.PlatformCenter, new Vector2(game.Config.PlatformWidth, 0.55f), new Color(0.71f, 0.63f, 0.45f), 0);
             Shape(world, "Destination marker", circle, game.Config.destination, new Vector2(0.7f, 0.7f), new Color(1, 0.8f, 0.4f, 0.65f), 1);
+            Color chapterAccent = JourneyChapterArt.Accent(game.Config.campaignStage);
+            for (int i = 0; i < 3; i++)
+            {
+                float x = -0.8f + i * 0.8f;
+                Shape(station, "Chapter pennant pole", square, new Vector2(x, 1.45f), new Vector2(0.035f, 0.55f), Gold, 7);
+                Shape(station, "Chapter pennant", diamond, new Vector2(x + 0.12f, 1.62f), new Vector2(0.32f, 0.28f), chapterAccent, 8);
+            }
+            for (int i = -1; i <= 1; i += 2)
+                Shape(station, "Chapter lantern", circle, new Vector2(i * 1.45f, -0.35f), new Vector2(0.22f, 0.30f), chapterAccent, 8);
             if (DrawArt(station, GameArt.Get(GameSprite.Station), Vector2.zero, new Vector2(3.2f, 2.3f), 5)) return;
             Shape(station, "House", square, Vector2.zero, new Vector2(2.4f, 1.5f), new Color(0.88f, 0.79f, 0.58f), 3);
             Shape(station, "Roof", diamond, new Vector2(0, 0.75f), new Vector2(3.2f, 1.5f), new Color(0.62f, 0.29f, 0.21f), 4);
@@ -382,7 +372,6 @@ namespace RailwayAnimals
         public void Render(HashSet<int> selected, bool planning, float interpolation)
         {
             if (game == null) return;
-            RenderIncident();
             if (game.Rails.Count != previousRailCount || game.CompletedCount != previousComplete) RebuildRails();
             planning = planning && game.CanEditRailPlan;
             gridRoot.gameObject.SetActive(planning);
@@ -391,6 +380,7 @@ namespace RailwayAnimals
             train.position = game.TrainPosition;
             Vector2 facing = game.TrainDirection;
             train.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(facing.y, facing.x) * Mathf.Rad2Deg);
+            RenderIncident();
             for (int i = 0; i < game.Animals.Count; i++)
             {
                 var animal = game.Animals[i];
@@ -457,6 +447,16 @@ namespace RailwayAnimals
                 nearest = distance; chosen = game.Animals[i].Id;
             }
             return chosen;
+        }
+
+        public bool ContainsIncident(Vector2 point, float padding)
+        {
+            if (!CanRespondToIncident) return false;
+            var incident = game.Incidents.Current;
+            // Hit rubble or the smoke source directly. Other parts of the
+            // train remain available for the existing deposit command.
+            return incident.IsRockfall ? Vector2.Distance(point, incident.Cell) <= 0.6f + padding :
+                Vector2.Distance(point, incidentEffects.MachinePosition) <= 0.5f + padding;
         }
 
         public bool ContainsTrain(Vector2 point, float padding)
