@@ -159,7 +159,7 @@ namespace RailwayAnimals
                     if (countdownForTutorial) Hud.BeginSelectedTutorial();
                     else if (Game.Phase == GamePhase.Ready) Game.StartOrTogglePause();
                 }
-                View.ClampCamera(); View.Render(Selected, Planning, Mathf.Clamp01(accumulator / Step));
+                View.ClampCamera(); View.Render(Selected, Planning, Mathf.Clamp01(accumulator / Step), Step);
                 Hud.Render();
                 return;
             }
@@ -182,7 +182,7 @@ namespace RailwayAnimals
             RecordStageResult();
             gameAudio.Observe(Game);
             float interpolation = Game.Finished ? 1f : Mathf.Clamp01(accumulator / Step);
-            View.ClampCamera(); View.Render(Selected, Planning, interpolation); Hud.Render();
+            View.ClampCamera(); View.Render(Selected, Planning, interpolation, Step); Hud.Render();
         }
 
         public void Restart()
@@ -377,7 +377,7 @@ namespace RailwayAnimals
             BeginScreenTransition($"{stage}단계로 가는 중", new Action[] {
                 () => PrepareStage(stage),
                 () => View.Initialize(Game),
-                () => { Hud.ResetView(); Hud.ShowGameplay(); View.Render(Selected, Planning, 0); }
+                () => { Hud.ResetView(); Hud.ShowGameplay(); View.Render(Selected, Planning, 0, Step); }
             }, true);
         }
 

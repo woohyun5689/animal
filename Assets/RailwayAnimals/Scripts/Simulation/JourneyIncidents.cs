@@ -140,7 +140,7 @@ namespace RailwayAnimals
             float speed = game.CurrentTrainSpeed;
             float nose = Mathf.Max(0, config.trainCollisionFrontOffset) + 0.2f;
             int first = Mathf.CeilToInt(game.TrainDistance + nose + Mathf.Max(2f,
-                speed * Mathf.Max(JourneyIncident.RockfallFallSeconds, JourneyPacing.MinimumIncidentLeadSeconds)));
+                speed * Mathf.Max(JourneyIncident.RockfallFallSeconds, JourneyPacing.MinimumRockfallLeadSeconds)));
             int last = Mathf.Min(game.Rails.Count - 1,
                 Mathf.FloorToInt(game.TrainDistance + nose + speed * JourneyPacing.RockfallHorizonSeconds));
             for (int i = first; i <= last; i++)

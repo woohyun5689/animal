@@ -73,7 +73,7 @@ namespace RailwayAnimals
             ghost.gameObject.SetActive(false);
             endpoint = Shape(world, "Path tip", diamond, Vector2.zero, Vector2.one * 0.32f, Gold, 8).transform;
             FocusTrain();
-            Render(new HashSet<int>(), false, 1f);
+            Render(new HashSet<int>(), false, 1f, 0);
         }
 
         void ConfigureScreenBackground()
@@ -235,15 +235,13 @@ namespace RailwayAnimals
         {
             var root = Group(world, animal.Definition.displayName, animal.Position); animals.Add(root);
             var ring = Shape(root, "Selection", circle, new Vector2(0, -0.12f), new Vector2(1.02f, 0.67f), Gold, 10); selections.Add(ring);
-            Shape(root, "Shadow", circle, new Vector2(0.03f, -0.15f), new Vector2(0.8f, 0.45f), new Color(0, 0, 0, 0.35f), 11);
+            var shadow = Shape(root, "Shadow", circle, new Vector2(0.03f, -0.15f), new Vector2(0.8f, 0.45f), new Color(0, 0, 0, 0.35f), 11);
             Sprite animatedBody = AnimalAnimationArt.Get(animal.Id, AnimalMotion.Idle, 0);
             SpriteRenderer body = null;
             if (animatedBody != null)
             {
                 body = Shape(root, "Animated animal", animatedBody, new Vector2(0, -0.40f), Vector2.one, Color.white, 18);
-                animalAnimators.Add(new AnimalSpriteAnimator(body, animal, game));
             }
-            else animalAnimators.Add(null);
             Sprite stillBody = animatedBody == null ? GameArt.Animal(animal.Id) : null;
             if (stillBody != null)
                 body = Shape(root, stillBody.name, stillBody, new Vector2(0, 0.09f), GameArt.Fit(stillBody, new Vector2(0.94f, 1.02f)), Color.white, 18);
@@ -268,6 +266,8 @@ namespace RailwayAnimals
                 if (animal.Id == 0) Shape(root, "Teeth", square, new Vector2(0, -0.04f), new Vector2(0.13f, 0.12f), Color.white, 18);
             }
             var cargo = Shape(root, "Cargo", square, new Vector2(0.40f, -0.03f), new Vector2(0.27f, 0.28f), Gold, 20); cargos.Add(cargo.transform);
+            animalAnimators.Add(animatedBody != null ? new AnimalSpriteAnimator(body, shadow, cargo,
+                new AnimalMotionEffects(world, circle, diamond, animal.Definition.displayName), animal, game) : null);
             Shape(root, "Work background", square, new Vector2(0, 0.94f), new Vector2(0.70f, 0.06f), Ink, 21);
             var progress = Shape(root, "Work progress", square, new Vector2(0, 0.94f), new Vector2(0, 0.06f), Gold, 22); progressBars.Add(progress.transform);
             var stun = Group(root, "Stun stars", new Vector2(0, 1.18f));
@@ -369,7 +369,7 @@ namespace RailwayAnimals
             previousRailCount = game.Rails.Count; previousComplete = game.CompletedCount;
         }
 
-        public void Render(HashSet<int> selected, bool planning, float interpolation)
+        public void Render(HashSet<int> selected, bool planning, float interpolation, float simulationStep)
         {
             if (game == null) return;
             if (game.Rails.Count != previousRailCount || game.CompletedCount != previousComplete) RebuildRails();
@@ -381,13 +381,14 @@ namespace RailwayAnimals
             Vector2 facing = game.TrainDirection;
             train.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(facing.y, facing.x) * Mathf.Rad2Deg);
             RenderIncident();
+            float animationLag = Mathf.Min(game.Elapsed, simulationStep * (1 - Mathf.Clamp01(interpolation)));
+            float animationTime = game.Elapsed - animationLag;
             for (int i = 0; i < game.Animals.Count; i++)
             {
                 var animal = game.Animals[i];
                 // Smooth the 30 Hz simulation on every display frame. Only the
                 // visual root moves; collision, work and ownership use simulation state.
                 animals[i].position = Vector2.Lerp(animal.PreviousPosition, animal.Position, interpolation);
-                animalAnimators[i]?.Render(animal, game);
                 selections[i].enabled = selected.Contains(i);
                 cargos[i].gameObject.SetActive(animal.CargoCount > 0);
                 var cargoRenderer = cargos[i].GetComponent<SpriteRenderer>();
@@ -396,15 +397,19 @@ namespace RailwayAnimals
                     animal.CargoKind == Item.Rail ? GameplayArt.Get(GameplaySprite.RailBundle) : null;
                 cargoRenderer.sprite = cargoArt != null ? cargoArt : square;
                 cargoRenderer.color = cargoArt != null ? Color.white : Gold;
-                Vector2 cargoScale = GameArt.Fit(cargoRenderer.sprite, new Vector2(0.34f, 0.30f));
-                cargos[i].localScale = new Vector3(cargoScale.x, cargoScale.y, 1);
+                if (animalAnimators[i] != null) animalAnimators[i].Render(animal, game, animationTime, animationLag);
+                else
+                {
+                    Vector2 cargoScale = GameArt.Fit(cargoRenderer.sprite, new Vector2(0.34f, 0.30f));
+                    cargos[i].localScale = new Vector3(cargoScale.x, cargoScale.y, 1);
+                }
                 progressBars[i].localScale = new Vector3(0.7f * (animal.IsStunned ? animal.StunFraction : Mathf.Clamp01(animal.Progress)), 0.06f, 1);
                 var stun = stunMarkers[i];
                 stun.gameObject.SetActive(animal.IsStunned);
                 if (animal.IsStunned)
                     for (int spark = 0; spark < stun.childCount; spark++)
                     {
-                        float angle = game.Elapsed * 4f + spark * Mathf.PI * 2 / stun.childCount;
+                        float angle = animationTime * 4f + spark * Mathf.PI * 2 / stun.childCount;
                         stun.GetChild(spark).localPosition = new Vector3(Mathf.Cos(angle) * 0.32f, Mathf.Sin(angle) * 0.12f, 0);
                     }
             }

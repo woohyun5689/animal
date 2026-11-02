@@ -9,7 +9,7 @@ namespace RailwayAnimals
         public const float ComfortableTrackSeconds = 18f;
         public const float CriticalTrackSeconds = 5f;
         public const float RecoveredTrackSeconds = 12f;
-        public const float MinimumIncidentLeadSeconds = 8f;
+        public const float MinimumRockfallLeadSeconds = 8f;
         public const float RecoverySeconds = 18f;
         public const float RockfallHorizonSeconds = 28f;
 
@@ -57,21 +57,23 @@ namespace RailwayAnimals
 
         public bool CanStartIncident(RailwaySimulation game)
         {
-            if (RecoveryRemaining > 0 || game.TrainStopped || game.SafeSeconds < MinimumIncidentLeadSeconds ||
-                game.StopRemaining < Mathf.Max(8f, game.Config.incidentWorkSeconds + 3f) || game.PendingCount == 0)
+            // Keep the actual recovery and emergency protections. Requiring
+            // another eight seconds of completed track here suppressed both
+            // incidents during ordinary, short batches of rail construction.
+            // Each incident already has its own response lead: the machine's
+            // grace period or the rockfall target's distance ahead of the train.
+            if (RecoveryRemaining > 0 || game.TrainStopped ||
+                game.StopRemaining < Mathf.Max(8f, game.Config.incidentWorkSeconds + 3f))
                 return false;
 
-            // Ask for a temporary reassignment while a working crew can respond.
-            // Do not compound a collision or interrupt an idle/exhausted crew.
-            int working = 0;
+            // No pending blueprint does not mean the destination is complete;
+            // JourneyIncidents checks RouteComplete separately. An idle worker
+            // or one whose resource ran out can still be reassigned to respond.
+            // Candidate-specific reachability is checked before either incident
+            // starts. Crew job counts must not silently disable the scheduler.
             foreach (var animal in game.Animals)
-            {
                 if (animal.IsStunned) return false;
-                if (animal.State == WorkState.Blocked || animal.State == WorkState.Exhausted) continue;
-                if (animal.Order == OrderKind.Build || animal.Order == OrderKind.Gather ||
-                    (animal.Order == OrderKind.Deposit && animal.CargoCount > 0)) working++;
-            }
-            return working >= Mathf.Min(2, game.Animals.Count) && working > 0;
+            return game.Animals.Count > 0;
         }
     }
 }

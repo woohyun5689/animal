@@ -1,4 +1,13 @@
-Current integration (2026-10-26):
+Motion detail integration (2026-11-02):
+- Reuses the approved walking and work sheets below; no new raster artwork or generation prompts.
+- AnimalSpriteAnimator layers foot-anchored breathing, species-specific stride/bounce, turn compression, stopping recoil, cargo sway/load reactions and stun recovery over the existing frames.
+- WorldView supplies interpolated simulation time, using the fixed step passed by GameBootstrap. Pose, stride, shadow and particles freeze with gameplay time.
+- Work poses and contact particles follow actual work progress. Long incident responses use several swings within the same task; progress and completion remain simulation-owned.
+- AnimalMotionEffects reuses 18 particles per animal for foot dust, wood chips, stone chips and small metal sparks. No simulation randomness or gameplay effects.
+- No new up/down views or limb frames; the existing three-quarter art and horizontal facing remain.
+- Source inspection only. No Unity execution, Play mode, tests, automated gameplay, compilation validation or builds were performed.
+
+Sprite integration (2026-10-26):
 - Walking/idle: original BeaverActions-v1, BearActions-v2, RaccoonActions-v2 first row, unchanged four-frame walking.
 - Work: BeaverWork-v1, BearWork-v1, RaccoonWork-v1; five frames each for chop, mine and build.
 - Selected work prompts: Docs/ArtDrafts/AnimalWork-5Frames-2026-10-26/prompts.json.
