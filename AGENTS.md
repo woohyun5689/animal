@@ -1,5 +1,13 @@
 # Project instructions
 
+- User correction (2026-11-04): Show the round-end interstitial only at intervals of 2-5 completed rounds instead of after every round. This supersedes the earlier every-round frequency for ad unit `ca-app-pub-4920604043815237/5618933730`.
+
+- User instruction (2026-11-04): Offer optional rewarded ad `ca-app-pub-4920604043815237/9221896155` on the stage result screen. Show it only after the player clicks the offer and grant an extra 50% of that run's stage reward on earned-reward completion. The user explicitly chose coins, wood and ore only; exclude equipment from the extra reward.
+
+- User instruction (2026-11-03): Add ad unit `ca-app-pub-4920604043815237/5618933730` at the completion of each round. The user explicitly confirmed that its AdMob format is interstitial (전면 광고).
+
+- User correction (2026-11-03): Show bottom banner ads on every in-game screen, including the title, workshop, stage selection, gameplay, pause/settings/results, and loading transitions. This supersedes the earlier gameplay-only selection. Reserve space so controls and prompts stay above the banner.
+
 - User choice (2026-10-29): For the tension pass, apply adaptive music, route risk/benefit, temporary animal reassignment, and relief after pressure. Exclude the proposed resource-preparation/scarcity sections; preserve authored resource positions and amounts.
 
 - User correction (2026-10-29): Give the bear a specialty in mining ore rather than increased carrying capacity. Keep all animals able to perform every job.

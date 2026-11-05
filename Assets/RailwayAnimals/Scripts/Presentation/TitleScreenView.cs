@@ -11,6 +11,7 @@ namespace RailwayAnimals
     {
         const int NoPointer = int.MinValue;
         const float TapFeedbackLeadIn = 0.18f;
+        GameBootstrap host;
         RectTransform safe;
         RawImage background, logo;
         TitleAtmosphereView atmosphere, logoGlints;
@@ -22,8 +23,9 @@ namespace RailwayAnimals
         int pressedPointer = NoPointer, readyAfterFrame, continueAfterFrame = -1;
         public float PresentationTime => presentationTime;
 
-        public void Initialize(Font font, UnityAction onContinue)
+        public void Initialize(GameBootstrap owner, Font font, UnityAction onContinue)
         {
+            host = owner;
             continueAction = onContinue;
             Stretch((RectTransform)transform);
             var blocker = gameObject.AddComponent<Image>();
@@ -82,7 +84,7 @@ namespace RailwayAnimals
 
         public void OnPointerDown(PointerEventData eventData)
         {
-            if (!inputArmed || applicationPaused || !applicationFocused || continueAfterFrame >= 0 ||
+            if (!inputArmed || applicationPaused || !applicationFocused || host.AdvertisingOverlayOpen || continueAfterFrame >= 0 ||
                 eventData.button != PointerEventData.InputButton.Left || pressedPointer != NoPointer) return;
             pressedPointer = eventData.pointerId;
             continueNotBefore = presentationTime + TapFeedbackLeadIn;
@@ -90,7 +92,7 @@ namespace RailwayAnimals
 
         public void OnPointerClick(PointerEventData eventData)
         {
-            if (!inputArmed || applicationPaused || !applicationFocused || continueAfterFrame >= 0 ||
+            if (!inputArmed || applicationPaused || !applicationFocused || host.AdvertisingOverlayOpen || continueAfterFrame >= 0 ||
                 eventData.button != PointerEventData.InputButton.Left || eventData.pointerId != pressedPointer) return;
             inputArmed = false;
             pressedPointer = NoPointer;
@@ -99,11 +101,11 @@ namespace RailwayAnimals
 
         void LateUpdate()
         {
-            if (!applicationPaused && applicationFocused)
+            if (!applicationPaused && applicationFocused && !host.AdvertisingOverlayOpen)
                 presentationTime += Mathf.Min(Time.unscaledDeltaTime, 0.1f);
             Layout();
             AnimateTitle();
-            if (applicationPaused || !applicationFocused) return;
+            if (applicationPaused || !applicationFocused || host.AdvertisingOverlayOpen) return;
             bool released = Input.touchCount == 0 && !Input.GetMouseButton(0);
             if (continueAfterFrame >= 0)
             {
@@ -126,7 +128,7 @@ namespace RailwayAnimals
         void Layout()
         {
             if (safe == null || Screen.width <= 0 || Screen.height <= 0) return;
-            Rect area = Screen.safeArea;
+            Rect area = host.ContentSafeArea;
             safe.anchorMin = new Vector2(area.xMin / Screen.width, area.yMin / Screen.height);
             safe.anchorMax = new Vector2(area.xMax / Screen.width, area.yMax / Screen.height);
             safe.offsetMin = safe.offsetMax = Vector2.zero;

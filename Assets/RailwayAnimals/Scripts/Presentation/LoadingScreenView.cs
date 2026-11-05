@@ -14,6 +14,7 @@ namespace RailwayAnimals
         const float BarWidth = 548f;
         const float BodyScale = 106f;
         static readonly string[] LoadingCaptions = { "불러오는 중", "불러오는 중.", "불러오는 중..", "불러오는 중..." };
+        GameBootstrap host;
         readonly Image[] walkers = new Image[3];
         readonly Sprite[,] walkFrames = new Sprite[3, AnimalAnimationArt.WalkFrameCount];
         readonly Image[] footShadows = new Image[3];
@@ -30,8 +31,9 @@ namespace RailwayAnimals
         public bool ReadyToReveal => CoverComplete && elapsed >= MinimumVisibleSeconds && completeElapsed >= CompleteHoldSeconds;
         public bool RevealComplete => revealing && revealElapsed >= RevealSeconds;
 
-        public void Initialize(Font font, NightHudTheme theme)
+        public void Initialize(GameBootstrap owner, Font font, NightHudTheme theme)
         {
+            host = owner;
             Stretch((RectTransform)transform);
             var canvas = gameObject.AddComponent<Canvas>();
             canvas.overrideSorting = true;
@@ -125,7 +127,7 @@ namespace RailwayAnimals
 
         void Update()
         {
-            if (applicationPaused || !Application.isFocused) return;
+            if (applicationPaused || !Application.isFocused || host.AdvertisingOverlayOpen) return;
             float delta = Mathf.Min(Time.unscaledDeltaTime, 0.1f);
             elapsed += delta;
             coverElapsed = Mathf.Min(CoverSeconds, coverElapsed + delta);
@@ -144,7 +146,7 @@ namespace RailwayAnimals
         void Layout()
         {
             if (safe == null || Screen.width <= 0 || Screen.height <= 0) return;
-            Rect area = Screen.safeArea;
+            Rect area = host.ContentSafeArea;
             safe.anchorMin = new Vector2(area.xMin / Screen.width, area.yMin / Screen.height);
             safe.anchorMax = new Vector2(area.xMax / Screen.width, area.yMax / Screen.height);
             safe.offsetMin = safe.offsetMax = Vector2.zero;

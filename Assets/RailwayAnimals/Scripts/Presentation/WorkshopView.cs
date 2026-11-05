@@ -812,7 +812,7 @@ namespace RailwayAnimals
         void Layout()
         {
             if (Screen.width <= 0 || Screen.height <= 0) return;
-            Rect area = Screen.safeArea;
+            Rect area = host.ContentSafeArea;
             safe.anchorMin = new Vector2(area.xMin / Screen.width, area.yMin / Screen.height);
             safe.anchorMax = new Vector2(area.xMax / Screen.width, area.yMax / Screen.height);
             safe.offsetMin = safe.offsetMax = Vector2.zero;

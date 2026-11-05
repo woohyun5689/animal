@@ -26,15 +26,21 @@ namespace RailwayAnimals
         public bool MenuOpen => TitleScreenOpen || StageSelectionOpen || WorkshopOpen;
         public bool GameplayMenuOpen => gameplayMenu != null && gameplayMenu.activeSelf;
         RectTransform safeRoot;
+        RectTransform bannerSlot;
+        Image editorBannerPreview;
         CanvasGroup gameplayInteraction;
         Rect lastSafeArea;
         Text woodStock, oreStock, railStock, phase, warning, planInfo, toast, resumeLabel, planLabel;
         Text resultTitle, resultBody, resultRewards, resultRecords, gameTitle, restartLabel, resultWorkshopCaption;
+        Text resultBonusDetails, resultBonusCaption;
+        Button resultBonusAdButton;
+        Image resultBonusSurface;
         RectTransform resultRewardRect;
         JourneyArrivalView arrivalView;
         int arrivalStage;
         GameObject resultRewardPanel;
         const float ResultRewardHeight = 132;
+        const float ResultAdBonusHeight = 188;
         Text tutorialText;
         GameObject tutorialPanel;
         Button nextStageButton, planButton, pauseMenuButton, resumeButton;
@@ -89,19 +95,17 @@ namespace RailwayAnimals
             gameplayInteraction = safeRoot.gameObject.AddComponent<CanvasGroup>();
             Stretch(safeRoot);
             BuildHeader(); BuildBottom(); BuildPlanning(); BuildMessages(); BuildTutorial(); BuildGameplayMenu(); BuildResults();
+            BuildBannerSlot();
             countdown = new DepartureCountdown(safeRoot, font);
             stageSelection = Rect("Stage selection screen", transform).gameObject.AddComponent<StageSelectionView>();
             stageSelection.Initialize(host, font, theme);
             stageSelection.Hide();
-            workshop = Rect("Workshop lobby", transform).gameObject.AddComponent<WorkshopView>();
-            workshop.Initialize(host, font, theme);
-            workshop.Hide();
             titleScreen = Rect("Title screen", transform).gameObject.AddComponent<TitleScreenView>();
-            titleScreen.Initialize(font, ContinueFromTitle);
-            touchEffects = TouchImpactView.Create(transform);
+            titleScreen.Initialize(host, font, ContinueFromTitle);
+            touchEffects = TouchImpactView.Create(transform, host);
             touchEffects.SetEffectsEnabled(true);
             loadingScreen = Rect("Screen transition", transform).gameObject.AddComponent<LoadingScreenView>();
-            loadingScreen.Initialize(font, theme);
+            loadingScreen.Initialize(host, font, theme);
             soundSettings = Rect("Sound settings", transform).gameObject.AddComponent<SoundSettingsView>();
             soundSettings.Initialize(host, font, theme);
             safeRoot.gameObject.SetActive(false);
@@ -110,11 +114,70 @@ namespace RailwayAnimals
             Render();
         }
 
+        void Start()
+        {
+            // WorkshopSkin overrides sprite geometry. Create it in the player loop,
+            // after the scene-loading Awake chain has finished.
+            workshop = Rect("Workshop lobby", transform).gameObject.AddComponent<WorkshopView>();
+            workshop.Initialize(host, font, theme);
+            workshop.Hide();
+        }
+
         RectTransform Rect(string name, Transform parent)
         {
             var obj = new GameObject(name, typeof(RectTransform));
             obj.transform.SetParent(parent, false);
             return obj.GetComponent<RectTransform>();
+        }
+
+        void BuildBannerSlot()
+        {
+            var backing = Box("Bottom banner space", transform, NightHudTheme.Backdrop);
+            backing.raycastTarget = true;
+            bannerSlot = backing.rectTransform;
+            // Above menu backgrounds (100), touch effects (200) and loading (300).
+            // A separate raycaster also keeps title/menu input out of the banner band.
+            var canvas = bannerSlot.gameObject.AddComponent<Canvas>();
+            canvas.overrideSorting = true;
+            canvas.sortingOrder = 400;
+            bannerSlot.gameObject.AddComponent<GraphicRaycaster>();
+#if UNITY_EDITOR
+            // Use the SDK's editor-only sample creative inside our HUD canvas. Google's
+            // independent mock canvas can be covered by this game's sortingOrder=100 HUD.
+            // Rendering the image here also keeps its size tied to our reserved safe area.
+            editorBannerPreview = Box("AdMob editor sample banner", bannerSlot, Color.white);
+            editorBannerPreview.sprite = Resources.Load<Sprite>("PlaceholderAds/AdImages/320x50");
+            editorBannerPreview.preserveAspect = true;
+            editorBannerPreview.raycastTarget = false;
+            Stretch(editorBannerPreview.rectTransform);
+            if (editorBannerPreview.sprite == null)
+            {
+                var fallback = Label("Editor sample fallback", editorBannerPreview.transform, 24,
+                    new Color(0.15f, 0.18f, 0.22f), TextAnchor.MiddleCenter);
+                Stretch(fallback.rectTransform);
+                fallback.text = "AdMob 테스트 배너 · 에디터 미리보기";
+                fallback.raycastTarget = false;
+            }
+#endif
+            bannerSlot.gameObject.SetActive(false);
+        }
+
+        void LayoutBannerSlot()
+        {
+            float inset = host.Ads != null ? host.Ads.BottomInsetPixels : 0;
+            bannerSlot.gameObject.SetActive(inset > 0);
+            if (inset <= 0 || Screen.width <= 0 || Screen.height <= 0) return;
+            Rect safe = Screen.safeArea;
+            bannerSlot.anchorMin = new Vector2(safe.xMin / Screen.width, safe.yMin / Screen.height);
+            bannerSlot.anchorMax = new Vector2(safe.xMax / Screen.width, (safe.yMin + inset) / Screen.height);
+            bannerSlot.offsetMin = bannerSlot.offsetMax = Vector2.zero;
+            if (editorBannerPreview != null)
+            {
+                var preview = editorBannerPreview.rectTransform;
+                preview.anchorMin = Vector2.zero;
+                preview.anchorMax = new Vector2(1, Mathf.Clamp01(host.Ads.BannerHeightPixels / inset));
+                preview.offsetMin = preview.offsetMax = Vector2.zero;
+            }
         }
         void Stretch(RectTransform rect) { rect.anchorMin = Vector2.zero; rect.anchorMax = Vector2.one; rect.offsetMin = Vector2.zero; rect.offsetMax = Vector2.zero; }
         void Position(RectTransform r, Vector2 anchor, Vector2 pivot, Vector2 offset, Vector2 size)
@@ -452,6 +515,11 @@ namespace RailwayAnimals
             resultRewards = Label("Earned equipment and materials", rewards.transform, 22, NightHudTheme.Mint);
             HeaderRect(resultRewards.rectTransform, 0, 1, 8, ResultRewardHeight - 16, 12);
             FitHeaderText(resultRewards, 18, 22);
+            resultBonusDetails = Label("Optional ad reward offer", card.transform, 22, NightHudTheme.Mint, TextAnchor.MiddleCenter);
+            FitHeaderText(resultBonusDetails, 18, 22);
+            resultBonusAdButton = Button("Watch ad for extra stage rewards", card.transform,
+                "광고 보고 보상 +50% 받기", host.WatchStageBonusAd, HudSurface.Primary, out resultBonusCaption);
+            resultBonusSurface = resultBonusAdButton.GetComponent<Image>();
             var restart = Button("Restart", card.transform, "같은 단계 다시 도전", host.Restart, HudSurface.Card, out restartLabel);
             restartSurface = restart.GetComponent<Image>();
             HeaderRect(restart.GetComponent<RectTransform>(), 0, 1, 276, 88, 24);
@@ -576,12 +644,15 @@ namespace RailwayAnimals
 
         public void Render()
         {
+            host.Ads?.PrepareLayout();
+            LayoutBannerSlot();
             RefreshSafeArea();
             if (MenuOpen) return;
             var g = host.Game;
             bool tutorial = g.Config.IsTutorial;
             bool canUseGameplay = host.CanUseGameplayControls;
-            gameplayInteraction.interactable = !host.CountingDown && !host.ScreenTransitionActive;
+            gameplayInteraction.interactable = !host.CountingDown && !host.ScreenTransitionActive &&
+                !host.AdvertisingOverlayOpen;
             tutorialFocusButton.interactable = canUseGameplay;
             countdown.Render(host.CountdownElapsed, $"{host.StageNumber}단계 · {StageCatalog.Layout(host.StageNumber).title}", tutorial);
             tutorialPanel.SetActive(tutorial && !g.Finished && !host.CountingDown);
@@ -663,20 +734,33 @@ namespace RailwayAnimals
                 theme.ButtonFace(resultWorkshopSurface, resultWorkshopCaption,
                     won && !offerNext ? HudSurface.Primary : HudSurface.Card);
                 nextStageButton.gameObject.SetActive(offerNext);
-                float rewardSpace = ResultRewardHeight + 12;
                 float arrivalSpace = milestone ? 112 : 0, recordsSpace = won ? 108 : 0;
-                float height = (offerNext ? 584 : 484) + rewardSpace + arrivalSpace + recordsSpace;
+                bool offerBonus = host.StageAdBonusOffered;
+                float rewardTop = 264 + arrivalSpace + recordsSpace;
+                float bonusTop = rewardTop + ResultRewardHeight + 24;
+                float buttonTop = bonusTop + (offerBonus ? ResultAdBonusHeight : 0);
+                float height = buttonTop + (offerNext ? 208 : 108);
                 CenterCard(resultCard, height);
                 resultCard.localScale = Vector3.one * Mathf.Clamp((safeRoot.rect.height - 32) / height, 0.1f, 1f);
                 HeaderRect(resultBody.rectTransform, 0, 1, 104 + arrivalSpace, 148, 24);
                 HeaderRect(resultRecords.rectTransform, 0, 1, 264 + arrivalSpace, 100, 24);
                 resultRecords.gameObject.SetActive(won);
                 if (won) resultRecords.text = JourneyProgressText.Result(host);
-                HeaderRect(resultRewardRect, 0, 1, 264 + arrivalSpace + recordsSpace, ResultRewardHeight, 24);
-                float buttonOffset = rewardSpace + arrivalSpace + recordsSpace;
-                HeaderRect(restartSurface.rectTransform, 0, 1, 276 + buttonOffset, 88, 24);
-                HeaderRect(resultWorkshopSurface.rectTransform, 0, 1, 376 + buttonOffset, 88, 24);
-                HeaderRect(nextStageButton.GetComponent<RectTransform>(), 0, 1, 476 + buttonOffset, 88, 24);
+                HeaderRect(resultRewardRect, 0, 1, rewardTop, ResultRewardHeight, 24);
+                resultBonusDetails.gameObject.SetActive(offerBonus);
+                resultBonusAdButton.gameObject.SetActive(offerBonus);
+                if (offerBonus)
+                {
+                    HeaderRect(resultBonusDetails.rectTransform, 0, 1, bonusTop, 76, 24);
+                    HeaderRect(resultBonusSurface.rectTransform, 0, 1, bonusTop + 84, 88, 24);
+                    RenderStageAdBonus();
+                }
+                // Share one navigation row so the optional reward keeps full-height touch targets.
+                HeaderRect(restartSurface.rectTransform, 0, 0.5f, buttonTop, 88, 24);
+                restartSurface.rectTransform.offsetMax = new Vector2(-6, restartSurface.rectTransform.offsetMax.y);
+                HeaderRect(resultWorkshopSurface.rectTransform, 0.5f, 1, buttonTop, 88, 24);
+                resultWorkshopSurface.rectTransform.offsetMin = new Vector2(6, resultWorkshopSurface.rectTransform.offsetMin.y);
+                HeaderRect(nextStageButton.GetComponent<RectTransform>(), 0, 1, buttonTop + 100, 88, 24);
                 if (milestone && (arrivalView == null || arrivalStage != host.StageNumber))
                 {
                     if (arrivalView != null) { arrivalView.gameObject.SetActive(false); Destroy(arrivalView.gameObject); }
@@ -689,7 +773,8 @@ namespace RailwayAnimals
                 if (arrivalView != null) arrivalView.gameObject.SetActive(milestone);
                 resultRewardPanel.SetActive(true);
                 StageReward reward = host.LastStageReward;
-                string earnedMaterials = $"코인 +{reward.Coins:N0} · 목재 +{reward.Wood:N0} · 광석 +{reward.Ore:N0}";
+                StageReward bonus = host.StageAdBonusClaimed ? host.StageAdBonusAmount : StageReward.None;
+                string earnedMaterials = $"코인 +{reward.Coins + bonus.Coins:N0} · 목재 +{reward.Wood + bonus.Wood:N0} · 광석 +{reward.Ore + bonus.Ore:N0}";
                 if (won && reward.Equipment >= 0)
                 {
                     resultRewards.text = earnedMaterials + "\n" +
@@ -712,10 +797,24 @@ namespace RailwayAnimals
             ApplyWorldViewport();
         }
 
+        void RenderStageAdBonus()
+        {
+            StageReward bonus = host.StageAdBonusAmount;
+            bool claimed = host.StageAdBonusClaimed;
+            bool hasReward = bonus.Coins + bonus.Wood + bonus.Ore > 0;
+            string amounts = $"코인 +{bonus.Coins:N0} · 목재 +{bonus.Wood:N0} · 광석 +{bonus.Ore:N0}";
+            resultBonusDetails.text = claimed ? "광고 추가 보상 지급 완료\n" + amounts : hasReward ?
+                "광고를 보고 재화 보상 50% 더 받을까요?\n" + amounts : "추가로 받을 수 있는 재화가 없습니다.";
+            resultBonusCaption.text = claimed ? "추가 보상 받음" : !hasReward ? "추가 보상 없음" : host.RewardedAds.ButtonText;
+            resultBonusAdButton.interactable = !claimed && hasReward && !host.AdvertisingOverlayOpen &&
+                !host.ScreenTransitionActive && (host.RewardedAds.Ready || host.RewardedAds.CanRetry);
+            theme.ButtonFace(resultBonusSurface, resultBonusCaption, claimed ? HudSurface.Card : HudSurface.Primary);
+        }
+
         void ApplyWorldViewport()
         {
             if (Screen.width <= 0 || Screen.height <= 0) return;
-            Rect safe = Screen.safeArea;
+            Rect safe = host.ContentSafeArea;
             float scale = Screen.width / ReferenceWidth;
             float bottom = safe.yMin + BottomHeight * scale;
             float tutorialHeight = tutorialPanel.activeSelf ? TutorialHeight + 8 : 0;
@@ -735,7 +834,7 @@ namespace RailwayAnimals
 
         void RefreshSafeArea()
         {
-            Rect area = Screen.safeArea;
+            Rect area = host.ContentSafeArea;
             if (area == lastSafeArea || Screen.width <= 0 || Screen.height <= 0) return;
             lastSafeArea = area;
             safeRoot.anchorMin = new Vector2(area.xMin / Screen.width, area.yMin / Screen.height);

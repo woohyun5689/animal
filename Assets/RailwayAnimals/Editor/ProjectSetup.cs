@@ -23,6 +23,13 @@ namespace RailwayAnimals.Editor
             EditorGUIUtility.PingObject(Selection.activeObject);
         }
 
+        [MenuItem("기찻길 동물들/광고 설정 선택")]
+        public static void SelectAdConfig()
+        {
+            Selection.activeObject = AssetDatabase.LoadAssetAtPath<AdMobConfig>("Assets/RailwayAnimals/Resources/AdMobConfig.asset");
+            EditorGUIUtility.PingObject(Selection.activeObject);
+        }
+
         [MenuItem("기찻길 동물들/시작 씬 재구성")]
         public static void RebuildScene()
         {

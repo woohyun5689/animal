@@ -47,12 +47,12 @@ namespace RailwayAnimals
                 new Vector4(border.x * sx, border.y * sy, border.z * sx, border.w * sy));
             if (outline != null)
             {
-                // Convex outlines use the same top-left source coordinates as
-                // region. Sprite geometry is centered and expressed in units.
+                // Convert top-left source coordinates to bottom-left sprite-rect
+                // pixels. OverrideGeometry applies the pivot and pixels-per-unit.
                 var vertices = new Vector2[outline.Length];
                 for (int i = 0; i < vertices.Length; i++)
-                    vertices[i] = new Vector2((outline[i].x - region.center.x) * sx,
-                        (region.center.y - outline[i].y) * sy) / 100f;
+                    vertices[i] = new Vector2((outline[i].x - region.xMin) * sx,
+                        (region.yMax - outline[i].y) * sy);
                 var triangles = new ushort[(outline.Length - 2) * 3];
                 for (int i = 0; i < outline.Length - 2; i++)
                 {

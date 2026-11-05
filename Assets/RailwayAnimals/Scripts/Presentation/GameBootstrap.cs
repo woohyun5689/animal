@@ -13,9 +13,21 @@ namespace RailwayAnimals
         public RailwaySimulation Game { get; private set; }
         public WorldView View { get; private set; }
         public GameHud Hud { get; private set; }
+        public AdMobBanner Ads { get; private set; }
+        public AdMobInterstitial InterstitialAds { get; private set; }
+        public AdMobRewarded RewardedAds { get; private set; }
+        public Rect ContentSafeArea => Ads != null ? Ads.ContentSafeArea : Screen.safeArea;
+        public bool AdvertisingOverlayOpen => (Ads != null && Ads.ExternalUiOpen) ||
+            (InterstitialAds != null && InterstitialAds.IsShowing) ||
+            (RewardedAds != null && RewardedAds.IsShowing);
         public WorkshopProgress Workshop { get; private set; }
         public AudioPreferences AudioSettings { get; private set; }
         public StageReward LastStageReward { get; private set; } = StageReward.None;
+        StageAdBonus stageAdBonus;
+        public bool StageAdBonusOffered => recordedResult && Game.Finished && stageAdBonus != null &&
+            RewardedAds != null && RewardedAds.EnabledHere;
+        public bool StageAdBonusClaimed => stageAdBonus != null && stageAdBonus.Claimed;
+        public StageReward StageAdBonusAmount => stageAdBonus != null ? stageAdBonus.Preview(Workshop) : StageReward.None;
         public RunRecordUpdate LastRecordUpdate { get; private set; }
         public bool LastCompletedCampaign { get; private set; }
         public bool LastCompletedChapter { get; private set; }
@@ -29,7 +41,8 @@ namespace RailwayAnimals
         public bool HasEnteredStage { get; private set; }
         public float CountdownElapsed { get; private set; } = -1f;
         public bool CountingDown => CountdownElapsed >= 0;
-        public bool CanUseGameplayControls => Game.CanAcceptPlayerCommands && !CountingDown && !ScreenTransitionActive;
+        public bool CanUseGameplayControls => Game.CanAcceptPlayerCommands && !CountingDown && !ScreenTransitionActive &&
+            !AdvertisingOverlayOpen;
         public bool ScreenTransitionActive => screenTransitionActive || Time.frameCount <= transitionFinishedFrame;
         bool screenTransitionActive;
         int transitionFinishedFrame = -1;
@@ -108,12 +121,26 @@ namespace RailwayAnimals
             soundscape = new JourneySoundscape(gameObject);
             ApplyAudioLevels();
             Hud = new GameObject("Game HUD", typeof(RectTransform)).AddComponent<GameHud>(); Hud.transform.SetParent(transform, false); Hud.Initialize(this);
+            Ads = new GameObject("AdMob banner").AddComponent<AdMobBanner>();
+            Ads.transform.SetParent(transform, false); Ads.Initialize(this);
+            InterstitialAds = new GameObject("AdMob round-end interstitial").AddComponent<AdMobInterstitial>();
+            InterstitialAds.transform.SetParent(transform, false); InterstitialAds.Initialize(this);
+            RewardedAds = new GameObject("AdMob optional stage reward").AddComponent<AdMobRewarded>();
+            RewardedAds.transform.SetParent(transform, false); RewardedAds.Initialize(this);
         }
 
         void Update()
         {
+            Ads.Tick();
+            InterstitialAds.Tick();
+            RewardedAds.Tick();
+            if (AdvertisingOverlayOpen) { Hud.Render(); return; }
+            var musicScreen = Hud.TitleScreenOpen ? JourneyMusicScreen.Title :
+                Hud.WorkshopOpen ? JourneyMusicScreen.Workshop :
+                Hud.StageSelectionOpen ? JourneyMusicScreen.StageSelection :
+                Game.Finished ? JourneyMusicScreen.Result : JourneyMusicScreen.Gameplay;
             soundscape.Update(AudioSettings, applicationFocused && !applicationPaused,
-                Hud.MenuOpen || Game.Finished, Game.Phase != GamePhase.Running,
+                musicScreen, Game.Phase != GamePhase.Running,
                 Game.Phase == GamePhase.Running && !CountingDown && !Game.TrainStopped && !ScreenTransitionActive,
                 ScreenTransitionActive, CountingDown ? 0 : Game.Pacing.Intensity);
             // No world ticks, countdown beats, Back shortcuts or gameplay input
@@ -179,10 +206,13 @@ namespace RailwayAnimals
                 Planning = false; pointerActive = false;
                 View.HidePlanCursor();
             }
-            RecordStageResult();
+            bool resultJustRecorded = RecordStageResult();
             gameAudio.Observe(Game);
             float interpolation = Game.Finished ? 1f : Mathf.Clamp01(accumulator / Step);
             View.ClampCamera(); View.Render(Selected, Planning, interpolation, Step); Hud.Render();
+            // Count this run once after saving rewards/progress. The ad controller applies
+            // its persisted 2-5 round interval; late loads never open an ad during play.
+            if (resultJustRecorded) InterstitialAds.OnRoundCompleted();
         }
 
         public void Restart()
@@ -207,19 +237,21 @@ namespace RailwayAnimals
             stageEntryPending = true;
             recordedResult = false;
             LastStageReward = StageReward.None;
+            stageAdBonus = null;
             LastRecordUpdate = default;
             LastCompletedCampaign = LastCompletedChapter = false;
         }
 
-        void RecordStageResult()
+        bool RecordStageResult()
         {
-            if (recordedResult || Game == null || !Game.Finished) return;
+            if (recordedResult || Game == null || !Game.Finished) return false;
             recordedResult = true;
             bool won = Game.Phase == GamePhase.Won;
             LastStageReward = won ? Workshop.AwardStageClear(StageNumber, SupportsGrowthReplay(StageNumber)) :
                 Workshop.AwardStageFailure(StageNumber, Game.NewRailsBuilt);
             WorkshopSave.Save(Workshop);
-            if (!won) return;
+            stageAdBonus = new StageAdBonus(LastStageReward);
+            if (!won) return true;
             bool wasComplete = CampaignComplete, chapterComplete = campaign.ChapterComplete(StageNumber);
             LastRecordUpdate = campaign.RecordRun(StageNumber, Game.StopRemaining, Game.Config.stopAllowance,
                 Game.NewRailsBuilt, Game.CollisionCount);
@@ -227,6 +259,24 @@ namespace RailwayAnimals
             LastCompletedChapter = !chapterComplete && campaign.ChapterComplete(StageNumber);
             PlayerPrefs.SetInt(CurrentStageKey, Mathf.Min(StageNumber + 1, StageCatalog.Count));
             CampaignSave.Save(campaign);
+            return true;
+        }
+
+        public void WatchStageBonusAd()
+        {
+            if (!StageAdBonusOffered || StageAdBonusClaimed || AdvertisingOverlayOpen || ScreenTransitionActive ||
+                !applicationFocused || applicationPaused || Hud.MenuOpen || Hud.AudioSettingsOpen || Hud.GameplayMenuOpen) return;
+            var quote = StageAdBonusAmount;
+            if (quote.Coins + quote.Wood + quote.Ore == 0) return;
+            if (!RewardedAds.Ready) { RewardedAds.RetryLoad(); return; }
+            // Capture the original offer, not the mutable current-stage reward.
+            var offer = stageAdBonus;
+            RewardedAds.TryShow(() =>
+            {
+                if (this == null || !offer.TryClaim(Workshop)) return;
+                WorkshopSave.Save(Workshop);
+                if (stageAdBonus == offer) Hud.Render();
+            });
         }
 
         public void NextStage()
@@ -416,21 +466,21 @@ namespace RailwayAnimals
             {
                 // Keep the source screen visible throughout the fade-in. Wait
                 // for a fully covered frame before hiding it or preparing data.
-                while (!Hud.LoadingCoverComplete || !applicationFocused || applicationPaused) yield return null;
+                while (!Hud.LoadingCoverComplete || !applicationFocused || applicationPaused || AdvertisingOverlayOpen) yield return null;
                 yield return null;
                 for (int i = 0; i < preparation.Length; i++)
                 {
-                    while (!applicationFocused || applicationPaused) yield return null;
+                    while (!applicationFocused || applicationPaused || AdvertisingOverlayOpen) yield return null;
                     preparation[i]();
                     Hud.SetLoadingProgress((i + 1f) / preparation.Length);
                     yield return null;
                 }
-                while (!Hud.LoadingReadyToReveal || !applicationFocused || applicationPaused) yield return null;
+                while (!Hud.LoadingReadyToReveal || !applicationFocused || applicationPaused || AdvertisingOverlayOpen) yield return null;
                 Hud.RevealAfterLoading();
-                while (!Hud.LoadingRevealComplete) yield return null;
+                while (!Hud.LoadingRevealComplete || AdvertisingOverlayOpen) yield return null;
                 // Keep the now-transparent raycast blocker until every held input
                 // has been released. The next screen only accepts a fresh action.
-                while (!applicationFocused || applicationPaused || Input.touchCount > 0 || Input.anyKey)
+                while (!applicationFocused || applicationPaused || AdvertisingOverlayOpen || Input.touchCount > 0 || Input.anyKey)
                     yield return null;
                 prepared = true;
             }
@@ -500,7 +550,7 @@ namespace RailwayAnimals
         }
         public void PlayUiClick()
         {
-            if (!CountingDown || Hud.MenuOpen) gameAudio.Click();
+            if (!AdvertisingOverlayOpen && (!CountingDown || Hud.MenuOpen)) gameAudio.Click();
         }
 
         public void SetAudioLevel(SoundChannel channel, float level)
@@ -655,6 +705,13 @@ namespace RailwayAnimals
         {
             applicationFocused = focused;
             if (focused) return;
+            SuspendGameplay();
+        }
+
+        public void SuspendForAdvertising()
+        {
+            // Some native ad/consent overlays don't send Unity a focus-loss event.
+            // Reuse the background-pause path and leave resuming to the player.
             SuspendGameplay();
         }
 

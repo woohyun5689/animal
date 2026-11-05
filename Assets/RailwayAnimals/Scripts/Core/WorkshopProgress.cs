@@ -293,6 +293,22 @@ namespace RailwayAnimals
             return new StageReward(coinReward, woodReward, oreReward, -1, 0);
         }
 
+        // Quote half of the actual original payout, rounded down, within wallet limits.
+        // Equipment, growth-support calculations and the equipment sequence are unaffected.
+        public StageReward PreviewStageAdBonus(StageReward original) => new StageReward(
+            BonusMaterial(original.Coins, coins), BonusMaterial(original.Wood, wood),
+            BonusMaterial(original.Ore, ore), -1, 0);
+
+        static int BonusMaterial(int original, int owned) =>
+            Math.Min(Math.Max(0, original / 2), Math.Max(0, 999999 - owned));
+
+        internal StageReward AwardStageAdBonus(StageReward original)
+        {
+            var bonus = PreviewStageAdBonus(original);
+            coins += bonus.Coins; wood += bonus.Wood; ore += bonus.Ore;
+            return bonus;
+        }
+
         public bool CanClaim(int animal, DateTime localTime) => ValidAnimal(animal) && DayKey(localTime) > claimedDays[animal];
 
         public bool Claim(int animal, DateTime localTime)

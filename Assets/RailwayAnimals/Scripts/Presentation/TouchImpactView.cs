@@ -10,13 +10,14 @@ namespace RailwayAnimals
         const float Lifetime = 0.42f;
         struct Burst { public Vector2 point; public float born; public bool active; }
         readonly Burst[] bursts = new Burst[8];
+        GameBootstrap host;
         RectTransform safeArea;
         int nextBurst;
         bool paused;
         bool effectsEnabled;
         bool acceptsNewTouches;
 
-        public static TouchImpactView Create(Transform parent)
+        public static TouchImpactView Create(Transform parent, GameBootstrap owner)
         {
             var layer = new GameObject("Touch effects safe area", typeof(RectTransform), typeof(Canvas), typeof(RectMask2D));
             layer.transform.SetParent(parent, false);
@@ -28,6 +29,7 @@ namespace RailwayAnimals
             graphic.SetActive(false);
             graphic.transform.SetParent(layer.transform, false);
             var view = graphic.AddComponent<TouchImpactView>();
+            view.host = owner;
             view.safeArea = layer.GetComponent<RectTransform>();
             view.rectTransform.anchorMin = Vector2.zero; view.rectTransform.anchorMax = Vector2.one;
             view.rectTransform.offsetMin = view.rectTransform.offsetMax = Vector2.zero;
@@ -52,7 +54,7 @@ namespace RailwayAnimals
         {
             if (!effectsEnabled || safeArea == null) return;
             RefreshSafeArea();
-            if (paused || !Application.isFocused) return;
+            if (paused || !Application.isFocused || host.AdvertisingOverlayOpen) return;
             bool dirty = false;
             for (int i = 0; i < bursts.Length; i++)
             {
@@ -77,7 +79,7 @@ namespace RailwayAnimals
         void RefreshSafeArea()
         {
             if (Screen.width <= 0 || Screen.height <= 0) return;
-            Rect safe = Screen.safeArea;
+            Rect safe = host.ContentSafeArea;
             safeArea.anchorMin = new Vector2(safe.xMin / Screen.width, safe.yMin / Screen.height);
             safeArea.anchorMax = new Vector2(safe.xMax / Screen.width, safe.yMax / Screen.height);
             safeArea.offsetMin = safeArea.offsetMax = Vector2.zero;
@@ -85,7 +87,7 @@ namespace RailwayAnimals
 
         bool Emit(Vector2 screenPoint)
         {
-            if (!Screen.safeArea.Contains(screenPoint)) return false;
+            if (!host.ContentSafeArea.Contains(screenPoint)) return false;
             if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(rectTransform, screenPoint, null, out var local)) return false;
             bursts[nextBurst] = new Burst { point = local, born = Time.unscaledTime, active = true };
             nextBurst = (nextBurst + 1) % bursts.Length;

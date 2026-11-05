@@ -1,0 +1,90 @@
+{
+  "provider": "Mureka",
+  "source_page": "https://www.mureka.ai/",
+  "generation_date": "2026-11-02",
+  "download_date": "2026-11-04",
+  "selection": "First displayed version of each of the five Railway Animals themes; other versions remain in Mureka.",
+  "processing": {
+    "overlap_seconds": 1.5,
+    "target_rms_db": -18.0,
+    "peak_ceiling_db": -2.0,
+    "pitch_or_tempo_change": false
+  },
+  "tracks": [
+    {
+      "source_file": "기찻길 동물들 01 _ 숲속 철도 여행.mp3",
+      "source_sha256": "3d0af7a4e2a530273e5684ad72369f71b93f85a9f0417755cac164ea16f8deeb",
+      "source_seconds": 146.71,
+      "trim_start_seconds": 0.1,
+      "trim_end_seconds": 1.21,
+      "loop_seconds": 143.9,
+      "sample_rate": 44100,
+      "channels": 2,
+      "gain_db": -3.37,
+      "asset": "Assets/RailwayAnimals/Resources/Audio/Mureka/ForestJourney.ogg",
+      "use": "일반 플레이",
+      "asset_bytes": 2696276,
+      "asset_sha256": "01525af3acad333453644e735a0968afc7e28d733efdc94f0d735c7a616b1888"
+    },
+    {
+      "source_file": "기찻길 동물들 02 _ 통통 움직이는 동물 친구들.mp3",
+      "source_sha256": "d4d77b13a693055728b1b0114e8f4181cd534e500a2bea11cb36d52ec071aa99",
+      "source_seconds": 164.91,
+      "trim_start_seconds": 0.1,
+      "trim_end_seconds": 3.11,
+      "loop_seconds": 160.2,
+      "sample_rate": 44100,
+      "channels": 2,
+      "gain_db": -3.375,
+      "asset": "Assets/RailwayAnimals/Resources/Audio/Mureka/AnimalFriends.ogg",
+      "use": "스테이지 선택",
+      "asset_bytes": 3073003,
+      "asset_sha256": "1b4b9a99fb9fad7c80eef9f8ece8454b74116990b0593eb5d5ad8a9f48c74f4b"
+    },
+    {
+      "source_file": "기찻길 동물들 03 _ 별빛 다리를 건너서.mp3",
+      "source_sha256": "7da6692d4f797ca22e9e63d1034a118b86e30fcf81de4ba20557af1f4956a591",
+      "source_seconds": 163.43,
+      "trim_start_seconds": 0.0,
+      "trim_end_seconds": 2.33,
+      "loop_seconds": 159.6,
+      "sample_rate": 44100,
+      "channels": 2,
+      "gain_db": -2.405,
+      "asset": "Assets/RailwayAnimals/Resources/Audio/Mureka/StarlightBridge.ogg",
+      "use": "타이틀·결과",
+      "asset_bytes": 2980274,
+      "asset_sha256": "9f9c7a97d552cecb0cefdd798323ede97679798c959e5cb505cd77d196588fab"
+    },
+    {
+      "source_file": "기찻길 동물들 04 _ 동물들의 작은 정비소.mp3",
+      "source_sha256": "638c9559b72f4c5a4b40f232a43a42cd4e4d491f627cd6ad8176b50fe105ca9c",
+      "source_seconds": 202.87,
+      "trim_start_seconds": 0.0,
+      "trim_end_seconds": 0.67,
+      "loop_seconds": 200.7,
+      "sample_rate": 44100,
+      "channels": 2,
+      "gain_db": -2.283,
+      "asset": "Assets/RailwayAnimals/Resources/Audio/Mureka/LittleWorkshop.ogg",
+      "use": "정비소",
+      "asset_bytes": 3912236,
+      "asset_sha256": "4be5043681187740f7ec7babace513b08e35956e9036f1bb0aac43fae7f5902d"
+    },
+    {
+      "source_file": "기찻길 동물들 05 _ 조금만 더_ 철길을 이어_.mp3",
+      "source_sha256": "ba19109a92e4af9385a0380bef2ead2967573535ebc31b4246de0854930c76c0",
+      "source_seconds": 196.47,
+      "trim_start_seconds": 0.1,
+      "trim_end_seconds": 1.17,
+      "loop_seconds": 193.7,
+      "sample_rate": 44100,
+      "channels": 2,
+      "gain_db": -4.356,
+      "asset": "Assets/RailwayAnimals/Resources/Audio/Mureka/KeepBuilding.ogg",
+      "use": "긴장 구간",
+      "asset_bytes": 3780246,
+      "asset_sha256": "6221a87a13561dfdbc2a199c5a9bd551763878bd15313e757fe7e016af44ef20"
+    }
+  ]
+}

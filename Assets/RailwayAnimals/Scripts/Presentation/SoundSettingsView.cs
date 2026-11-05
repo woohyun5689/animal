@@ -12,6 +12,7 @@ namespace RailwayAnimals
         NightHudTheme theme;
         RectTransform safe, card;
         Text muteLabel;
+        Button privacyOptions;
         readonly Text[] values = new Text[3];
         readonly Button[] lower = new Button[3], raise = new Button[3];
         public void Initialize(GameBootstrap owner, Font koreanFont, NightHudTheme sharedTheme)
@@ -38,6 +39,9 @@ namespace RailwayAnimals
             var mute = Action("", new Rect(28, 492, 584, 88), () => { host.ToggleAudioMute(); Refresh(); });
             muteLabel = mute.GetComponentInChildren<Text>();
             Label(card, "즉시 적용되고 다음 실행에도 유지됩니다", new Rect(28, 592, 584, 30), 19);
+            privacyOptions = Action("광고 개인정보 설정", new Rect(28, 644, 584, 76),
+                () => host.Ads?.ShowPrivacyOptions());
+            privacyOptions.gameObject.SetActive(false);
             Hide();
         }
         void Adjust(int index, float step)
@@ -71,11 +75,16 @@ namespace RailwayAnimals
         void Layout()
         {
             if (Screen.width <= 0 || Screen.height <= 0) return;
-            Rect area = Screen.safeArea;
+            bool privacyRequired = host.Ads != null && host.Ads.PrivacyOptionsRequired;
+            privacyOptions.gameObject.SetActive(privacyRequired);
+            privacyOptions.interactable = privacyRequired && !host.Ads.ExternalUiOpen;
+            float cardHeight = privacyRequired ? 748 : 640;
+            card.sizeDelta = new Vector2(640, cardHeight);
+            Rect area = host.ContentSafeArea;
             safe.anchorMin = new Vector2(area.xMin / Screen.width, area.yMin / Screen.height);
             safe.anchorMax = new Vector2(area.xMax / Screen.width, area.yMax / Screen.height);
             safe.offsetMin = safe.offsetMax = Vector2.zero;
-            card.localScale = Vector3.one * Mathf.Max(0.01f, Mathf.Min(1, Mathf.Min((safe.rect.width - 32) / 640, (safe.rect.height - 32) / 640)));
+            card.localScale = Vector3.one * Mathf.Max(0.01f, Mathf.Min(1, Mathf.Min((safe.rect.width - 32) / 640, (safe.rect.height - 32) / cardHeight)));
         }
         static RectTransform MakeRect(string name, Transform parent)
         {
