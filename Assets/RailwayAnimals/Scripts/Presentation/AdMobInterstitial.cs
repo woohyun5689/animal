@@ -34,11 +34,17 @@ namespace RailwayAnimals
         const string TestInterstitialId = "ca-app-pub-3940256099942544/1033173712";
         // Google ads expire after an hour. Refresh before that limit, including time in background.
         const double MaxAdAgeSeconds = 55 * 60;
+        const double MinRequestIntervalSeconds = 60;
         InterstitialAd ad;
         bool loading, destroyed, opened;
         int requestVersion;
-        double expiresAt, retryAt;
+        double expiresAt, retryAt, nextRequestAt;
         float retryDelay = 60;
+        RailwaySimulation preloadRun;
+
+        bool ShouldPreload => roundsUntilNextAd <= 1 && host.HasEnteredStage && !host.Game.Finished &&
+            !host.ScreenTransitionActive && !host.Hud.MenuOpen && !host.Hud.GameplayMenuOpen &&
+            !host.Hud.AudioSettingsOpen && preloadRun != host.Game;
 #endif
 
         bool EnabledHere
@@ -90,7 +96,8 @@ namespace RailwayAnimals
             PlayerPrefs.Save();
         }
 
-        // Preload independently of stage transitions; never show from a load callback.
+        // Preload once during the round in which an ad is due, never from title/menus.
+        // Failed loads wait for a later round; load callbacks never show an ad.
         public void Tick()
         {
             if (!isActiveAndEnabled || host == null) return;
@@ -110,7 +117,8 @@ namespace RailwayAnimals
 #elif UNITY_ANDROID
             if (!EnabledHere || !Foreground || host.AdvertisingOverlayOpen || !host.Ads.CanRequestAds) return;
             if (ad != null && Time.realtimeSinceStartupAsDouble >= expiresAt) DestroyAd();
-            if (ad == null && !loading && Time.realtimeSinceStartupAsDouble >= retryAt &&
+            if (ShouldPreload && ad == null && !loading && Time.realtimeSinceStartupAsDouble >= retryAt &&
+                Time.realtimeSinceStartupAsDouble >= nextRequestAt &&
                 Application.internetReachability != NetworkReachability.NotReachable)
                 RequestAd();
 #endif
@@ -185,17 +193,21 @@ namespace RailwayAnimals
             requestVersion++;
             loading = false;
             DestroyAd();
-            retryAt = 0;
+            // Preserve retry backoff and the per-round request limit through consent changes.
 #endif
         }
 
 #if UNITY_ANDROID && !UNITY_EDITOR
         void RequestAd()
         {
-            if (!ConsentInformation.CanRequestAds()) { InvalidateLoadedAd(); return; }
-            string unit = config.useTestAds || Debug.isDebugBuild ? TestInterstitialId : config.androidInterstitialAdUnitId;
+            if (loading || ad != null || !ShouldPreload || !host.Ads.CanRequestAds ||
+                Time.realtimeSinceStartupAsDouble < retryAt || Time.realtimeSinceStartupAsDouble < nextRequestAt) return;
+            if (!ConsentInformation.CanRequestAds()) { InvalidateLoadedAd(); ScheduleRetry(); return; }
+            string unit = config.UseTestAds ? TestInterstitialId : config.androidInterstitialAdUnitId;
             if (string.IsNullOrWhiteSpace(unit)) { retryAt = double.PositiveInfinity; return; }
             loading = true;
+            preloadRun = host.Game;
+            nextRequestAt = Time.realtimeSinceStartupAsDouble + MinRequestIntervalSeconds;
             int version = ++requestVersion;
             try
             {

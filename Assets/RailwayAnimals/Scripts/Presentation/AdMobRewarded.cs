@@ -43,11 +43,25 @@ namespace RailwayAnimals
 #elif UNITY_ANDROID
         const string TestRewardedId = "ca-app-pub-3940256099942544/5224354917";
         const double MaxAdAgeSeconds = 55 * 60;
+        const double MinRequestIntervalSeconds = 60;
         RewardedAd ad;
         bool loading, destroyed;
         int requestVersion;
-        double expiresAt, retryAt, manualRetryAt;
+        double expiresAt, retryAt, nextRequestAt;
         float retryDelay = 60;
+        RailwaySimulation preloadRun;
+
+        bool ResultOfferAvailable
+        {
+            get
+            {
+                if (host == null || !host.StageAdBonusOffered || host.StageAdBonusClaimed ||
+                    host.ScreenTransitionActive || host.Hud.MenuOpen || host.Hud.GameplayMenuOpen ||
+                    host.Hud.AudioSettingsOpen) return false;
+                var bonus = host.StageAdBonusAmount;
+                return bonus.Coins + bonus.Wood + bonus.Ore > 0;
+            }
+        }
 #endif
 
         public bool EnabledHere
@@ -87,8 +101,8 @@ namespace RailwayAnimals
             {
 #if UNITY_ANDROID && !UNITY_EDITOR
                 return isActiveAndEnabled && EnabledHere && Foreground && !loading && !Ready &&
-                    host != null && host.Ads.CanRequestAds && retryAt != double.PositiveInfinity &&
-                    Time.realtimeSinceStartupAsDouble >= manualRetryAt &&
+                    ResultOfferAvailable && host.Ads.CanRequestAds &&
+                    Time.realtimeSinceStartupAsDouble >= retryAt && Time.realtimeSinceStartupAsDouble >= nextRequestAt &&
                     Application.internetReachability != NetworkReachability.NotReachable;
 #else
                 return false;
@@ -105,7 +119,12 @@ namespace RailwayAnimals
                 if (loading) return "광고 불러오는 중…";
                 if (Application.internetReachability == NetworkReachability.NotReachable)
                     return "인터넷 연결을 확인해 주세요";
-                if (host.Ads.CanRequestAds && retryAt != double.PositiveInfinity) return "광고 다시 불러오기";
+                if (host != null && host.Ads.CanRequestAds && retryAt != double.PositiveInfinity)
+                {
+                    double remaining = Math.Max(retryAt, nextRequestAt) - Time.realtimeSinceStartupAsDouble;
+                    if (remaining > 0) return $"{Mathf.CeilToInt((float)remaining)}초 후 다시 시도";
+                    return "광고 다시 불러오기";
+                }
 #endif
                 return "광고 준비 중…";
             }
@@ -142,8 +161,9 @@ namespace RailwayAnimals
 #elif UNITY_ANDROID
             if (!EnabledHere || !Foreground || host.AdvertisingOverlayOpen || !host.Ads.CanRequestAds) return;
             if (ad != null && Time.realtimeSinceStartupAsDouble >= expiresAt) DestroyAd();
-            if (ad == null && !loading && Time.realtimeSinceStartupAsDouble >= retryAt &&
-                Application.internetReachability != NetworkReachability.NotReachable)
+            // Prepare at most once for an eligible result. No title/gameplay requests,
+            // automatic failure loop, or replacement after the reward has been claimed.
+            if (ad == null && preloadRun != host.Game && CanRetry)
                 RequestAd();
 #endif
         }
@@ -218,18 +238,20 @@ namespace RailwayAnimals
             requestVersion++;
             loading = false;
             DestroyAd();
-            retryAt = 0;
+            // Privacy changes must not let manual retries bypass an existing cooldown.
 #endif
         }
 
 #if UNITY_ANDROID && !UNITY_EDITOR
         void RequestAd()
         {
+            if (ad != null || !CanRetry) return;
             if (!ConsentInformation.CanRequestAds()) { InvalidateLoadedAd(); ScheduleRetry(); return; }
-            string unit = config.useTestAds || Debug.isDebugBuild ? TestRewardedId : config.androidRewardedAdUnitId;
+            string unit = config.UseTestAds ? TestRewardedId : config.androidRewardedAdUnitId;
             if (string.IsNullOrWhiteSpace(unit)) { retryAt = double.PositiveInfinity; return; }
             loading = true;
-            manualRetryAt = Time.realtimeSinceStartupAsDouble + 5;
+            preloadRun = host.Game;
+            nextRequestAt = Time.realtimeSinceStartupAsDouble + MinRequestIntervalSeconds;
             int version = ++requestVersion;
             try
             {
@@ -286,7 +308,6 @@ namespace RailwayAnimals
         void ScheduleRetry()
         {
             retryAt = Time.realtimeSinceStartupAsDouble + retryDelay;
-            manualRetryAt = Time.realtimeSinceStartupAsDouble + 5;
             retryDelay = Mathf.Min(300, retryDelay * 2);
         }
 

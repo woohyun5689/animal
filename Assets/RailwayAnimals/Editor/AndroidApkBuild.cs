@@ -10,9 +10,14 @@ namespace RailwayAnimals.Editor
 {
     public static class AndroidApkBuild
     {
-        // Run explicitly with -executeMethod RailwayAnimals.Editor.AndroidApkBuild.Build.
+        // Personal-playtest APKs only. Run explicitly with
+        // -executeMethod RailwayAnimals.Editor.AndroidApkBuild.Build.
         public static void Build()
         {
+            var adConfig = AssetDatabase.LoadAssetAtPath<AdMobConfig>("Assets/RailwayAnimals/Resources/AdMobConfig.asset");
+            if (adConfig == null || !adConfig.useTestAds)
+                throw new BuildFailedException("개인 플레이테스트 APK는 Use Test Ads가 켜져 있어야 합니다. 실제 광고 요청을 막기 위해 빌드를 중단합니다.");
+            Debug.Log("APK_AD_MODE: GOOGLE_TEST_AD_UNITS (banner, interstitial, rewarded)");
             string output = Environment.GetEnvironmentVariable("RAILWAY_APK_OUTPUT");
             if (string.IsNullOrWhiteSpace(output))
                 output = Path.GetFullPath("Builds/Android/RailwayAnimals.apk");

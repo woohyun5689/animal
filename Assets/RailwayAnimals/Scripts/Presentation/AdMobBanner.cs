@@ -45,6 +45,7 @@ namespace RailwayAnimals
 
 #if UNITY_ANDROID && !UNITY_EDITOR
         const string TestBannerId = "ca-app-pub-3940256099942544/9214589741";
+        const double MinRequestIntervalSeconds = 60;
         BannerView banner;
         bool initialized, initializing, loaded, loading, shown, destroyed;
         bool consentUpdating, consentFormPending, consentAllowsAds;
@@ -55,6 +56,7 @@ namespace RailwayAnimals
         bool nativeLayoutReady, nativeLayoutErrorLogged;
         float deviceScale = 1, retryAt, consentRetryAt = float.PositiveInfinity;
         float retryDelay = 60;
+        double nextRequestAt;
         Rect requestedSafeArea;
         Vector2Int requestedScreen;
 #endif
@@ -111,8 +113,20 @@ namespace RailwayAnimals
             if (banner != null && (requestedScreen != new Vector2Int(Screen.width, Screen.height) ||
                 requestedSafeArea != Screen.safeArea))
             {
-                DestroyBanner();
-                retryAt = Time.unscaledTime + 0.5f;
+                bool widthChanged = requestedScreen.x != Screen.width ||
+                    !Mathf.Approximately(requestedSafeArea.width, Screen.safeArea.width);
+                requestedScreen = new Vector2Int(Screen.width, Screen.height);
+                requestedSafeArea = Screen.safeArea;
+                // System bars/focus can move the safe area without changing the ad width.
+                // Reposition the existing banner instead of making another network request.
+                Hide();
+                nativeLayoutReady = false;
+                nextLayoutRead = Time.unscaledTime + 0.5f;
+                if (widthChanged)
+                {
+                    DestroyBanner();
+                    retryAt = Mathf.Max(retryAt, Time.unscaledTime + 0.5f);
+                }
             }
             if (loaded && !nativeLayoutReady && Time.unscaledTime >= nextLayoutRead)
             {
@@ -125,6 +139,7 @@ namespace RailwayAnimals
                 }
             }
             if (!loading && !loaded && Time.unscaledTime >= retryAt &&
+                Time.realtimeSinceStartupAsDouble >= nextRequestAt &&
                 Application.internetReachability != NetworkReachability.NotReachable)
                 RequestBanner();
 #endif
@@ -286,6 +301,8 @@ namespace RailwayAnimals
 
         void RequestBanner()
         {
+            if (loading || loaded || !CanRequestAds || !ScreenAllowsBanner ||
+                Time.unscaledTime < retryAt || Time.realtimeSinceStartupAsDouble < nextRequestAt) return;
             // Check UMP again at request time; avoid a JNI permission lookup on every frame.
             if (!ConsentInformation.CanRequestAds()) { consentAllowsAds = false; DestroyBanner(); return; }
             if (banner == null)
@@ -296,7 +313,7 @@ namespace RailwayAnimals
                     Mathf.FloorToInt(Screen.safeArea.width * nativePixelsPerUnityPixel.x / deviceScale));
                 if (width <= 0) { retryAt = Time.unscaledTime + 1; return; }
                 var size = AdSize.GetCurrentOrientationAnchoredAdaptiveBannerAdSizeWithWidth(width);
-                string unit = config.useTestAds || Debug.isDebugBuild ? TestBannerId : config.androidBannerAdUnitId;
+                string unit = config.UseTestAds ? TestBannerId : config.androidBannerAdUnitId;
                 if (string.IsNullOrWhiteSpace(unit)) { retryAt = float.PositiveInfinity; return; }
                 var current = new BannerView(unit.Trim(), size, AdPosition.Bottom);
                 banner = current;
@@ -350,6 +367,9 @@ namespace RailwayAnimals
                 });
             }
             loading = true;
+            // This floor survives layout/consent invalidation. SDK-managed visible-banner
+            // refresh remains separate and follows the AdMob console configuration.
+            nextRequestAt = Time.realtimeSinceStartupAsDouble + MinRequestIntervalSeconds;
             banner.LoadAd(new AdRequest());
         }
 

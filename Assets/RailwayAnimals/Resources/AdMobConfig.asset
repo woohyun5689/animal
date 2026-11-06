@@ -18,5 +18,5 @@ MonoBehaviour:
   androidInterstitialAdUnitId: ca-app-pub-4920604043815237/5618933730
   rewardedEnabled: 1
   androidRewardedAdUnitId: ca-app-pub-4920604043815237/9221896155
-  useTestAds: 0
+  useTestAds: 1
   previewInEditor: 1
