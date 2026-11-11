@@ -61,7 +61,10 @@ namespace RailwayAnimals
                 case TutorialStep.Ore:
                     return heading + (planning ? "‘계획 완료’를 눌러 주세요.\n" : "") + "곰 카드 → 푸른 광석을 눌러요. 곰은 채광 효율 +20%!";
                 case TutorialStep.Plan:
-                    return heading + (planning ? "금색 끝점 오른쪽 칸을 하나씩 눌러 역까지 연결해요.\n드래그로 이동 · 잘못 누르면 ‘한 칸 취소’" : "‘레일 계획’을 누르세요.\n‘목표 보기’로 이어 붙일 칸을 찾을 수 있어요.");
+                    int planned = game.NewRailsBuilt + game.PendingCount;
+                    return heading + (planning
+                        ? $"선로 계획 {planned}/{game.Map.SuggestedNewRails}칸 · 금색 끝점 바로 오른쪽을 눌러요.\n다음 칸이 안 보이면 ‘목표 보기’를 누르세요."
+                        : "‘레일 계획’을 누르면 다음 칸이 보여요.\n금색 끝점부터 역까지 오른쪽으로 이어요.");
                 case TutorialStep.Builder:
                     return heading + (planning ? "‘계획 완료’를 누른 다음\n" : "") + "너구리 카드 → 청사진을 눌러요. 시공·정비 효율 +15%!";
                 case TutorialStep.Depart:

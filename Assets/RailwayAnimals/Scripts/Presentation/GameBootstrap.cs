@@ -63,13 +63,12 @@ namespace RailwayAnimals
         public bool CampaignComplete => ClearedStages == StageCatalog.Count;
         public bool IsStageCleared(int stage) => campaign.IsCleared(stage);
         public bool IsChapterComplete(int stage) => campaign.ChapterComplete(stage);
-        public int GrowthReplayStage => Mathf.Max(1, campaign.HighestClearedStage);
-        public bool SupportsGrowthReplay(int stage) => campaign.SupportsGrowthReplay(stage);
+        public int GrowthReplayStage => Mathf.Max(1, campaign.HighestClearedStageWithin(HighestUnlockedStage));
+        public bool SupportsGrowthReplay(int stage) => campaign.SupportsGrowthReplay(stage, HighestUnlockedStage);
         public StageReward PreviewStageReward(int stage) => Workshop.PreviewStageClear(stage, SupportsGrowthReplay(stage));
         public int GrowthClearsNeeded(int goal) => Workshop.ClearsForGrowthGoal(goal, GrowthReplayStage,
             SupportsGrowthReplay(GrowthReplayStage));
-        public int HighestUnlockedStage => StageCatalog.UnlockAllStagesForTesting ?
-            StageCatalog.Count : campaign.NextUnclearedStage;
+        public int HighestUnlockedStage => campaign.NextUnclearedStage;
         public bool HasNextStage => StageNumber < StageCatalog.Count;
         const string CurrentStageKey = "RailwayAnimals.Campaign.v1.Current";
         GameConfig stageConfig;
@@ -407,7 +406,7 @@ namespace RailwayAnimals
 
         public void EnterStage(int stage)
         {
-            // Use the same access limit as the stage map, including test access.
+            // The stage map and every entry point use the same saved progression.
             if (ScreenTransitionActive || stage < 1 || stage > HighestUnlockedStage) return;
             if (stage != StageNumber || Game.Finished || (!HasEnteredStage && WorkshopChangesPending))
             {
@@ -644,6 +643,8 @@ namespace RailwayAnimals
             if (!Planning && RailPlanningBlocked) { Hud.ShowToast(RailPlanningBlockReason); gameAudio.Play(GameSound.Reject); return; }
             Planning = !Planning; pointerActive = false;
             View.HidePlanCursor();
+            if (Planning && Game.Config.IsTutorial && TutorialGuide.Step(Game) == TutorialStep.Plan)
+                FocusTutorialTarget();
             gameAudio.Play(GameSound.Confirm);
             Hud.ShowToast(Planning ? "금색 경로 끝의 상하좌우 칸을 눌러 청사진을 추가하세요" : "동물을 선택하고 청사진을 누르면 자동 시공합니다");
         }

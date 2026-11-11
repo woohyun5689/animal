@@ -24,7 +24,7 @@ namespace RailwayAnimals
             safe = MakeRect("Audio safe area", transform);
             card = MakeRect("Sound controls", safe);
             card.anchorMin = card.anchorMax = card.pivot = Vector2.one * 0.5f;
-            card.sizeDelta = new Vector2(640, 640);
+            card.sizeDelta = new Vector2(640, 740);
             var face = card.gameObject.AddComponent<Image>(); theme.PaintSurface(face, HudSurface.Panel); face.raycastTarget = false;
             MenuRevealView.Attach(card.gameObject);
             Label(card, "소리 설정", new Rect(28, 24, 450, 56), 32);
@@ -39,7 +39,9 @@ namespace RailwayAnimals
             var mute = Action("", new Rect(28, 492, 584, 88), () => { host.ToggleAudioMute(); Refresh(); });
             muteLabel = mute.GetComponentInChildren<Text>();
             Label(card, "즉시 적용되고 다음 실행에도 유지됩니다", new Rect(28, 592, 584, 30), 19);
-            privacyOptions = Action("광고 개인정보 설정", new Rect(28, 644, 584, 76),
+            Action("개인정보처리방침", new Rect(28, 632, 584, 80),
+                () => Application.OpenURL("https://gichatgil-friends-privacy.woohyun5689.chatgpt.site/"));
+            privacyOptions = Action("광고 개인정보 설정", new Rect(28, 728, 584, 80),
                 () => host.Ads?.ShowPrivacyOptions());
             privacyOptions.gameObject.SetActive(false);
             Hide();
@@ -78,7 +80,7 @@ namespace RailwayAnimals
             bool privacyRequired = host.Ads != null && host.Ads.PrivacyOptionsRequired;
             privacyOptions.gameObject.SetActive(privacyRequired);
             privacyOptions.interactable = privacyRequired && !host.Ads.ExternalUiOpen;
-            float cardHeight = privacyRequired ? 748 : 640;
+            float cardHeight = privacyRequired ? 836 : 740;
             card.sizeDelta = new Vector2(640, cardHeight);
             Rect area = host.ContentSafeArea;
             safe.anchorMin = new Vector2(area.xMin / Screen.width, area.yMin / Screen.height);

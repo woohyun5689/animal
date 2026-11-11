@@ -17,11 +17,15 @@ namespace RailwayAnimals
         public bool rewardedEnabled = true;
         public string androidRewardedAdUnitId = "ca-app-pub-4920604043815237/9221896155";
         [Header("개발 중 확인")]
-        [Tooltip("개인 플레이테스트용 일반 APK도 Google 테스트 광고만 요청하도록 기본으로 켭니다. 실제 배포를 준비할 때만 끄세요. Development Build에서는 항상 테스트 광고를 사용합니다.")]
+        [Tooltip("개인 APK와 비공개 Play 번들은 항상 Google 테스트 광고를 요청합니다. 정식 출시용 번들에서 실제 광고를 사용하려면 이 설정도 꺼야 합니다.")]
         public bool useTestAds = true;
         [Tooltip("에디터에서는 배너·전면·보상형 광고를 미리보기로 표시합니다. 보상형 미리보기를 완료하면 현재 에디터 저장 데이터에 추가 재화를 지급합니다.")]
         public bool previewInEditor = true;
 
+#if RAILWAY_PRODUCTION_ADS
         public bool UseTestAds => useTestAds || Application.isEditor || Debug.isDebugBuild;
+#else
+        public bool UseTestAds => true;
+#endif
     }
 }

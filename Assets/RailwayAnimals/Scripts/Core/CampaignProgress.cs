@@ -20,7 +20,7 @@ namespace RailwayAnimals
         { First = first; MoreSpareTime = moreTime; ShorterRoute = shorter; FewerCollisions = fewerHits; NewChallenges = challenges; }
     }
 
-    // Completion is independent of stage access: playtesting permits any order.
+    // Preserve out-of-order clears from earlier playtesting independently of stage access.
     [Serializable]
     public sealed class CampaignProgress
     {
@@ -67,19 +67,18 @@ namespace RailwayAnimals
             return new RunRecordUpdate(first, moreTime, shorter, fewerHits, newChallenges);
         }
 
-        public int HighestClearedStage
+        public int HighestClearedStage => HighestClearedStageWithin(StageCatalog.Count);
+
+        public int HighestClearedStageWithin(int accessibleThrough)
         {
-            get
-            {
-                for (int stage = StageCatalog.Count; stage >= 1; stage--)
-                    if (IsCleared(stage)) return stage;
-                return 0;
-            }
+            for (int stage = Math.Max(0, Math.Min(accessibleThrough, StageCatalog.Count)); stage >= 1; stage--)
+                if (IsCleared(stage)) return stage;
+            return 0;
         }
 
-        // Unlock-all playtesting is not completion. Only already cleared stages
-        // near the actual frontier qualify for the selected upgrade's support.
-        public bool SupportsGrowthReplay(int stage) => IsCleared(stage) && stage >= HighestClearedStage - 2;
+        // A retained late-stage test clear must not send growth replays into a locked region.
+        public bool SupportsGrowthReplay(int stage, int accessibleThrough = StageCatalog.Count) =>
+            IsCleared(stage) && stage <= accessibleThrough && stage >= HighestClearedStageWithin(accessibleThrough) - 2;
 
         public int ClearedCount
         {

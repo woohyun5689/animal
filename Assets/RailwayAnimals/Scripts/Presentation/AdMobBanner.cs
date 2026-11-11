@@ -88,6 +88,12 @@ namespace RailwayAnimals
 #if UNITY_ANDROID && !UNITY_EDITOR
             if (!EnabledHere) return;
             MobileAdsEventExecutor.Initialize();
+            // There is no age screen. Apply child treatment before UMP or any ad format starts.
+            MobileAds.SetRequestConfiguration(new RequestConfiguration
+            {
+                AgeRestrictedTreatment = AgeRestrictedTreatment.Child,
+                MaxAdContentRating = MaxAdContentRating.G
+            });
             UpdateConsent();
 #endif
         }
@@ -245,7 +251,8 @@ namespace RailwayAnimals
             host.RewardedAds?.InvalidateLoadedAd();
             consentUpdating = true;
             consentRetryAt = float.PositiveInfinity;
-            ConsentInformation.Update(new ConsentRequestParameters(), error => OnMain(() =>
+            var parameters = new ConsentRequestParameters { TagForUnderAgeOfConsent = true };
+            ConsentInformation.Update(parameters, error => OnMain(() =>
             {
                 consentUpdating = false;
                 RefreshConsentState();

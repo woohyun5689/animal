@@ -203,10 +203,20 @@ namespace RailwayAnimals
         {
             return item == Item.Wood ? GameArt.Get(GameSprite.Logs) : item == Item.Ore ? GameArt.Get(GameSprite.Ore) : item == Item.Rail ? theme.Rail : null;
         }
-        static string CardState(WorkState state)
+        static string CardState(AnimalAgent animal, GamePhase phase)
         {
+            if (phase == GamePhase.Ready)
+            {
+                switch (animal.Order)
+                {
+                    case OrderKind.Gather: return "채집 예약";
+                    case OrderKind.Build: return "시공 예약";
+                    case OrderKind.Move: return "이동 예약";
+                    case OrderKind.Deposit: return "반납 예약";
+                }
+            }
             // Keep the portrait-side label readable with either three or four cards.
-            switch (state)
+            switch (animal.State)
             {
                 case WorkState.Depositing: return "반납 이동";
                 case WorkState.Fetching: return "레일 수령";
@@ -215,7 +225,7 @@ namespace RailwayAnimals
                 case WorkState.WaitingPlan: return "계획 대기";
                 case WorkState.StationBound: return "역 이동";
                 case WorkState.AtStation: return "집결 완료";
-                default: return Labels.State(state);
+                default: return Labels.State(animal.State);
             }
         }
         Image ProgressBar(Transform parent, float top, float height, float inset)
@@ -710,7 +720,7 @@ namespace RailwayAnimals
                 animalNames[i].text = a.Definition.displayName;
                 animalNames[i].color = selected ? NightHudTheme.Mint : Cream;
                 animalStates[i].text = a.IsStunned ? $"스턴 {Mathf.CeilToInt(a.StunRemaining)}" :
-                    a.Order == OrderKind.Respond && a.State == WorkState.Moving ? "대응 이동" : CardState(a.State);
+                    a.Order == OrderKind.Respond && a.State == WorkState.Moving ? "대응 이동" : CardState(a, g.Phase);
                 animalStates[i].color = a.IsStunned ? NightHudTheme.Danger : NightHudTheme.Mint;
                 workFills[i].fillAmount = a.IsStunned ? a.StunFraction : Mathf.Clamp01(a.Progress);
                 workFills[i].color = a.IsStunned ? NightHudTheme.Danger : NightHudTheme.Mint;

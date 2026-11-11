@@ -32,6 +32,7 @@ namespace RailwayAnimals
         readonly Text[] states = new Text[StopsPerChapter];
         int chapter, selected;
         int ChapterCount => (StageCatalog.Count + StopsPerChapter - 1) / StopsPerChapter;
+        int LastUnlockedChapter => (host.HighestUnlockedStage - 1) / StopsPerChapter;
 
         public void Initialize(GameBootstrap owner, Font koreanFont, NightHudTheme sharedTheme)
         {
@@ -121,7 +122,7 @@ namespace RailwayAnimals
         public void Show(int preferredStage)
         {
             CloseDetails();
-            selected = Mathf.Clamp(preferredStage, 1, StageCatalog.Count);
+            selected = Mathf.Clamp(preferredStage, 1, host.HighestUnlockedStage);
             chapter = (selected - 1) / StopsPerChapter;
             gameObject.SetActive(true);
             transform.SetAsLastSibling();
@@ -139,10 +140,9 @@ namespace RailwayAnimals
 
         void ChangeChapter(int direction)
         {
-            chapter = Mathf.Clamp(chapter + direction, 0, ChapterCount - 1);
+            chapter = Mathf.Clamp(chapter + direction, 0, LastUnlockedChapter);
             int first = chapter * StopsPerChapter + 1;
-            selected = StageCatalog.UnlockAllStagesForTesting ? first :
-                Mathf.Clamp(host.HighestUnlockedStage, first, Mathf.Min(first + 9, StageCatalog.Count));
+            selected = Mathf.Min(host.HighestUnlockedStage, first + StopsPerChapter - 1);
             Refresh();
             atmosphere.SelectStation(Stops[selected - first], true);
         }
@@ -162,7 +162,7 @@ namespace RailwayAnimals
             chapterTitle.color = JourneyChapterArt.Accent(first);
             chapterCount.text = $"{chapter + 1} / {ChapterCount}";
             previous.interactable = chapter > 0;
-            next.interactable = chapter < ChapterCount - 1;
+            next.interactable = chapter < LastUnlockedChapter;
             for (int i = 0; i < StopsPerChapter; i++)
             {
                 int stage = first + i;
@@ -186,11 +186,13 @@ namespace RailwayAnimals
             At(start.GetComponent<RectTransform>(), new Rect(20, 242, offerRestart ? 416 : 632, 88));
             At(startCaption.rectTransform, new Rect(12, 8, offerRestart ? 392 : 608, 72));
             selectionTitle.text = $"{selected} · {StageCatalog.Layout(selected).title}";
-            recordSummary.text = JourneyProgressText.Best(host.StageRecord(selected), selected == 1);
+            recordSummary.text = (selected == 1 ? "튜토리얼 · 정차 제한 없음" :
+                $"누적 정차 여유 {StageCatalog.StoppingAllowance(selected):0.#}초") + "\n" +
+                JourneyProgressText.Best(host.StageRecord(selected), selected == 1);
             StageReward reward = host.PreviewStageReward(selected);
             selectionState.text = !available ? "아직 열리지 않은 역" :
                 $"보상 · 코인 {reward.Coins} · 목재 {reward.Wood} · 광석 {reward.Ore}";
-            selectionTip.text = !available ? $"{selected - 1}단계를 완료하면 열립니다." :
+            selectionTip.text = !available ? $"{host.HighestUnlockedStage}단계부터 차례대로 완료해 주세요." :
                 currentGame ? (host.WorkshopChangesPending ? "계속하기는 기존 능력치를 유지합니다.\n‘새로 시작’은 현재 판을 초기화하고 변경을 적용해요." : "오른쪽 위 메뉴에서 출발·계속하기를 눌러요.\n‘새로 시작’은 현재 판을 초기화합니다.") :
                 selected != host.StageNumber && host.HasEnteredStage && !host.Game.Finished ?
                 "다른 단계를 시작하면 현재 플레이는 초기화됩니다.\n완료한 단계 기록은 유지됩니다." : RewardTip(selected);

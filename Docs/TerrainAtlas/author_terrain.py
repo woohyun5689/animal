@@ -25,18 +25,23 @@ def separate(a, b, gap):
 
 
 def author(stage, number):
+    # The current authored journeys already have fixed endpoints and open land.
+    # Do not restore this legacy tool's left-to-right filler composition over them.
+    if stage.get('journeyLayoutVersion', 0) > 0:
+        return stage
     if number == 1:
         return dict(stage, terrainStyle='직선 튜토리얼', resources=[
             dict(x=6, y=14, kind=1), dict(x=8, y=14, kind=2),
             dict(x=14, y=10, kind=1), dict(x=16, y=10, kind=2)])
     rng = random.Random(20261022 + number * 7919)
     w, h = stage['width'], stage['height']
+    start = stage.get('start', dict(x=4, y=12))
     dest = stage['destination']
     mode = (number - 2) % len(STYLES)
     chapter = (number - 2) // len(STYLES)
     plan = PLANS[number-11] if number >= 11 else None
     obstacles = []
-    safe = [dict(x=2, y=8, width=11, height=7),
+    safe = [dict(x=start['x']-2, y=start['y']-4, width=11, height=7),
             dict(x=dest['x']-3, y=dest['y']-2, width=8, height=6)]
 
     def make(x, y, bw, bh, shape=0, rotation=None):
@@ -194,15 +199,16 @@ def enrich_resources(stage, number):
     if number == 1:
         return stage
     w, h = stage['width'], stage['height']
+    start = stage.get('start', dict(x=4, y=12))
     dest = stage['destination']
     resources = [dict(r) for r in stage['resources']]
     rocks = {cell for o in stage['obstacles'] for cell in rock_cells(o)}
-    target_per_kind = 2 + 4 * len(range(16, dest['x']-3, 10))
+    target_per_kind = 2 + 4 * len(range(16, w-9, 10))
     rng = random.Random(20261023 + number * 7919)
     candidates = []
     for x in range(1, w-1):
         for y in range(1, h-1):
-            if 2 <= x < 13 and 8 <= y < 15:
+            if start['x']-2 <= x <= start['x']+9 and start['y']-4 <= y <= start['y']+2:
                 continue
             if dest['x']-3 <= x < dest['x']+5 and dest['y']-2 <= y < dest['y']+4:
                 continue
